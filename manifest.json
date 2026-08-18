@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Space Shooter",
+  "version": "1.0.0",
+  "description": "Defend your barrier through 30 waves of enemies and take down four unique bosses in this arcade space shooter.",
+  "icons": {
+    "16": "extension/icons/icon16.png",
+    "48": "extension/icons/icon48.png",
+    "128": "extension/icons/icon128.png"
+  },
+  "action": {
+    "default_icon": {
+      "16": "extension/icons/icon16.png",
+      "48": "extension/icons/icon48.png",
+      "128": "extension/icons/icon128.png"
+    },
+    "default_title": "Space Shooter"
+  },
+  "background": {
+    "service_worker": "extension/background.js"
+  }
+}

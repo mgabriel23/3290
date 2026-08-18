@@ -11,6 +11,20 @@ const canvas = document.getElementById('game-canvas');
 const stage = document.getElementById('game-stage');
 const srStatus = document.getElementById('sr-status');
 
+// GoatCounter: free, privacy-friendly page-view analytics (no cookies, no
+// consent banner needed). Injected here rather than as a static <script> tag
+// so it can be skipped when this same index.html is loaded as a packaged
+// Chrome extension page — MV3's default CSP forbids remotely-hosted code,
+// and the Web Store review flags external <script src> references even
+// where the browser would already block them.
+if (location.protocol !== 'chrome-extension:') {
+  const analytics = document.createElement('script');
+  analytics.dataset.goatcounter = 'https://3290.goatcounter.com/count';
+  analytics.async = true;
+  analytics.src = '//gc.zgo.at/count.js';
+  document.head.appendChild(analytics);
+}
+
 // The only DOM write Game ever needs for screen-reader support — passed in
 // as a plain callback so Game.js itself never touches `document` (see this
 // file's own doc: main.js is the only place that does).
