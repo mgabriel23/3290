@@ -16,7 +16,13 @@ import { directionalVelocity } from '../core/vectorMath.js';
 const MAX = 64;
 
 export class EnemyBullets {
-  constructor() {
+  /**
+   * @param {string} [color] override for Config.enemyBullet.color — lets a
+   *   second instance (Replicator's own pool, see WaveManager) render with
+   *   its own hull color while sharing every other tunable (speed, size,
+   *   damage) with the default Scout pool.
+   */
+  constructor(color) {
     this._x   = new Float32Array(MAX); // world x
     this._y   = new Float32Array(MAX); // world y
     this._vx  = new Float32Array(MAX); // velocity x (px/sec)
@@ -29,8 +35,8 @@ export class EnemyBullets {
       closed: false,
     }));
 
-    const { color, lineWidth, glowBlur } = Config.enemyBullet;
-    this._style = { color, lineWidth, glowBlur, lineCap: 'round', singleStroke: true };
+    const { lineWidth, glowBlur } = Config.enemyBullet;
+    this._style = { color: color ?? Config.enemyBullet.color, lineWidth, glowBlur, lineCap: 'round', singleStroke: true };
   }
 
   /**

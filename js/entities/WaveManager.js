@@ -8,8 +8,13 @@
  *   scout-normal | rocketeer-normal | sniper-normal | spitter-normal | replicator-normal | flash (white, shared)
  *
  * Each enemy type routes its onFire callback differently:
- *   scout     → EnemyBullets (straight aimed capsule)
- *   rocketeer → Rockets (homing, detonates on proximity or timer)
+ *   scout      → EnemyBullets (straight aimed capsule)
+ *   replicator → its own EnemyBullets instance (same straight aimed capsule
+ *                as Scout, just constructed with Config.enemy.replicator.
+ *                bulletColor instead of Config.enemyBullet.color, so its
+ *                bursts read as its own turquoise-cyan attack rather than
+ *                Scout's magenta) — see `_buildProjectilePools`
+ *   rocketeer  → Rockets (homing, detonates on proximity or timer)
  *   sniper    → SniperBullets (straight shot, slow-start/fast-finish speed curve)
  *   spitter   → SpitterSeedBullets (round glob, aimed once at launch, no
  *               homing) — bursts into SpitterBullets shrapnel after a delay,
@@ -432,6 +437,11 @@ export class WaveManager {
   /** Constructs every projectile pool (enemy bullets, sniper/spiral bullets, rockets, drifter lashes) and their fire-and-forget impact callbacks. */
   _buildProjectilePools() {
     this._enemyBullets  = new EnemyBullets();
+    // Replicator fires the exact same straight-aimed-capsule bullet as
+    // Scout, just tinted to its own turquoise-cyan hull instead of Scout's
+    // magenta — a separate pool instance rather than a shared one so each
+    // can batch-render in a single strokePaths call at its own color.
+    this._replicatorBullets = new EnemyBullets(Config.enemy.replicator.bulletColor);
     this._sniperBullets = new SniperBullets();
     // Spitter's glob→shrapnel chain — built leaf-first (fragment pool, then
     // the seed pool that fans out into it), same dependency order as every
@@ -599,6 +609,7 @@ export class WaveManager {
   /** Pre-binds every fire callback (zero closures per frame) and bundles the boss-facing subset into `_bossContext`. Reads the projectile pools and barrier callbacks, so must run after both are built. */
   _buildFireCallbacks() {
     this._fireBullet = (ox, oy, tx, ty) => this._enemyBullets.fire(ox, oy, tx, ty);
+    this._fireReplicatorBullet = (ox, oy, tx, ty) => this._replicatorBullets.fire(ox, oy, tx, ty);
     // `sizeMult`/`swingAngle`/`homingDelay` are only ever passed by
     // BossEnemy.js's occasional rocket pod (see Config.boss.scout1.
     // rocketPod) — a regular Rocketeer's onFire call omits them, so
@@ -702,6 +713,7 @@ export class WaveManager {
     this._rockets.update(dt, playerX, playerY);
     this._drifterProjectiles.update(dt, playerX, playerY);
     this._enemyBullets.update(dt);
+    this._replicatorBullets.update(dt);
     this._sniperBullets.update(dt);
     this._spitterSeedBullets.update(dt);
     this._spitterBullets.update(dt);
@@ -813,10 +825,11 @@ export class WaveManager {
         continue;
       }
       let cb;
-      if      (e.type === 'rocketeer') cb = this._fireRocket;
-      else if (e.type === 'sniper')    cb = this._fireSniperBullet;
-      else if (e.type === 'spitter')   cb = this._fireSpitterSeed;
-      else                             cb = this._fireBullet;
+      if      (e.type === 'rocketeer')  cb = this._fireRocket;
+      else if (e.type === 'sniper')     cb = this._fireSniperBullet;
+      else if (e.type === 'spitter')    cb = this._fireSpitterSeed;
+      else if (e.type === 'replicator') cb = this._fireReplicatorBullet;
+      else                              cb = this._fireBullet;
       // Sniper's update() signature simply doesn't read this 5th arg — only
       // Enemy.js (Scout/Rocketeer/Replicator) uses it, for repositioning.
       e.update(dt, playerX, playerY, cb, this._findClearRestPoint);
@@ -900,6 +913,7 @@ export class WaveManager {
   /** Projectile pools — enemy bullets, sniper bullets, homing rockets, drifter orbs. */
   _renderProjectiles(renderer) {
     this._enemyBullets.render(renderer);
+    this._replicatorBullets.render(renderer);
     this._sniperBullets.render(renderer);
     this._spitterSeedBullets.render(renderer);
     this._spitterBullets.render(renderer);
@@ -1544,6 +1558,7 @@ export class WaveManager {
     const mult = this._enemyDamageMultiplier;
 
     if (this._enemyBullets.checkHit(x, y, hitRadius)) damage += Config.enemyBullet.damage * mult;
+    if (this._replicatorBullets.checkHit(x, y, hitRadius)) damage += Config.enemyBullet.damage * mult;
     if (this._sniperBullets.checkHit(x, y, hitRadius)) damage += Config.enemy.sniper.bullet.damage * mult;
     if (this._spitterSeedBullets.checkHit(x, y, hitRadius)) damage += Config.enemy.spitter.bullet.damage * mult;
     if (this._spitterBullets.checkHit(x, y, hitRadius)) damage += Config.enemy.spitter.fragment.damage * mult;
@@ -1726,6 +1741,7 @@ export class WaveManager {
    */
   _clearEnemyProjectiles() {
     this._enemyBullets.clear();
+    this._replicatorBullets.clear();
     this._sniperBullets.clear();
     this._spitterSeedBullets.clear(); // was missing entirely, like phoenixFireballs below — a pre-existing gap, fixed alongside adding this type's own pools
     this._spitterBullets.clear();
@@ -1847,6 +1863,7 @@ export class WaveManager {
       && !this._rockets.active
       && !this._drifterProjectiles.active
       && !this._enemyBullets.active
+      && !this._replicatorBullets.active
       && !this._sniperBullets.active
       && !this._spitterSeedBullets.active
       && !this._spitterBullets.active

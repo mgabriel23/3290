@@ -4557,6 +4557,7 @@ export const Config = Object.freeze({
 			health: 9, // 3× Config.enemy.scout.health (per-level growth left at scout's rate below — only the base is tripled)
 			healthPerLevel: 1.65, // same per-level growth as Scout/Rocketeer/Spitter — only the base is higher, see the methodology comment above
 			color: "#1FE5C9", // turquoise-cyan — distinct from Rocketeer's amber; deliberately NOT Config.player.color's exact cyan (#4DEFFF), which reads as "mine" throughout the UI (missiles, bullets, intro/tutorial accents)
+			bulletColor: "#1FE5C9", // matches this hull, not Scout's magenta Config.enemyBullet.color — WaveManager gives Replicator its own EnemyBullets pool instance tinted with this so its bursts read as its own attack
 			fillColor: "#00201c",
 			lineWidth: 1.5,
 			glowBlur: 12,
