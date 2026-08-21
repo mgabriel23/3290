@@ -1350,7 +1350,9 @@ export const Config = Object.freeze({
 					}),
 				]),
 			}),
-			// Level 20 — BOSS: Snake. Dead entry (see Level 5).
+			// Level 20 — BOSS: Snake. Dead entry (see Level 5). {+Amplifier} —
+			// its debut, right alongside the boss: the wave itself starts
+			// fighting smarter, not just harder.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
@@ -1404,9 +1406,19 @@ export const Config = Object.freeze({
 						spawnInterval: 3.5,
 					}),
 					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 4.2,
+					}),
+					Object.freeze({
 						type: "shielded",
 						count: 1,
 						spawnInterval: 3.9,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 4.0,
 					}),
 				]),
 			}),
@@ -1462,6 +1474,11 @@ export const Config = Object.freeze({
 						spawnInterval: 3.6,
 					}),
 					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 4.0,
+					}),
+					Object.freeze({
 						type: "reflector",
 						count: 3,
 						spawnInterval: 2.5,
@@ -1512,6 +1529,11 @@ export const Config = Object.freeze({
 						spawnInterval: 3.5,
 					}),
 					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.9,
+					}),
+					Object.freeze({
 						type: "reflector",
 						count: 3,
 						spawnInterval: 2.4,
@@ -1535,6 +1557,11 @@ export const Config = Object.freeze({
 						type: "shielded",
 						count: 1,
 						spawnInterval: 3.5,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.9,
 					}),
 					Object.freeze({
 						type: "scout",
@@ -1627,6 +1654,11 @@ export const Config = Object.freeze({
 						spawnInterval: 3.5,
 					}),
 					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.8,
+					}),
+					Object.freeze({
 						type: "tetra",
 						count: 1,
 						spawnInterval: 3.3,
@@ -1677,6 +1709,11 @@ export const Config = Object.freeze({
 						spawnInterval: 3.4,
 					}),
 					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.7,
+					}),
+					Object.freeze({
 						type: "drifter",
 						count: 1,
 						spawnInterval: 3.0,
@@ -1722,6 +1759,11 @@ export const Config = Object.freeze({
 						type: "splitter",
 						count: 2,
 						spawnInterval: 3.0,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.6,
 					}),
 					Object.freeze({
 						type: "drifter",
@@ -1794,6 +1836,11 @@ export const Config = Object.freeze({
 						spawnInterval: 3.5,
 					}),
 					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.5,
+					}),
+					Object.freeze({
 						type: "reflector",
 						count: 4,
 						spawnInterval: 2.0,
@@ -1817,6 +1864,11 @@ export const Config = Object.freeze({
 						type: "shielded",
 						count: 2,
 						spawnInterval: 3.2,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.4,
 					}),
 					Object.freeze({
 						type: "scout",
@@ -1914,6 +1966,11 @@ export const Config = Object.freeze({
 						spawnInterval: 3.1,
 					}),
 					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.3,
+					}),
+					Object.freeze({
 						type: "tetra",
 						count: 2,
 						spawnInterval: 2.8,
@@ -1969,6 +2026,11 @@ export const Config = Object.freeze({
 						spawnInterval: 3.0,
 					}),
 					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.2,
+					}),
+					Object.freeze({
 						type: "weaver",
 						count: 2,
 						spawnInterval: 2.6,
@@ -2009,6 +2071,11 @@ export const Config = Object.freeze({
 						type: "splitter",
 						count: 2,
 						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.1,
 					}),
 					Object.freeze({
 						type: "weaver",
@@ -2081,6 +2148,11 @@ export const Config = Object.freeze({
 						spawnInterval: 3.3,
 					}),
 					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.0,
+					}),
+					Object.freeze({
 						type: "reflector",
 						count: 4,
 						spawnInterval: 2.2,
@@ -2103,6 +2175,11 @@ export const Config = Object.freeze({
 					Object.freeze({
 						type: "shielded",
 						count: 2,
+						spawnInterval: 2.9,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
 						spawnInterval: 2.9,
 					}),
 					Object.freeze({
@@ -2201,6 +2278,11 @@ export const Config = Object.freeze({
 						spawnInterval: 2.9,
 					}),
 					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 2.8,
+					}),
+					Object.freeze({
 						type: "tetra",
 						count: 2,
 						spawnInterval: 2.7,
@@ -2256,6 +2338,11 @@ export const Config = Object.freeze({
 						spawnInterval: 2.8,
 					}),
 					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 2.7,
+					}),
+					Object.freeze({
 						type: "drifter",
 						count: 2,
 						spawnInterval: 2.4,
@@ -2296,6 +2383,11 @@ export const Config = Object.freeze({
 						type: "splitter",
 						count: 2,
 						spawnInterval: 2.4,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 2.6,
 					}),
 					Object.freeze({
 						type: "weaver",
@@ -2368,6 +2460,11 @@ export const Config = Object.freeze({
 						spawnInterval: 2.9,
 					}),
 					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
 						type: "reflector",
 						count: 5,
 						spawnInterval: 1.9,
@@ -2391,6 +2488,11 @@ export const Config = Object.freeze({
 						type: "shielded",
 						count: 2,
 						spawnInterval: 2.7,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 2.5,
 					}),
 					Object.freeze({
 						type: "scout",
@@ -2488,6 +2590,11 @@ export const Config = Object.freeze({
 						spawnInterval: 2.7,
 					}),
 					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
 						type: "tetra",
 						count: 3,
 						spawnInterval: 2.4,
@@ -2543,6 +2650,11 @@ export const Config = Object.freeze({
 						spawnInterval: 2.6,
 					}),
 					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
 						type: "weaver",
 						count: 2,
 						spawnInterval: 2.2,
@@ -2583,6 +2695,11 @@ export const Config = Object.freeze({
 						type: "splitter",
 						count: 3,
 						spawnInterval: 2.2,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 2.4,
 					}),
 					Object.freeze({
 						type: "weaver",
@@ -2655,6 +2772,11 @@ export const Config = Object.freeze({
 						spawnInterval: 2.7,
 					}),
 					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
 						type: "reflector",
 						count: 5,
 						spawnInterval: 1.8,
@@ -2678,6 +2800,11 @@ export const Config = Object.freeze({
 						type: "shielded",
 						count: 3,
 						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 2.3,
 					}),
 					Object.freeze({
 						type: "scout",
@@ -2775,6 +2902,11 @@ export const Config = Object.freeze({
 						spawnInterval: 2.4,
 					}),
 					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 2.3,
+					}),
+					Object.freeze({
 						type: "tetra",
 						count: 3,
 						spawnInterval: 2.2,
@@ -2830,6 +2962,11 @@ export const Config = Object.freeze({
 						spawnInterval: 2.4,
 					}),
 					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 2.3,
+					}),
+					Object.freeze({
 						type: "drifter",
 						count: 2,
 						spawnInterval: 2.0,
@@ -2870,6 +3007,11 @@ export const Config = Object.freeze({
 						type: "splitter",
 						count: 3,
 						spawnInterval: 2.1,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 2.2,
 					}),
 					Object.freeze({
 						type: "weaver",
@@ -2942,6 +3084,11 @@ export const Config = Object.freeze({
 						spawnInterval: 2.5,
 					}),
 					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 2.2,
+					}),
+					Object.freeze({
 						type: "reflector",
 						count: 6,
 						spawnInterval: 1.6,
@@ -2965,6 +3112,11 @@ export const Config = Object.freeze({
 						type: "shielded",
 						count: 3,
 						spawnInterval: 2.4,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 2.2,
 					}),
 					Object.freeze({
 						type: "scout",
@@ -3004,7 +3156,7 @@ export const Config = Object.freeze({
 				]),
 			}),
 			// Level 49 — the campaign's final non-boss gauntlet: the entire
-			// 14-type roster, at its highest density, one step before Electron.
+			// 15-type roster, at its highest density, one step before Electron.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
@@ -3063,6 +3215,11 @@ export const Config = Object.freeze({
 						spawnInterval: 2.4,
 					}),
 					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 2.2,
+					}),
+					Object.freeze({
 						type: "tetra",
 						count: 3,
 						spawnInterval: 2.0,
@@ -3118,6 +3275,11 @@ export const Config = Object.freeze({
 						type: "shielded",
 						count: 3,
 						spawnInterval: 2.4,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 2.2,
 					}),
 					Object.freeze({
 						type: "drifter",
@@ -5010,6 +5172,69 @@ export const Config = Object.freeze({
 				points: 740,
 				gold: 37,
 			}),
+
+			/**
+			 * Amplifier — electric violet (matches Sniper, not the family's
+			 * shared amber), the roster's tankiest non-boss enemy. Bounces
+			 * exactly like a normal Bouncer, but hits the barrier noticeably
+			 * harder per bounce (`barrierDamage` below vs the base 5), and
+			 * every `pulseInterval` seconds pulses ONE random buff kind
+			 * ('heal'|'fireRate'|'damage'|'speed' — never all four at once)
+			 * onto every other "standard roster" enemy on screen (see
+			 * WaveManager.BUFF_ELIGIBLE_TYPES/_applyRandomBuffPulse) — an
+			 * expanding ring telegraphs the moment it fires. It never buffs
+			 * itself. Debuts at Survival level 20 (Chapter 4's boss level,
+			 * Snake — see Config.waves.levels), right alongside that fight:
+			 * it's meant to read as "the wave itself starts fighting
+			 * smarter," a real escalation beat rather than an early-game addition.
+			 */
+			amplifier: Object.freeze({
+				radius: 24, // vp — a bit bigger than the base Bouncer's 20
+				health: 40,
+				// 2.727 × SHOP_HEALTH_FACTOR (1.65) — its own healthPerLevel,
+				// same rationale as Splitter/Shielded (read by
+				// WaveManager._spawnNext, not the base bouncer's) — a flatter
+				// health head-start would otherwise decay toward parity with a
+				// plain Bouncer over a long endless-mode run.
+				healthPerLevel: 4.5,
+				color: "#BF5FFF", // electric violet — matches Sniper
+				glowBlur: 8,
+				hitGlowBlur: 16,
+
+				barrierDamage: 12, // vs the base Bouncer's 5 — "hits harder" is its own bounce-damage trait, no separate attack
+
+				pulseInterval: 3, // seconds between buff pulses
+				pulseFlashDuration: 0.4, // seconds the telegraph ring takes to expand and fade — see BouncerEnemy.render
+				pulseRingGrowth: 26, // vp the ring expands outward by over pulseFlashDuration
+				pulseRingLineWidth: 2.5,
+				pulseRingGlowBlur: 10,
+
+				// Granted to every OTHER eligible enemy on screen by one pulse —
+				// see WaveManager._applyRandomBuffPulse/EnemyCombat.grantBuff/
+				// applyHeal. `duration` is how long a fireRate/damage/speed
+				// grant lasts before decaying; a fresh grant of the same kind
+				// before it expires just refreshes the timer rather than
+				// stacking. `healAmount` is a flat HP restore, capped at the
+				// target's own max health (EnemyCombat.applyHeal) so it can't
+				// overheal regardless of how many pulses land.
+				buff: Object.freeze({
+					duration: 4.5,
+					fireRateMult: 1.6,
+					damageMult: 1.5,
+					speedMult: 1.6,
+					healAmount: 10,
+				}),
+
+				// EffortScore 28.60 (hitsToKill 22 from 40 HP @ healthPerLevel
+				// 4.5, evaluated at Survival's real debut level 20, erratic-
+				// bounce mobility ×1.3, mandatory so no engagement bonus) — the
+				// highest EffortScore (and therefore points/gold) of any
+				// non-boss enemy in the roster, fitting for the newest and
+				// tankiest addition. See the methodology comment above
+				// `hitFlashDuration`.
+				points: 950,
+				gold: 48,
+			}),
 		}),
 
 		/**
@@ -6479,7 +6704,9 @@ export const Config = Object.freeze({
 			}),
 			// Level 20 — BOSS: Snake. Dead entry (see level 5's comment) — this
 			// used to be the live "Iron Wall" level, back when the boss cadence
-			// was every 7th.
+			// was every 7th. {+Amplifier} — its debut, same spot as Survival
+			// Mode's own (see Config.waves.levels' level 20): right alongside
+			// this boss, the wave itself starts fighting smarter.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
@@ -6498,6 +6725,11 @@ export const Config = Object.freeze({
 						spawnInterval: 3.1,
 					}),
 					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 4.2,
+					}),
+					Object.freeze({
 						type: "sniper",
 						count: 2,
 						spawnInterval: 2.5,
@@ -6506,6 +6738,11 @@ export const Config = Object.freeze({
 						type: "scout",
 						count: 2,
 						spawnInterval: 1.6,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 4.0,
 					}),
 				]),
 			}),
@@ -6543,6 +6780,11 @@ export const Config = Object.freeze({
 						type: "tetra",
 						count: 1,
 						spawnInterval: 3.6,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 4.0,
 					}),
 					Object.freeze({
 						type: "reflector",
@@ -6587,6 +6829,11 @@ export const Config = Object.freeze({
 						spawnInterval: 3.4,
 					}),
 					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.9,
+					}),
+					Object.freeze({
 						type: "reflector",
 						count: 3,
 						spawnInterval: 2.4,
@@ -6626,6 +6873,11 @@ export const Config = Object.freeze({
 						type: "tetra",
 						count: 1,
 						spawnInterval: 3.5,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.9,
 					}),
 					Object.freeze({
 						type: "reflector",
@@ -6672,6 +6924,11 @@ export const Config = Object.freeze({
 						type: "bouncer",
 						count: 3,
 						spawnInterval: 2.3,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.8,
 					}),
 					Object.freeze({
 						type: "tetra",

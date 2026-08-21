@@ -67,7 +67,7 @@
  */
 import { Config } from '../core/Config.js';
 import { easeOutCubic } from '../core/animation.js';
-import { applyHit, tickDeathState, setState, stepEntryGlide, renderEngineFlame, renderEngineCore, renderHull } from './EnemyCombat.js';
+import { applyHit, tickDeathState, setState, stepEntryGlide, renderEngineFlame, renderEngineCore, renderHull, initBuffState, tickBuff, buffMult } from './EnemyCombat.js';
 
 // Exported so WaveManager can pre-transform hull points to world space for batched rendering.
 export const SCOUT_S = 22;
@@ -105,10 +105,12 @@ export class Enemy {
     this._restX   = restX;
     this._restY   = restY;
     this._angle   = 0; // recomputed every frame to track the player
-    this._health  = this._cfg.health + healthBonus;
+    this._health    = this._cfg.health + healthBonus;
+    this._maxHealth = this._health; // heal-buff ceiling — see EnemyCombat.applyHeal
     this._enginePhase = Math.random() * Math.PI * 2;
     this._hitFlash    = 0;     // seconds remaining in hit-white flash
     this._dying       = false; // true once health hits 0; waits for flash to finish
+    initBuffState(this); // Amplifier Bouncer pulse buffs — see EnemyCombat.js's own doc
 
     this._state    = 'entering';
     this._stateAge = 0;
@@ -162,6 +164,12 @@ export class Enemy {
     this._stateAge    += dt;
     this._enginePhase += dt * 9;
     if (tickDeathState(this, dt)) return;
+    tickBuff(this, dt);
+    // Fire-rate buff: divides every aim/burst/reload duration threshold
+    // below rather than scaling `_stateAge` itself, so it speeds up the
+    // whole aim→fire→reload cycle without touching entry-glide/repositioning
+    // timing (which use the same `_stateAge` counter for unrelated tweens).
+    const fr = buffMult(this, 'fireRate');
     if (this._dupCfg) this._updateDuplicate(dt);
 
     // Track the player's recent velocity continuously, every frame in every
@@ -201,7 +209,7 @@ export class Enemy {
       stepEntryGlide(this, cfg, dt, 'aiming');
 
     } else if (this._state === 'aiming') {
-      if (this._stateAge >= cfg.aimPause) {
+      if (this._stateAge >= cfg.aimPause / fr) {
         // Lead prediction: project the player's current smoothed velocity
         // `leadTime` seconds ahead. leadTime 0 (Rocketeer) reduces this to
         // plain current-position aim — the rocket's own continuous homing
@@ -213,7 +221,9 @@ export class Enemy {
         // with burstCount 1, e.g. Rocketeer). Additional rounds (if any)
         // fire later from the 'firing' branch below, each re-aiming fresh
         // rather than reusing this target — see this class's constructor doc.
-        onFire(this.x, this.y, leadX, leadY);
+        // Trailing arg is this shot's damage-buff multiplier (1 if unbuffed) —
+        // see EnemyBullets.fire/Rockets.fire's own `damageMult` param doc.
+        onFire(this.x, this.y, leadX, leadY, buffMult(this, 'damage'));
         this._burstShotsFired = 1;
         setState(this, 'firing');
       }
@@ -226,7 +236,7 @@ export class Enemy {
       // the whole burst is done, so `reloadTime` still means "cooldown
       // after this attack", not "cooldown after the first round of it".
       const shotCount      = cfg.burstCount ?? 1;
-      const burstInterval  = cfg.burstInterval ?? 0;
+      const burstInterval  = (cfg.burstInterval ?? 0) / fr;
       if (this._burstShotsFired < shotCount && this._stateAge >= this._burstShotsFired * burstInterval) {
         // Re-aim fresh against the player's CURRENT position/velocity for
         // each round — reusing round 1's target for the whole burst would
@@ -234,10 +244,10 @@ export class Enemy {
         // actually tracking them.
         const leadX = playerX + this._playerVX * cfg.leadTime;
         const leadY = playerY + this._playerVY * cfg.leadTime;
-        onFire(this.x, this.y, leadX, leadY);
+        onFire(this.x, this.y, leadX, leadY, buffMult(this, 'damage'));
         this._burstShotsFired++;
       }
-      const totalFiringDuration = (shotCount - 1) * burstInterval + cfg.reloadTime;
+      const totalFiringDuration = (shotCount - 1) * burstInterval + cfg.reloadTime / fr;
       if (this._stateAge >= totalFiringDuration) {
         if (Math.random() < cfg.repositionChance) {
           this._repoStartX = this.x;

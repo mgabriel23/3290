@@ -39,6 +39,7 @@ Wireframe-only hexagon (no fill), drops from the top and bounces indefinitely of
 | 9 | **Bouncer** | `bouncer` | Amber `#FFB020` | 20vp | 4 (+1.2) | The baseline — bounces forever, no special ability. |
 | 10 | **Splitter** | `splitter` | Amber (same) | 40vp (~2×) | 14 (~3.5×, +1.8/level) | Larger and tankier; on death breaks into 3 small `fragment` clones that kick outward. |
 | 11 | **Shielded** | `shielded` | Amber core + ice-blue `#6FE0FF` shield ring | 32vp shield / 20vp core | 4 (+1.8) core | An outer shield ring (spins with the core) absorbs 2 hits — and sets the bounce/collision radius while up — before the core takes damage like a normal Bouncer. |
+| 16 | **Amplifier** | `amplifier` | Electric violet `#BF5FFF` (matches Sniper, not the family's amber) | 24vp | 40 (+4.5/level) | The family's tankiest member and hardest barrier-hitter (`barrierDamage` 12 vs the base 5). Every 3s it pulses ONE random buff — heal, fire rate, damage, or speed (never all four at once) — onto every other Scout/Rocketeer/Sniper/Drifter/Bouncer-family enemy on screen, for 4.5s (refreshed, not stacked, by a repeat). Never buffs itself. Debuts at level 20, alongside the Snake boss fight. |
 | — | *Fragment* | `'fragment'` (runtime-only, not a level `type`) | Amber | 12vp | 1 | Spawned only by a Splitter's death — not directly placeable in a level's enemy list. |
 
 ## Tetra — `js/entities/TetraEnemy.js`
@@ -60,3 +61,5 @@ A spiked mirror-mine — a small faceted "cut gem" core (a low-poly decagon, fil
 ## Shared combat plumbing
 
 Hit-flash, death-flash-then-remove, entry-glide, and engine-flame/core rendering are shared across Scout/Rocketeer/Spitter/Replicator/Sniper/Drifter (and partially Bouncer/Tetra/Reflector) via `js/entities/EnemyCombat.js` rather than duplicated per file — see that file if you're adding another enemy type and want to reuse the same building blocks. Reflector only opts into `tickDeathState`'s hit-flash decay timing (its own `hit()` never actually sets the dying flag, since it can't be killed — see its own doc); it doesn't use `applyHit`, entry-glide, or engine-flame/core at all.
+
+The same file also holds the Amplifier's buff-state helpers (`initBuffState`/`grantBuff`/`tickBuff`/`buffMult`/`applyHeal`) — opted into by Enemy/SniperEnemy/DrifterEnemy/BouncerEnemy (the "standard roster" an Amplifier's pulse can affect; see `WaveManager.BUFF_ELIGIBLE_TYPES`), not by Tetra/Reflector/any boss.

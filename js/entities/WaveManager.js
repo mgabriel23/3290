@@ -176,6 +176,7 @@ import { ElectronArcBolt } from './ElectronArcBolt.js';
 import { ElectronChains } from './ElectronChains.js';
 import { DrifterProjectiles } from './DrifterProjectiles.js';
 import { Particles } from './Particles.js';
+import { grantBuff, applyHeal, buffMult } from './EnemyCombat.js';
 import { cornerBracketPath } from '../core/shapes.js';
 import { AudioPool } from '../core/AudioPool.js';
 import { vibrate } from '../core/Settings.js';
@@ -200,6 +201,24 @@ const BOSS_CLASSES = { scout1: BossEnemy, spiral: SpiralBoss, bouncerPrimal: Bou
 // section and _buildGroupWarning/_renderGroupWarning) — one marker for the
 // whole group, not per clone. Every other spawn type is unaffected.
 const FORMATION_TYPES = new Set(['drifter', 'sweeper', 'diver', 'weaver']);
+
+// The "standard roster" an Amplifier Bouncer's buff pulse can affect (see
+// BouncerEnemy.js's variant 4 doc and _applyRandomBuffPulse below) — every
+// type that opts into EnemyCombat.js's shared buff-state helpers
+// (initBuffState/tickBuff/buffMult). Deliberately excludes bosses, Tetra,
+// Reflector, and snake segments — each has its own one-off mechanics this
+// system was never wired into.
+const BUFF_ELIGIBLE_TYPES = new Set(['scout', 'rocketeer', 'spitter', 'replicator', 'sniper', 'drifter', 'bouncer']);
+
+// One random buff kind is chosen per pulse (never all four at once) — see
+// _applyRandomBuffPulse.
+const BUFF_KINDS = ['heal', 'fireRate', 'damage', 'speed'];
+
+// Ring color per buff kind — see _renderBuffRings. Purely a UI telegraph
+// convention (not gameplay tuning), so kept local here rather than in Config.
+const _BUFF_RING_COLORS = { fireRate: '#FFD24D', damage: '#ff3b3b', speed: '#4DEFFF' };
+const _BUFF_RING_FADE_WINDOW = 0.6; // seconds — the ring fades out over the buff's last stretch instead of vanishing instantly at expiry
+const _BUFF_RING_OFFSET = 8; // vp beyond the enemy's own hitRadius
 
 // Pre-allocated world-space hull pools — reused every frame, zero heap allocations.
 const MAX_BATCH = 20;
@@ -567,7 +586,7 @@ export class WaveManager {
         this._rocketeerParticles.emit(x, y);
         this._playExplosionSfx(Config.enemy.rocketeer.audio.volume);
       },
-      onPlayerHit: () => { this._pendingPlayerDamage += Config.rocket.damage * this._enemyDamageMultiplier; },
+      onPlayerHit: (dmgMult = 1) => { this._pendingPlayerDamage += Config.rocket.damage * this._enemyDamageMultiplier * dmgMult; },
     });
     this._drifterProjectiles = new DrifterProjectiles({
       onImpact: (x, y, color) => {
@@ -577,7 +596,7 @@ export class WaveManager {
         else if (color === Config.enemy.drifter.weaver.color) particles = this._weaverParticles;
         particles.emit(x, y);
       },
-      onPlayerHit: () => { this._pendingPlayerDamage += Config.enemy.drifter.projectileDamage * this._enemyDamageMultiplier; },
+      onPlayerHit: (dmgMult = 1) => { this._pendingPlayerDamage += Config.enemy.drifter.projectileDamage * this._enemyDamageMultiplier * dmgMult; },
     });
   }
 
@@ -608,8 +627,14 @@ export class WaveManager {
 
   /** Pre-binds every fire callback (zero closures per frame) and bundles the boss-facing subset into `_bossContext`. Reads the projectile pools and barrier callbacks, so must run after both are built. */
   _buildFireCallbacks() {
-    this._fireBullet = (ox, oy, tx, ty) => this._enemyBullets.fire(ox, oy, tx, ty);
-    this._fireReplicatorBullet = (ox, oy, tx, ty) => this._replicatorBullets.fire(ox, oy, tx, ty);
+    // `damageMult` is only ever passed by a buffed Scout/Replicator's own
+    // onFire call (see Enemy.js) — a regular shot omits it, so
+    // `EnemyBullets.fire`'s own default (1) applies and its damage is
+    // unaffected. Safe to share with `_bossContext.fireBullet` (BossEnemy.js
+    // never passes a 5th arg either) since EnemyBullets.fire declared no
+    // 5th param at all until this was added.
+    this._fireBullet = (ox, oy, tx, ty, damageMult) => this._enemyBullets.fire(ox, oy, tx, ty, damageMult);
+    this._fireReplicatorBullet = (ox, oy, tx, ty, damageMult) => this._replicatorBullets.fire(ox, oy, tx, ty, damageMult);
     // `sizeMult`/`swingAngle`/`homingDelay` are only ever passed by
     // BossEnemy.js's occasional rocket pod (see Config.boss.scout1.
     // rocketPod) — a regular Rocketeer's onFire call omits them, so
@@ -617,11 +642,24 @@ export class WaveManager {
     // unaffected.
     this._fireRocket = (ox, oy, tx, ty, sizeMult, swingAngle, homingDelay) =>
       this._rockets.fire(ox, oy, tx, ty, sizeMult, swingAngle, homingDelay);
+    // A regular Rocketeer's onFire call (see Enemy.js) always passes exactly
+    // 5 args (ox, oy, tx, ty, damageMult) — a SEPARATE wrapper from
+    // `_fireRocket` above (rather than reusing it) because that shared
+    // function's own 5th positional param is `sizeMult` (real boss-rocket-pod
+    // usage); routing a damage multiplier through that same slot would
+    // silently get read as a size scale instead.
+    this._fireRocketeerShot = (ox, oy, tx, ty, damageMult) => this._rockets.fire(ox, oy, tx, ty, 1, 0, 0, damageMult);
     // `speedMult` is only ever passed by BossEnemy.js's sniper phase (see
     // Config.boss.scout1.sniperPhase.bulletSpeedMult) — a regular
     // SniperEnemy's onFire call omits it, so `SniperBullets.fire`'s own
     // default (1) applies and its shot is unaffected.
     this._fireSniperBullet = (ox, oy, tx, ty, speedMult) => this._sniperBullets.fire(ox, oy, tx, ty, speedMult);
+    // A regular SniperEnemy's own onFire call (see SniperEnemy.js) always
+    // passes (ox, oy, tx, ty, damageMult) — a separate wrapper from
+    // `_fireSniperBullet` above for the same reason as `_fireRocketeerShot`:
+    // that function's 5th positional param is `speedMult` (real boss
+    // sniper-phase usage).
+    this._fireSniperShot = (ox, oy, tx, ty, damageMult) => this._sniperBullets.fire(ox, oy, tx, ty, 1, damageMult);
     this._fireSpitterSeed = (ox, oy, tx, ty) => this._spitterSeedBullets.fire(ox, oy, tx, ty);
     this._fireTetraEnemySeed = (ox, oy, angle) => this._tetraEnemySeedBullets.fireAngle(ox, oy, angle);
     this._fireSpiralBullet = (ox, oy, angle) => this._spiralBullets.fire(ox, oy, angle);
@@ -646,6 +684,10 @@ export class WaveManager {
     // — see _findClearRestPoint's own doc for why picking clear beats only
     // reactively separating afterward.
     this._findClearRestPoint = (enemy) => this._findClearRestPointFor(enemy);
+    // Called by an Amplifier Bouncer (variant 4) each time its own pulse
+    // timer elapses — see BouncerEnemy.update's onBuffPulse param and
+    // _applyRandomBuffPulse below for what the pulse actually does.
+    this._onAmplifierPulse = (source) => this._applyRandomBuffPulse(source);
 
     // Every callback a boss could possibly need, bundled as one object — see
     // BossEnemy.update's doc for why a bag-of-callbacks beats positional
@@ -685,6 +727,30 @@ export class WaveManager {
       onBarrierHit: this._onBarrierHit,
       fireTetraEnemySeed: this._fireTetraEnemySeed,
     };
+  }
+
+  /**
+   * An Amplifier Bouncer's periodic pulse (see BouncerEnemy.js's variant 4
+   * doc) — rolls ONE random buff kind ('heal'|'fireRate'|'damage'|'speed',
+   * never more than one per pulse) and applies it to every OTHER live enemy
+   * of the "standard roster" (BUFF_ELIGIBLE_TYPES) currently in `_enemies`.
+   * 'heal' is an instant, uncapped-duration application (EnemyCombat.
+   * applyHeal, capped at the target's own `_maxHealth`); the other three
+   * grant a temporary multiplier that decays after `buff.duration` seconds
+   * (EnemyCombat.grantBuff/tickBuff) — a fresh grant of the same kind before
+   * it expires just refreshes the timer rather than stacking. `source`
+   * (the Amplifier itself) is excluded — it never buffs itself.
+   * @param {import('./BouncerEnemy.js').BouncerEnemy} source
+   */
+  _applyRandomBuffPulse(source) {
+    const buffCfg = Config.enemy.bouncer.amplifier.buff;
+    const kind = BUFF_KINDS[Math.floor(Math.random() * BUFF_KINDS.length)];
+    for (let i = 0; i < this._enemies.length; i++) {
+      const e = this._enemies[i];
+      if (e === source || !e.alive || !BUFF_ELIGIBLE_TYPES.has(e.type)) continue;
+      if (kind === 'heal') applyHeal(e, buffCfg.healAmount);
+      else grantBuff(e, kind, buffCfg[`${kind}Mult`], buffCfg.duration);
+    }
   }
 
   /**
@@ -797,7 +863,7 @@ export class WaveManager {
     for (let i = 0; i < this._enemies.length; i++) {
       const e = this._enemies[i];
       if (e.type === 'bouncer') {
-        e.update(dt, this._barrierSurfaceY, this._onBarrierHit);
+        e.update(dt, this._barrierSurfaceY, this._onBarrierHit, this._onAmplifierPulse);
         continue;
       }
       if (e.type === 'drifter') {
@@ -825,8 +891,8 @@ export class WaveManager {
         continue;
       }
       let cb;
-      if      (e.type === 'rocketeer')  cb = this._fireRocket;
-      else if (e.type === 'sniper')     cb = this._fireSniperBullet;
+      if      (e.type === 'rocketeer')  cb = this._fireRocketeerShot;
+      else if (e.type === 'sniper')     cb = this._fireSniperShot;
       else if (e.type === 'spitter')    cb = this._fireSpitterSeed;
       else if (e.type === 'replicator') cb = this._fireReplicatorBullet;
       else                              cb = this._fireBullet;
@@ -905,6 +971,7 @@ export class WaveManager {
     this._renderEngineCores(renderer);
     this._renderSniperExtras(renderer);
     this._renderIndividualEnemies(renderer);
+    this._renderBuffRings(renderer);
     this._renderGroupWarning(renderer);
     this._renderReflectorWarning(renderer);
     this._renderExplosions(renderer);
@@ -1265,6 +1332,27 @@ export class WaveManager {
     }
   }
 
+  /**
+   * A thin pulsing ring around any enemy currently carrying an Amplifier
+   * Bouncer's temporary buff (`_buffKind` set — see EnemyCombat.grantBuff),
+   * colored per buff kind, so the effect reads as "that enemy is empowered"
+   * rather than being an invisible stat change. Fades out over the buff's
+   * last `_buffFadeWindow` seconds so it doesn't just vanish mid-frame once
+   * the timer hits zero. A handful of extra strokeCircle calls at most (only
+   * currently-buffed enemies draw one), not worth batching into the hull pools.
+   */
+  _renderBuffRings(renderer) {
+    for (let i = 0; i < this._enemies.length; i++) {
+      const e = this._enemies[i];
+      if (!e._buffKind || e._buffTimer <= 0) continue;
+      const color = _BUFF_RING_COLORS[e._buffKind];
+      const alpha = Math.min(1, e._buffTimer / _BUFF_RING_FADE_WINDOW);
+      renderer.strokeCircle(e.x, e.y, (e.hitRadius ?? 20) + _BUFF_RING_OFFSET, {
+        color, lineWidth: 2, glowBlur: 8, glowColor: color, alpha: alpha * 0.8,
+      });
+    }
+  }
+
   /** Explosion particle pools — one per enemy family/variant palette. */
   _renderExplosions(renderer) {
     this._particles.render(renderer);
@@ -1557,9 +1645,16 @@ export class WaveManager {
     const { x, y, hitRadius } = player;
     const mult = this._enemyDamageMultiplier;
 
-    if (this._enemyBullets.checkHit(x, y, hitRadius)) damage += Config.enemyBullet.damage * mult;
-    if (this._replicatorBullets.checkHit(x, y, hitRadius)) damage += Config.enemyBullet.damage * mult;
-    if (this._sniperBullets.checkHit(x, y, hitRadius)) damage += Config.enemy.sniper.bullet.damage * mult;
+    // These three pools' checkHit returns the hit bullet's own damage
+    // multiplier (>0, falsy 0 on no hit) rather than a plain boolean — see
+    // EnemyBullets.checkHit/SniperBullets.checkHit's own docs — so a buffed
+    // Scout/Replicator/Sniper's shot actually hits harder, not just faster.
+    const ebHit = this._enemyBullets.checkHit(x, y, hitRadius);
+    if (ebHit) damage += Config.enemyBullet.damage * mult * ebHit;
+    const rbHit = this._replicatorBullets.checkHit(x, y, hitRadius);
+    if (rbHit) damage += Config.enemyBullet.damage * mult * rbHit;
+    const sbHit = this._sniperBullets.checkHit(x, y, hitRadius);
+    if (sbHit) damage += Config.enemy.sniper.bullet.damage * mult * sbHit;
     if (this._spitterSeedBullets.checkHit(x, y, hitRadius)) damage += Config.enemy.spitter.bullet.damage * mult;
     if (this._spitterBullets.checkHit(x, y, hitRadius)) damage += Config.enemy.spitter.fragment.damage * mult;
     if (this._tetraEnemySeedBullets.checkHit(x, y, hitRadius)) damage += Config.enemy.tetra.seed.damage * mult;
@@ -1582,22 +1677,22 @@ export class WaveManager {
 
     for (let i = 0; i < this._enemies.length; i++) {
       const e = this._enemies[i];
-      // A regular Bouncer always deals contact damage; anything else opts in
-      // by exposing its own `.contactDamage` (currently Bouncer Primal/Boss
-      // Tetra's own bounce phase/Phoenix's charge/Electron's surge/the
-      // normal Tetra enemy's own bounce phase — see each class's doc) rather
-      // than every other type needing a no-op getter just to be excluded
-      // here. The
-      // circle radius defaults to the enemy's own `hitRadius` (the hull
-      // player bullets also test against) but a boss can override it via an
-      // optional `.contactRadius` (currently only Electron's surge, whose
-      // AOE reaches well past its hull) without inflating the hitbox real
-      // bullets collide against.
+      // A regular Bouncer always deals contact damage (via its own
+      // `.contactDamage` getter — see BouncerEnemy.js, which also folds in
+      // any active damage buff); anything else opts in by exposing its own
+      // `.contactDamage` (currently Bouncer Primal/Boss Tetra's own bounce
+      // phase/Phoenix's charge/Electron's surge/the normal Tetra enemy's own
+      // bounce phase — see each class's doc) rather than every other type
+      // needing a no-op getter just to be excluded here. The circle radius
+      // defaults to the enemy's own `hitRadius` (the hull player bullets
+      // also test against) but a boss can override it via an optional
+      // `.contactRadius` (currently only Electron's surge, whose AOE reaches
+      // well past its hull) without inflating the hitbox real bullets collide against.
       if (e.type === 'bouncer' || e.contactDamage > 0) {
         const dx = e.x - x, dy = e.y - y;
         const r  = (e.contactRadius ?? e.hitRadius) + hitRadius;
         if (dx * dx + dy * dy <= r * r) {
-          damage += (e.type === 'bouncer' ? Config.enemy.bouncer.contactDamage : e.contactDamage) * mult;
+          damage += e.contactDamage * mult;
         }
       }
       // Anything with a continuous beam attack (currently Boss Tetra's, the
@@ -1991,13 +2086,16 @@ export class WaveManager {
       return;
     }
 
-    if (type === 'bouncer' || type === 'splitter' || type === 'shielded') {
-      // 'splitter'/'shielded' force variant 2/3 — used for testing that
-      // variety in isolation.
+    if (type === 'bouncer' || type === 'splitter' || type === 'shielded' || type === 'amplifier') {
+      // 'splitter'/'shielded'/'amplifier' force variant 2/3/4 — this is the
+      // real spawn path for every one of these, not just isolated testing:
+      // Config.waves.levels/Config.missionWaves place each variant directly
+      // as its own group `type`.
       let variant = 1;
       let healthCfg = Config.enemy.bouncer;
       if (type === 'splitter') { variant = 2; healthCfg = Config.enemy.bouncer.splitter; }
       else if (type === 'shielded') { variant = 3; healthCfg = Config.enemy.bouncer.shielded; }
+      else if (type === 'amplifier') { variant = 4; healthCfg = Config.enemy.bouncer.amplifier; }
       // Splitter/Shielded read their OWN healthPerLevel (see the comment on
       // each), not the base Bouncer's — without this, `Config.enemy.bouncer`
       // was always passed regardless of variant, silently discarding their

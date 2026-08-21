@@ -27,7 +27,7 @@
  * `onBarrierHit` wiring.
  */
 import { Config } from '../core/Config.js';
-import { applyHit, tickDeathState } from './EnemyCombat.js';
+import { applyHit, tickDeathState, initBuffState, tickBuff, buffMult } from './EnemyCombat.js';
 
 // Bell-shaped head — rounded dome on top, flatter base where tentacles
 // attach. Local space, roughly 22 across, 22 tall.
@@ -314,10 +314,12 @@ export class DrifterEnemy {
     this._cosA  = Math.cos(this._angle);
     this._sinA  = Math.sin(this._angle);
 
-    this._health   = this._cfg.health + healthBonus;
+    this._health    = this._cfg.health + healthBonus;
+    this._maxHealth = this._health; // heal-buff ceiling — see EnemyCombat.applyHeal
     this._hitFlash = 0;
     this._dying    = false;
     this._age      = Math.random() * Math.PI * 2; // phase offset — desyncs tentacle wobble/eye pulse across clones
+    initBuffState(this); // Amplifier Bouncer pulse buffs — see EnemyCombat.js's own doc
 
     // ── Tentacle-lash projectile attack ───────────────────────────────────────
     this._fireState   = 'idle'; // 'idle' | 'lashing'
@@ -364,14 +366,19 @@ export class DrifterEnemy {
     const cfg = this._cfg;
     this._age += dt;
     if (tickDeathState(this, dt)) return;
+    tickBuff(this, dt);
+    // Speed buff: scales the path-distance (or, for Diver's kinematic fall,
+    // elapsed-time) accumulator directly — same "scale the effective dt"
+    // idiom the codebase already uses for hit-stop time dilation.
+    const speedMult = buffMult(this, 'speed');
 
     if (this._variant === 3) {
-      this._u += dt; // elapsed time — sampleDiverPath applies kinematics
+      this._u += dt * speedMult; // elapsed time — sampleDiverPath applies kinematics
     } else {
       const speed = this._variant === 2 ? cfg.sweeper.speed
                    : this._variant === 4 ? cfg.weaver.speed
                    : cfg.speed;
-      this._u += speed * dt;
+      this._u += speed * dt * speedMult;
     }
     if (this._u > this._path.total) { this.alive = false; return; }
     if (this._u < 0) { this._visible = false; return; } // not yet entered
@@ -431,7 +438,7 @@ export class DrifterEnemy {
     // ── Tentacle-lash attack state machine ────────────────────────────────────
     const c = this._cosA, s = this._sinA;
     if (this._fireState === 'idle') {
-      this._fireTimer -= dt;
+      this._fireTimer -= dt * buffMult(this, 'fireRate');
       if (this._fireTimer <= 0) {
         // Only actually lash if the player is roughly beneath/near this
         // clone — otherwise the attack read as blind (firing regardless of
@@ -465,7 +472,7 @@ export class DrifterEnemy {
         const tipLX = lbx + dirX * cfg.lashLen, tipLY = lby + dirY * cfg.lashLen;
         const tipX  = x + c * tipLX - s * tipLY;
         const tipY  = y + s * tipLX + c * tipLY;
-        onFire(tipX, tipY, this._targetX, this._targetY, this._palette.color);
+        onFire(tipX, tipY, this._targetX, this._targetY, this._palette.color, buffMult(this, 'damage'));
 
         this._fireState = 'idle';
         this._fireTimer = randInterval(cfg, this._fireMult);

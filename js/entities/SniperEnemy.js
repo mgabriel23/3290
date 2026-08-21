@@ -38,7 +38,7 @@
 import { Config } from '../core/Config.js';
 import { rayRectExit } from '../core/vectorMath.js';
 import { SCOUT_HULL_PTS, SCOUT_S } from './Enemy.js';
-import { applyHit, tickDeathState, setState, stepEntryGlide, renderEngineFlame, renderEngineCore, renderHull } from './EnemyCombat.js';
+import { applyHit, tickDeathState, setState, stepEntryGlide, renderEngineFlame, renderEngineCore, renderHull, initBuffState, tickBuff, buffMult } from './EnemyCombat.js';
 
 const S = SCOUT_S; // shared with Scout — both hulls use the same 22vp base size
 
@@ -76,9 +76,11 @@ export class SniperEnemy {
     this._cosA        = 1;
     this._sinA        = 0;
     this._health      = this._cfg.health + healthBonus;
+    this._maxHealth   = this._health; // heal-buff ceiling — see EnemyCombat.applyHeal
     this._enginePhase = Math.random() * Math.PI * 2;
     this._hitFlash    = 0;
     this._dying       = false;
+    initBuffState(this); // Amplifier Bouncer pulse buffs — see EnemyCombat.js's own doc
 
     this._state    = 'entering';
     this._stateAge = 0;
@@ -115,6 +117,11 @@ export class SniperEnemy {
     this._stateAge    += dt;
     this._enginePhase += dt * 9;
     if (tickDeathState(this, dt)) return;
+    tickBuff(this, dt);
+    // Fire-rate buff: divides the charge/lock/recover duration thresholds
+    // below rather than scaling `_stateAge` itself, so a buffed Sniper's
+    // whole charge-fire-recover cycle speeds up uniformly.
+    const fr = buffMult(this, 'fireRate');
 
     // ── Angle tracking ───────────────────────────────────────────────────────
     // Charging/entering: nose points away from player (same as Scout).
@@ -157,7 +164,7 @@ export class SniperEnemy {
       stepEntryGlide(this, cfg, dt, 'charging');
 
     } else if (this._state === 'charging') {
-      if (this._stateAge >= cfg.chargeWarmup) {
+      if (this._stateAge >= cfg.chargeWarmup / fr) {
         // Lock onto the player's CURRENT position — not a historical one.
         this._targetX = playerX;
         this._targetY = playerY;
@@ -165,20 +172,20 @@ export class SniperEnemy {
       }
 
     } else if (this._state === 'locked') {
-      if (this._stateAge >= cfg.warningDuration) {
+      if (this._stateAge >= cfg.warningDuration / fr) {
         // Gun muzzle world position — reuses cos/sin frozen at lock time.
         const c     = this._cosA;
         const s     = this._sinA;
         const noseX = this.x + c * GUN_LX - s * GUN_LY;
         const noseY = this.y + s * GUN_LX + c * GUN_LY;
-        onFire(noseX, noseY, this._targetX, this._targetY);
+        onFire(noseX, noseY, this._targetX, this._targetY, buffMult(this, 'damage'));
         this._angleFreezeRemaining = cfg.bullet.accelDelay;
 
         setState(this, 'recovering');
       }
 
     } else if (this._state === 'recovering') {
-      if (this._stateAge >= cfg.recoverDuration) {
+      if (this._stateAge >= cfg.recoverDuration / fr) {
         setState(this, 'charging');
       }
     }

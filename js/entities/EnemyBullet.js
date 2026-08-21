@@ -28,6 +28,7 @@ export class EnemyBullets {
     this._vx  = new Float32Array(MAX); // velocity x (px/sec)
     this._vy  = new Float32Array(MAX); // velocity y (px/sec)
     this._age = new Float32Array(MAX); // seconds since fired — see maxLife cull in update()
+    this._dmgMult = new Float32Array(MAX); // per-bullet damage multiplier — see fire()'s doc
     this._count = 0;
 
     this._pool = Array.from({ length: MAX }, () => ({
@@ -43,8 +44,12 @@ export class EnemyBullets {
    * Spawn one bullet aimed from `(ox, oy)` toward `(tx, ty)`.
    * @param {number} ox @param {number} oy  origin (enemy centre)
    * @param {number} tx @param {number} ty  target (player centre)
+   * @param {number} [damageMult]  scales this bullet's damage — see checkHit's
+   *   doc. Only ever passed by a buffed Scout/Replicator's own onFire call
+   *   (see Enemy.js/WaveManager._fireBullet); a regular shot omits it, so
+   *   the default (1) applies and its damage is unaffected.
    */
-  fire(ox, oy, tx, ty) {
+  fire(ox, oy, tx, ty, damageMult = 1) {
     if (this._count >= MAX) return;
     const { speed } = Config.enemyBullet;
     const [vx, vy] = directionalVelocity(ox, oy, tx, ty, speed);
@@ -54,6 +59,7 @@ export class EnemyBullets {
     this._vx[i]  = vx;
     this._vy[i]  = vy;
     this._age[i] = 0;
+    this._dmgMult[i] = damageMult;
   }
 
   /** @param {number} dt */
@@ -75,7 +81,7 @@ export class EnemyBullets {
         if (w !== i) {
           this._x[w]  = this._x[i];  this._y[w]  = this._y[i];
           this._vx[w] = this._vx[i]; this._vy[w] = this._vy[i];
-          this._age[w] = this._age[i];
+          this._age[w] = this._age[i]; this._dmgMult[w] = this._dmgMult[i];
         }
         w++;
       }
@@ -91,11 +97,13 @@ export class EnemyBullets {
 
   /**
    * Test whether any active bullet is within `radius` virtual px of `(px, py)`.
-   * If one is found, remove it (compact swap) and return `true` — same
-   * swap-remove-on-hit shape as Bullets.checkHit, mirrored here for the
-   * player-vs-enemy-bullet direction (used by WaveManager.checkPlayerHit).
+   * If one is found, remove it (compact swap) and return that bullet's
+   * damage multiplier (always > 0) — same swap-remove-on-hit shape as
+   * Bullets.checkHit, mirrored here for the player-vs-enemy-bullet direction
+   * (used by WaveManager.checkPlayerHit, which multiplies its own flat
+   * `Config.enemyBullet.damage` by this). Returns `0` (falsy) on no hit.
    * @param {number} px @param {number} py @param {number} radius
-   * @returns {boolean}
+   * @returns {number}
    */
   checkHit(px, py, radius) {
     const r2 = radius * radius;
@@ -103,16 +111,17 @@ export class EnemyBullets {
       const dx = this._x[i] - px;
       const dy = this._y[i] - py;
       if (dx * dx + dy * dy <= r2) {
+        const dmgMult = this._dmgMult[i];
         this._count--;
         if (i < this._count) {
           this._x[i]  = this._x[this._count];  this._y[i]  = this._y[this._count];
           this._vx[i] = this._vx[this._count]; this._vy[i] = this._vy[this._count];
-          this._age[i] = this._age[this._count];
+          this._age[i] = this._age[this._count]; this._dmgMult[i] = this._dmgMult[this._count];
         }
-        return true;
+        return dmgMult;
       }
     }
-    return false;
+    return 0;
   }
 
   /** @param {import('../core/Renderer.js').Renderer} renderer */

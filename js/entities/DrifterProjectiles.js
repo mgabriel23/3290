@@ -16,11 +16,12 @@ const MAX = Config.enemy.drifter.projectilePoolSize;
 
 export class DrifterProjectiles {
   /**
-   * @param {{ onImpact: (x: number, y: number) => void, onPlayerHit: () => void }} callbacks
+   * @param {{ onImpact: (x: number, y: number) => void, onPlayerHit: (damageMult: number) => void }} callbacks
    *   `onImpact` fires on every arrival (for the particle burst); `onPlayerHit`
    *   fires only if the player is still within range of the impact point at
    *   that moment — the target was locked at launch, so a player who moved
-   *   away in the meantime correctly avoids it.
+   *   away in the meantime correctly avoids it — with that orb's own damage
+   *   multiplier (1 unless a buffed Drifter clone launched it).
    */
   constructor({ onImpact, onPlayerHit }) {
     this._onImpact    = onImpact;
@@ -32,6 +33,7 @@ export class DrifterProjectiles {
     this._vy = new Float32Array(MAX);
     this._tx = new Float32Array(MAX);
     this._ty = new Float32Array(MAX);
+    this._dmgMult = new Float32Array(MAX); // per-orb damage multiplier — see fire()'s doc
     this._count = 0;
 
     // Per-orb stroke style — varies by the firing clone's palette (variety
@@ -55,8 +57,13 @@ export class DrifterProjectiles {
   /**
    * Launch one orb from `(ox, oy)` toward the locked target `(tx, ty)`,
    * stroked in `color` (the firing clone's palette color).
+   * @param {number} [damageMult]  scales this orb's damage — only ever
+   *   passed by a buffed Drifter clone's own onFire call (see DrifterEnemy.js/
+   *   WaveManager._fireDrifterProjectile); a regular lash omits it, so the
+   *   default (1) applies. Snake boss's head reuses this same pool without
+   *   ever passing it, also defaulting to 1.
    */
-  fire(ox, oy, tx, ty, color) {
+  fire(ox, oy, tx, ty, color, damageMult = 1) {
     if (this._count >= MAX) return;
     const { projectileSpeed } = Config.enemy.drifter;
     const [vx, vy] = directionalVelocity(ox, oy, tx, ty, projectileSpeed);
@@ -68,6 +75,7 @@ export class DrifterProjectiles {
     this._tx[i] = tx;
     this._ty[i] = ty;
     this._color[i] = color;
+    this._dmgMult[i] = damageMult;
   }
 
   /**
@@ -96,7 +104,7 @@ export class DrifterProjectiles {
       if (arrived) {
         this._onImpact(this._tx[i], this._ty[i], this._color[i]);
         const pdx = playerX - this._tx[i], pdy = playerY - this._ty[i];
-        if (pdx * pdx + pdy * pdy <= hitR2) this._onPlayerHit();
+        if (pdx * pdx + pdy * pdy <= hitR2) this._onPlayerHit(this._dmgMult[i]);
         continue;
       }
 
@@ -107,7 +115,7 @@ export class DrifterProjectiles {
         this._x[w]  = this._x[i];  this._y[w]  = this._y[i];
         this._vx[w] = this._vx[i]; this._vy[w] = this._vy[i];
         this._tx[w] = this._tx[i]; this._ty[w] = this._ty[i];
-        this._color[w] = this._color[i];
+        this._color[w] = this._color[i]; this._dmgMult[w] = this._dmgMult[i];
       }
       w++;
     }

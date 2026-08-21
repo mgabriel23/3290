@@ -21,6 +21,15 @@
  *                             The shield absorbs hits (and sets the bounce/
  *                             collision radius) until depleted, after which
  *                             it behaves like a normal Bouncer.
+ *   4 ('amplifier')         — electric-violet (matches Sniper), high health,
+ *                             hits the barrier harder per bounce
+ *                             (Config...bouncer.amplifier.barrierDamage).
+ *                             Every `pulseInterval` seconds it pulses ONE
+ *                             random buff kind ('heal'|'fireRate'|'damage'|
+ *                             'speed' — see WaveManager._applyRandomBuffPulse)
+ *                             onto every other eligible enemy on screen — an
+ *                             expanding ring (`_pulseFlash`) telegraphs the
+ *                             moment it fires. It never buffs itself.
  *   'fragment'              — small low-health clone spawned by a
  *                             splitter's death; otherwise behaves identically.
  *
@@ -31,7 +40,7 @@
  * already uses for the ship-family enemies, just scoped to this family instead.
  */
 import { Config } from '../core/Config.js';
-import { tickDeathState } from './EnemyCombat.js';
+import { tickDeathState, initBuffState, tickBuff, buffMult } from './EnemyCombat.js';
 
 /**
  * Gravity/spin/wall/top/barrier-bounce physics step — mutates `enemy.x/y/vx/vy/_angle`
@@ -94,6 +103,7 @@ function _hexVertexOffsets(sides, radius) {
 function _variantStats(variant) {
   const cfg = Config.enemy.bouncer;
   if (variant === 2)          return { radius: cfg.splitter.radius,         health: cfg.splitter.health };
+  if (variant === 4)          return { radius: cfg.amplifier.radius,        health: cfg.amplifier.health };
   if (variant === 'fragment') return { radius: cfg.splitter.fragmentRadius, health: cfg.splitter.fragmentHealth };
   return { radius: cfg.radius, health: cfg.health };
 }
@@ -101,7 +111,7 @@ function _variantStats(variant) {
 export class BouncerEnemy {
   /**
    * @param {object} [opts]
-   * @param {number|'fragment'} [opts.variant=1]  1 = normal, 2 = splitter, 'fragment' = small splitter shard
+   * @param {number|'fragment'} [opts.variant=1]  1 = normal, 2 = splitter, 3 = shielded, 4 = amplifier, 'fragment' = small splitter shard
    * @param {number} [opts.x]   spawn x — defaults to a random position along the top edge
    * @param {number} [opts.y]   spawn y — defaults to just above the top edge
    * @param {number} [opts.vx]  initial horizontal velocity — defaults to a random value
@@ -125,15 +135,23 @@ export class BouncerEnemy {
     this.vy = opts.vy ?? 0;
     this._angle = Math.random() * Math.PI * 2;
 
-    this._health   = (opts.health ?? stats.health) + (opts.healthBonus ?? 0);
+    this._health    = (opts.health ?? stats.health) + (opts.healthBonus ?? 0);
+    this._maxHealth = this._health; // heal-buff ceiling — see EnemyCombat.applyHeal
     this._hitFlash = 0;
     this._dying    = false;
     this.alive     = true;
+    initBuffState(this); // Amplifier Bouncer pulse buffs — see EnemyCombat.js's own doc; also lets ANOTHER Amplifier's pulse buff this one
 
     // Variant 3 ('shielded') only: hits absorbed before the core takes
     // damage, and the shield's own hit-flash timer.
     this._shieldHits  = variant === 3 ? cfg.shielded.shieldHits : 0;
     this._shieldFlash = 0;
+
+    // Variant 4 ('amplifier') only: periodic buff-pulse timer and the
+    // expanding-ring flash that telegraphs the moment it fires — see
+    // WaveManager._applyRandomBuffPulse for what the pulse actually does.
+    this._pulseTimer = variant === 4 ? cfg.amplifier.pulseInterval : 0;
+    this._pulseFlash = 0;
 
     // Pre-allocated world-space hulls — mutated in place each render, never reallocated.
     this._hull = { points: Array.from({ length: cfg.sides }, () => [0, 0]), closed: true };
@@ -156,6 +174,9 @@ export class BouncerEnemy {
 
   /** Collision radius — the shield ring's radius while it's still up, otherwise the core's. */
   get hitRadius() { return this._activeRadius(); }
+
+  /** Player HP lost per contact tick — every Bouncer variant deals this (see WaveManager.checkPlayerHit), scaled by an active damage buff. */
+  get contactDamage() { return Config.enemy.bouncer.contactDamage * buffMult(this, 'damage'); }
 
   /** Bounce/collision radius — the shield ring's while up (variant 3), otherwise the core's. */
   _activeRadius() {
@@ -229,21 +250,44 @@ export class BouncerEnemy {
    * @param {number} dt
    * @param {(x: number) => number} barrierSurfaceY  y of the barrier's arc surface at a given x
    * @param {(x: number, damage: number) => void} onBarrierHit  called once each time this clone bounces off the barrier, with the impact x and damage dealt
+   * @param {(enemy: BouncerEnemy) => void} [onBuffPulse]  variant 4 ('amplifier') only — called once each time its pulse timer elapses; see WaveManager._applyRandomBuffPulse
    */
-  update(dt, barrierSurfaceY, onBarrierHit) {
+  update(dt, barrierSurfaceY, onBarrierHit, onBuffPulse) {
     // Shield flash and hit flash are independent timers — order between them
     // doesn't matter, so the hit-flash decrement + dying-check is delegated
     // to the shared tickDeathState helper (see EnemyCombat.js).
     if (this._shieldFlash > 0) this._shieldFlash -= dt;
     if (tickDeathState(this, dt)) return;
+    tickBuff(this, dt);
+
+    if (this._variant === 4) {
+      if (this._pulseFlash > 0) this._pulseFlash -= dt;
+      this._pulseTimer -= dt;
+      if (this._pulseTimer <= 0) {
+        this._pulseTimer = Config.enemy.bouncer.amplifier.pulseInterval;
+        this._pulseFlash = Config.enemy.bouncer.amplifier.pulseFlashDuration;
+        onBuffPulse?.(this);
+      }
+    }
 
     const cfg = Config.enemy.bouncer;
-    stepBouncePhysics(this, dt, this._activeRadius(), barrierSurfaceY, onBarrierHit, cfg.barrierDamage, cfg.spinFactor, cfg.gravity);
+    // Speed buff scales the effective dt physics integrates over — same
+    // "scale the delta, not the stored velocity" idiom DrifterEnemy.js's own
+    // speed buff uses, so it can't compound into runaway velocity over time.
+    const buffedDt = dt * buffMult(this, 'speed');
+    const barrierDamage = (this._variant === 4 ? cfg.amplifier.barrierDamage : cfg.barrierDamage) * buffMult(this, 'damage');
+    stepBouncePhysics(this, buffedDt, this._activeRadius(), barrierSurfaceY, onBarrierHit, barrierDamage, cfg.spinFactor, cfg.gravity);
   }
 
   render(renderer) {
     const cfg   = Config.enemy.bouncer;
     const flash = this._hitFlash > 0;
+    // Variant 4 ('amplifier') reads as its own thing (electric violet,
+    // matching Sniper) rather than the family's shared amber — every other
+    // variant still shares cfg.color/glowBlur/hitGlowBlur.
+    const hullColor    = this._variant === 4 ? cfg.amplifier.color    : cfg.color;
+    const hullGlowBlur = this._variant === 4 ? cfg.amplifier.glowBlur : cfg.glowBlur;
+    const hullHitGlow  = this._variant === 4 ? cfg.amplifier.hitGlowBlur : cfg.hitGlowBlur;
     const c = Math.cos(this._angle), s = Math.sin(this._angle);
 
     if (this._variant === 3 && this._shieldHits > 0) {
@@ -274,11 +318,26 @@ export class BouncerEnemy {
     }
 
     renderer.strokePaths(this._hullArr, {
-      color: flash ? '#ffffff' : cfg.color,
+      color: flash ? '#ffffff' : hullColor,
       lineWidth: cfg.lineWidth,
-      glowBlur: flash ? cfg.hitGlowBlur : cfg.glowBlur,
-      glowColor: flash ? '#ffffff' : cfg.color,
+      glowBlur: flash ? hullHitGlow : hullGlowBlur,
+      glowColor: flash ? '#ffffff' : hullColor,
     });
+
+    // Amplifier's buff-pulse telegraph — a ring expanding outward from the
+    // hull and fading out, timed to `pulseFlashDuration` so it reads as
+    // "that's the pulse" without needing its own separate timer field.
+    if (this._variant === 4 && this._pulseFlash > 0) {
+      const aCfg = cfg.amplifier;
+      const t    = 1 - this._pulseFlash / aCfg.pulseFlashDuration;
+      renderer.strokeCircle(this.x, this.y, this._radius + t * aCfg.pulseRingGrowth, {
+        color: aCfg.color,
+        lineWidth: aCfg.pulseRingLineWidth,
+        glowBlur: aCfg.pulseRingGlowBlur,
+        glowColor: aCfg.color,
+        alpha: 1 - t,
+      });
+    }
 
     if (flash) return;
 

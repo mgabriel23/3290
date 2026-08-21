@@ -78,6 +78,9 @@ function createPreviewInstance(type) {
     case 'shielded':
       instance = new BouncerEnemy({ variant: 3, x: PREVIEW_X, y: PREVIEW_Y, vx: 0, vy: 0 });
       break;
+    case 'amplifier':
+      instance = new BouncerEnemy({ variant: 4, x: PREVIEW_X, y: PREVIEW_Y, vx: 0, vy: 0 });
+      break;
     case 'fragment':
       instance = new BouncerEnemy({ variant: 'fragment', x: PREVIEW_X, y: PREVIEW_Y, vx: 0, vy: 0 });
       break;
@@ -212,6 +215,12 @@ const ENTRIES = [
     hp: 'UNKILLABLE', hpPerLevel: 0,
     points: Config.enemy.reflector.points, gold: Config.enemy.reflector.gold,
     description: `A spiked mirror-mine that drifts slowly straight down and never fires back — but it can't be destroyed. Shooting it (any way at all) reflects ${Config.enemy.reflector.reflectDamage} damage straight back at you. Dodge sideways to let it pass instead of wasting shots on it.` },
+
+  { buildOrder: 16, type: 'amplifier', name: 'Amplifier', family: 'Bouncer family', kind: 'bouncer',
+    color: Config.enemy.bouncer.amplifier.color,
+    hp: Config.enemy.bouncer.amplifier.health, hpPerLevel: Config.enemy.bouncer.amplifier.healthPerLevel,
+    points: Config.enemy.bouncer.amplifier.points, gold: Config.enemy.bouncer.amplifier.gold,
+    description: `Electric-violet, the family's tankiest member. Bounces like a normal Bouncer and hits the barrier harder, but every ${Config.enemy.bouncer.amplifier.pulseInterval}s it also pulses a random buff — heal, fire rate, damage, or speed — onto every other enemy on screen. Kill it first.` },
 ];
 
 // Preview instances are built once (constructing them is cheap and they

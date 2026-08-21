@@ -58,6 +58,54 @@ export function setState(enemy, name) {
 }
 
 /**
+ * Buff state granted by an Amplifier Bouncer's periodic pulse (see
+ * BouncerEnemy.js's variant 4 doc) — one temporary stat multiplier at a
+ * time, keyed by `kind` ('fireRate' | 'damage' | 'speed'). Shared across
+ * every "standard roster" enemy class (Enemy, SniperEnemy, DrifterEnemy,
+ * BouncerEnemy) the same way the rest of this file's helpers are: plain
+ * functions taking the enemy instance first, so each class opts in by
+ * calling `initBuffState` once in its constructor and `tickBuff` once per
+ * `update()`, then reads `buffMult(this, kind)` wherever that stat is used.
+ * A 'heal' pulse doesn't go through this system at all — it's an instant,
+ * one-off application, see `applyHeal` below.
+ */
+
+/** Call once in a buffable class's constructor. */
+export function initBuffState(enemy) {
+  enemy._buffKind  = null;
+  enemy._buffMult  = 1;
+  enemy._buffTimer = 0;
+}
+
+/** Grants (or refreshes) a temporary multiplier — a fresh grant of the SAME kind just resets the timer rather than stacking. */
+export function grantBuff(enemy, kind, mult, duration) {
+  enemy._buffKind  = kind;
+  enemy._buffMult  = mult;
+  enemy._buffTimer = duration;
+}
+
+/** Call once per frame from `update(dt)` — decays and clears an expired buff. */
+export function tickBuff(enemy, dt) {
+  if (enemy._buffTimer <= 0) return;
+  enemy._buffTimer -= dt;
+  if (enemy._buffTimer <= 0) {
+    enemy._buffTimer = 0;
+    enemy._buffKind  = null;
+    enemy._buffMult  = 1;
+  }
+}
+
+/** Current multiplier for `kind` — 1 (no-op) unless that exact kind is the active buff. */
+export function buffMult(enemy, kind) {
+  return enemy._buffKind === kind ? enemy._buffMult : 1;
+}
+
+/** Instant heal, capped at the enemy's own `_maxHealth` (set at construction) — used by the 'heal' pulse kind. */
+export function applyHeal(enemy, amount) {
+  enemy._health = Math.min(enemy._maxHealth, enemy._health + amount);
+}
+
+/**
  * Diagonal entry glide: lerp x from the spawn column toward the rest column
  * while y advances at `cfg.entrySpeed`, snapping to the exact rest position
  * and transitioning to `nextState` once it arrives.

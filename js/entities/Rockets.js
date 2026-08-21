@@ -11,9 +11,9 @@
  *
  * When either condition fires, `onDetonate(x, y)` is called so WaveManager
  * can emit a particle explosion at the impact point. A proximity detonation
- * additionally calls `onPlayerHit()` — it actually reached the player,
- * unlike a timeout detonation — which WaveManager.checkPlayerHit reads to
- * apply `Config.rocket.damage`.
+ * additionally calls `onPlayerHit(damageMult)` — it actually reached the
+ * player, unlike a timeout detonation — which WaveManager.checkPlayerHit
+ * reads to apply `Config.rocket.damage * damageMult`.
  *
  * Visual: a small nose-to-fins dart silhouette (see BODY_LOCAL_PTS) is drawn
  * at the rocket's current position, rotated to face its current travel
@@ -68,10 +68,11 @@ const BODY_LOCAL_PTS = [
 
 export class Rockets {
   /**
-   * @param {{ onDetonate: (x: number, y: number) => void, onPlayerHit: () => void }} callbacks
+   * @param {{ onDetonate: (x: number, y: number) => void, onPlayerHit: (damageMult: number) => void }} callbacks
    *   `onDetonate` fires on every detonation (proximity or timeout) for the
    *   visual explosion; `onPlayerHit` fires only on a proximity detonation
-   *   (i.e. it actually reached the player, not just ran out of fuel).
+   *   (i.e. it actually reached the player, not just ran out of fuel), with
+   *   that rocket's own damage multiplier (1 unless a buffed Rocketeer fired it).
    */
   constructor({ onDetonate, onPlayerHit }) {
     this._onDetonate  = onDetonate;
@@ -84,6 +85,7 @@ export class Rockets {
     this._age  = new Float32Array(MAX);
     this._sizeMult = new Float32Array(MAX); // per-rocket body-render scale — see fire()'s doc
     this._homingDelay = new Float32Array(MAX); // seconds remaining before homing engages — see fire()'s doc
+    this._dmgMult = new Float32Array(MAX); // per-rocket damage multiplier — see fire()'s doc
     this._count = 0;
 
     // Position history ring buffers — flat layout: rocket i uses [i*TRAIL_HIST .. (i+1)*TRAIL_HIST)
@@ -120,8 +122,14 @@ export class Rockets {
    * @param {number} [sizeMult]  scales this rocket's rendered body silhouette — see class doc
    * @param {number} [swingAngle]  radians to rotate the initial launch heading off `(tx,ty)` — see class doc
    * @param {number} [homingDelay]  seconds the rocket flies that swung heading dead straight before homing engages — see class doc
+   * @param {number} [damageMult]  scales this rocket's proximity-detonation
+   *   damage — only ever passed by a buffed Rocketeer's own onFire call (see
+   *   WaveManager._fireRocketeerShot, a separate wrapper from `fireRocket`
+   *   above specifically so this doesn't collide with `sizeMult`, the boss
+   *   rocket pod's own 5th-arg use); a regular rocket omits it, so the
+   *   default (1) applies.
    */
-  fire(ox, oy, tx, ty, sizeMult = 1, swingAngle = 0, homingDelay = 0) {
+  fire(ox, oy, tx, ty, sizeMult = 1, swingAngle = 0, homingDelay = 0, damageMult = 1) {
     if (this._count >= MAX) return;
     const { speed } = Config.rocket;
     const [aimX, aimY] = swingAngle === 0 ? [tx, ty] : rotateAround(ox, oy, tx, ty, swingAngle);
@@ -135,6 +143,7 @@ export class Rockets {
     this._age[i]  = 0;
     this._sizeMult[i] = sizeMult;
     this._homingDelay[i] = homingDelay;
+    this._dmgMult[i] = damageMult;
     this._hHead[i] = 0;
     this._hTick[i] = 0;
 
@@ -214,7 +223,7 @@ export class Rockets {
       const proximityHit = dx2 * dx2 + dy2 * dy2 <= prox2;
       if (proximityHit || this._age[i] >= maxLife) {
         this._onDetonate(this._x[i], this._y[i]);
-        if (proximityHit) this._onPlayerHit();
+        if (proximityHit) this._onPlayerHit(this._dmgMult[i]);
         continue;
       }
 
@@ -224,6 +233,7 @@ export class Rockets {
         this._vx[w]   = this._vx[i];   this._vy[w]   = this._vy[i];
         this._age[w]  = this._age[i];  this._sizeMult[w] = this._sizeMult[i];
         this._homingDelay[w] = this._homingDelay[i];
+        this._dmgMult[w] = this._dmgMult[i];
         this._hHead[w] = this._hHead[i];
         this._hTick[w] = this._hTick[i];
         this._hx.copyWithin(w * TRAIL_HIST, i * TRAIL_HIST, (i + 1) * TRAIL_HIST);

@@ -39,6 +39,7 @@ export class SniperBullets {
     this._dirY = new Float32Array(MAX);
     this._age  = new Float32Array(MAX);
     this._mult = new Float32Array(MAX); // per-bullet speed-boost multiplier — see fire()'s doc
+    this._dmgMult = new Float32Array(MAX); // per-bullet damage multiplier — see fire()'s doc
     this._speed = new Float32Array(MAX); // this frame's _speedAt() result — computed once in update(), reused by render()
     this._count = 0;
 
@@ -57,8 +58,13 @@ export class SniperBullets {
    * @param {number} ox @param {number} oy  origin (Sniper's gun muzzle)
    * @param {number} tx @param {number} ty  target (player's locked position)
    * @param {number} [speedMult]  scales this bullet's boosted top speed — see class doc
+   * @param {number} [damageMult]  scales this bullet's damage — only ever
+   *   passed by a buffed regular SniperEnemy's own onFire call (see
+   *   WaveManager._fireSniperShot, a separate wrapper from `fireSniperBullet`
+   *   above specifically so the two optional params can't collide); a
+   *   regular shot omits it, so the default (1) applies.
    */
-  fire(ox, oy, tx, ty, speedMult = 1) {
+  fire(ox, oy, tx, ty, speedMult = 1, damageMult = 1) {
     if (this._count >= MAX) return;
     const [dx, dy] = directionalVelocity(ox, oy, tx, ty, 1); // unit direction only — speed is handled per-frame below
     const i = this._count++;
@@ -68,6 +74,7 @@ export class SniperBullets {
     this._dirY[i] = dy;
     this._age[i]  = 0;
     this._mult[i] = speedMult;
+    this._dmgMult[i] = damageMult;
   }
 
   /**
@@ -105,6 +112,7 @@ export class SniperBullets {
           this._x[w] = this._x[i]; this._y[w] = this._y[i];
           this._dirX[w] = this._dirX[i]; this._dirY[w] = this._dirY[i];
           this._age[w] = this._age[i]; this._mult[w] = this._mult[i];
+          this._dmgMult[w] = this._dmgMult[i];
         }
         this._speed[w] = speed; // cache this frame's speed — render() reuses it instead of recomputing
         w++;
@@ -121,10 +129,11 @@ export class SniperBullets {
 
   /**
    * Test whether any active bullet is within `radius` virtual px of `(px, py)`.
-   * If one is found, remove it (compact swap) and return `true` — same
-   * swap-remove-on-hit shape as EnemyBullets.checkHit.
+   * If one is found, remove it (compact swap) and return that bullet's
+   * damage multiplier (always > 0) — same swap-remove-on-hit shape as
+   * EnemyBullets.checkHit. Returns `0` (falsy) on no hit.
    * @param {number} px @param {number} py @param {number} radius
-   * @returns {boolean}
+   * @returns {number}
    */
   checkHit(px, py, radius) {
     const r2 = radius * radius;
@@ -132,17 +141,18 @@ export class SniperBullets {
       const dx = this._x[i] - px;
       const dy = this._y[i] - py;
       if (dx * dx + dy * dy <= r2) {
+        const dmgMult = this._dmgMult[i];
         this._count--;
         if (i < this._count) {
           this._x[i] = this._x[this._count]; this._y[i] = this._y[this._count];
           this._dirX[i] = this._dirX[this._count]; this._dirY[i] = this._dirY[this._count];
           this._age[i] = this._age[this._count]; this._mult[i] = this._mult[this._count];
-          this._speed[i] = this._speed[this._count];
+          this._speed[i] = this._speed[this._count]; this._dmgMult[i] = this._dmgMult[this._count];
         }
-        return true;
+        return dmgMult;
       }
     }
-    return false;
+    return 0;
   }
 
   /** @param {import('../core/Renderer.js').Renderer} renderer */
