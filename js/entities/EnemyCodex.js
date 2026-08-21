@@ -28,6 +28,7 @@ import { SniperEnemy } from './SniperEnemy.js';
 import { DrifterEnemy, createDrifterPath, createSweeperPath, createDiverPath, createWeaverPath } from './DrifterEnemy.js';
 import { BouncerEnemy } from './BouncerEnemy.js';
 import { TetraEnemy } from './TetraEnemy.js';
+import { ReflectorEnemy } from './ReflectorEnemy.js';
 import { wrapText } from '../core/textLayout.js';
 import { cornerBracketPath, questionMarkPath, xMarkPath } from '../core/shapes.js';
 import { playButtonClick } from '../core/UiSound.js';
@@ -82,6 +83,9 @@ function createPreviewInstance(type) {
       break;
     case 'tetra':
       instance = new TetraEnemy(0);
+      break;
+    case 'reflector':
+      instance = new ReflectorEnemy(PREVIEW_X);
       break;
   }
   // Pin every preview to the frame center in a consistent, upright pose,
@@ -198,6 +202,16 @@ const ENTRIES = [
     hp: Config.enemy.replicator.health, hpPerLevel: Config.enemy.replicator.healthPerLevel,
     points: Config.enemy.replicator.points, gold: Config.enemy.replicator.gold,
     description: 'Same hull and attack as Scout, but tougher and turquoise-cyan. Left alive too long, it charges up and splits into two fresh copies of itself — kill it before it multiplies.' },
+
+  { buildOrder: 15, type: 'reflector', name: 'Reflector', family: 'Reflector', kind: 'reflector',
+    color: Config.enemy.reflector.color,
+    // Unkillable — there's no health value to read live from Config here
+    // (see Config.enemy.reflector's own doc); `hp` is a plain string
+    // instead of a number, which _renderOverlay's hpText below displays
+    // as-is rather than formatting like every other entry's numeric HP.
+    hp: 'UNKILLABLE', hpPerLevel: 0,
+    points: Config.enemy.reflector.points, gold: Config.enemy.reflector.gold,
+    description: `A spiked mirror-mine that drifts slowly straight down and never fires back — but it can't be destroyed. Shooting it (any way at all) reflects ${Config.enemy.reflector.reflectDamage} damage straight back at you. Dodge sideways to let it pass instead of wasting shots on it.` },
 ];
 
 // Preview instances are built once (constructing them is cheap and they
@@ -325,7 +339,11 @@ export class EnemyCodex {
     const statY = cfg.statY + descOverflow;
     const rewardY = cfg.rewardY + descOverflow;
 
-    const hpText = item.hpPerLevel > 0 ? `HP ${item.hp} (+${item.hpPerLevel}/level)` : `HP ${item.hp}`;
+    // Reflector's `hp` is the string 'UNKILLABLE' (see its own ENTRIES
+    // comment) rather than a number — displayed as-is instead of run
+    // through the "HP N (+M/level)" formatting every other entry gets.
+    const hpText = typeof item.hp !== 'number' ? item.hp
+      : item.hpPerLevel > 0 ? `HP ${item.hp} (+${item.hpPerLevel}/level)` : `HP ${item.hp}`;
     renderer.drawText(hpText, vW / 2, statY, {
       font: cfg.statFont, color: cfg.statColor, alpha,
     });

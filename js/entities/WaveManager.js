@@ -24,6 +24,15 @@
  *               from the boss's TetraSeedBullets/TetraBullets, since several
  *               clones can be alive at once sharing one pair of pools at
  *               this type's own (weaker) tuning.
+ *   reflector → fires nothing at all (ReflectorEnemy.js) and can never be
+ *               killed — hit() always reports "not fatal." Every hit still
+ *               calls its own tryReflect(), throttled by a per-instance
+ *               cooldown, to decide whether THAT hit reflects damage back
+ *               at the player — handled entirely inside `handleBulletHit`'s
+ *               own `reflector` branch rather than any onFire/onPlayerHit
+ *               callback. Rendered individually (like Bouncer/Tetra/boss),
+ *               not through the batched hull pools above — its round
+ *               faceted hull differs from the shared ship-family silhouette.
  *
  * `checkPlayerHit` is the reverse of `handleBulletHit` — every enemy-attack
  * source (enemy bullets, sniper bullets, rocket proximity, drifter orb
@@ -46,6 +55,12 @@
  * about to enter (`DrifterEnemy.warningEntryPoint`), one marker per group
  * rather than per clone, before `_spawnFormation` spawns it onto that same
  * pre-built path. See `update()`'s spawn section and `_buildGroupWarning`.
+ * A single 'reflector' group gets the same "see it coming" treatment via
+ * `_reflectorWarning`/`_buildReflectorWarning`/`_renderReflectorWarning` —
+ * a pinpoint reticle for just its one spawn x (rolled up front, same as the
+ * formation path above) rather than a whole shared path, since it's one
+ * mine, not a multi-clone formation; colored in its own spike-red rather
+ * than a hull color, so the telegraph itself already reads as a warning.
  *
  * A flat chance on every real kill also drops a PowerUps pickup (health
  * restore, shield restore, a temporary fire-power/fire-rate boost, or a
@@ -120,6 +135,7 @@ import { Enemy, SCOUT_HULL_PTS } from './Enemy.js';
 import { SniperEnemy } from './SniperEnemy.js';
 import { DrifterEnemy, createDrifterPath, createSweeperPath, createDiverPath, createWeaverPath, warningEntryPoint, BODY_PTS as DRIFTER_BODY_PTS, TENTACLE_BASES as DRIFTER_TENTACLE_BASES } from './DrifterEnemy.js';
 import { BouncerEnemy } from './BouncerEnemy.js';
+import { ReflectorEnemy } from './ReflectorEnemy.js';
 import { BossEnemy } from './BossEnemy.js';
 import { SpiralBoss } from './SpiralBoss.js';
 import { BouncerPrimalBoss } from './BouncerPrimalBoss.js';
@@ -314,6 +330,7 @@ export class WaveManager {
     this._enemies = [];
     this._boss    = null; // set by _spawnNext on a boss level — see renderBossHealthBar
     this._groupWarning = null; // pending tentacle-family formation entry marker — see _buildGroupWarning
+    this._reflectorWarning = null; // pending single-Reflector spawn marker — see _buildReflectorWarning
 
     this._buildProjectilePools();
     this._buildParticlePools();
@@ -569,6 +586,7 @@ export class WaveManager {
     this._diverParticles     = new Particles(Config.enemy.drifter.diver.color, Config.enemy.drifter.diver.sparksPerEmit);
     this._weaverParticles    = new Particles(Config.enemy.drifter.weaver.color, Config.enemy.drifter.weaver.sparksPerEmit);
     this._bouncerParticles   = new Particles(Config.enemy.bouncer.color, Config.enemy.bouncer.sparksPerEmit);
+    this._reflectorParticles = new Particles(Config.enemy.reflector.color);
     this._bossParticles      = new Particles(this._bossCfg.color, this._bossCfg.sparksPerEmit);
     this._snakeSegmentParticles = new Particles(Config.boss.snake.color, Config.boss.snake.segment.sparksPerEmit);
     // Skill-bomb-only pool — see _emitSkillBombBursts. Colored to the skill
@@ -677,6 +695,7 @@ export class WaveManager {
     this._diverParticles.update(dt);
     this._weaverParticles.update(dt);
     this._bouncerParticles.update(dt);
+    this._reflectorParticles.update(dt);
     this._bossParticles.update(dt);
     this._snakeSegmentParticles.update(dt);
     this._skillBombParticles.update(dt);
@@ -714,13 +733,25 @@ export class WaveManager {
     // A FORMATION_TYPES group (the tentacle family) doesn't spawn the instant
     // its turn comes up: `_groupWarning` holds it for one warning beat first
     // (see _buildGroupWarning/_renderGroupWarning) so the player sees WHERE
-    // the whole formation is about to enter before it does.
+    // the whole formation is about to enter before it does. A 'reflector'
+    // group gets the same treatment via `_reflectorWarning` (see
+    // _buildReflectorWarning/_renderReflectorWarning) — a pinpoint reticle
+    // for just the one spawn point instead of a whole shared path, so the
+    // player sees this one coming too rather than it just appearing.
     if (!this._allSpawned) {
       if (this._groupWarning) {
         this._groupWarning.age += dt;
         if (this._groupWarning.age >= this._groupWarning.duration) {
           this._spawnFormation(this._groupWarning.type, this._groupWarning.path);
           this._groupWarning = null;
+          const nextGroup = this._groupForIdx(this._spawnIdx);
+          this._spawnTimer = nextGroup ? nextGroup.spawnInterval : 1;
+        }
+      } else if (this._reflectorWarning) {
+        this._reflectorWarning.age += dt;
+        if (this._reflectorWarning.age >= this._reflectorWarning.duration) {
+          this._spawnReflectorAt(this._reflectorWarning.x);
+          this._reflectorWarning = null;
           const nextGroup = this._groupForIdx(this._spawnIdx);
           this._spawnTimer = nextGroup ? nextGroup.spawnInterval : 1;
         }
@@ -735,6 +766,8 @@ export class WaveManager {
           if (!blocked) {
             if (FORMATION_TYPES.has(group?.type)) {
               this._groupWarning = this._buildGroupWarning(group.type);
+            } else if (group?.type === 'reflector') {
+              this._reflectorWarning = this._buildReflectorWarning();
             } else {
               this._spawnNext();
               const nextGroup = this._groupForIdx(this._spawnIdx);
@@ -761,6 +794,10 @@ export class WaveManager {
         // _onDrifterBarrierHit above) — drifter/sweeper ignore these two
         // extra params entirely, same shape as Bouncer above.
         e.update(dt, playerX, playerY, this._fireDrifterProjectile, this._barrierSurfaceY, this._onDrifterBarrierHit);
+        continue;
+      }
+      if (e.type === 'reflector') {
+        e.update(dt);
         continue;
       }
       if (e.type === 'boss') {
@@ -856,6 +893,7 @@ export class WaveManager {
     this._renderSniperExtras(renderer);
     this._renderIndividualEnemies(renderer);
     this._renderGroupWarning(renderer);
+    this._renderReflectorWarning(renderer);
     this._renderExplosions(renderer);
   }
 
@@ -886,11 +924,11 @@ export class WaveManager {
     this._drifterProjectiles.render(renderer);
   }
 
-  /** Engine exhaust — must render behind hulls (Drifter/Bouncer have no engine flame). */
+  /** Engine exhaust — must render behind hulls (Drifter/Bouncer/Reflector have no engine flame). */
   _renderEngineFlames(renderer) {
     for (let i = 0; i < this._enemies.length; i++) {
       const e = this._enemies[i];
-      if (e.type === 'drifter' || e.type === 'bouncer' || e.type === 'boss' || e.type === 'tetra' || e.type === 'snakeSegment') continue;
+      if (e.type === 'drifter' || e.type === 'bouncer' || e.type === 'boss' || e.type === 'tetra' || e.type === 'snakeSegment' || e.type === 'reflector') continue;
       e.renderFlame(renderer);
     }
   }
@@ -918,7 +956,7 @@ export class WaveManager {
 
     for (let i = 0; i < this._enemies.length; i++) {
       const e = this._enemies[i];
-      if (e.type === 'bouncer' || e.type === 'boss' || e.type === 'tetra' || e.type === 'snakeSegment') continue; // rendered individually/batched separately below
+      if (e.type === 'bouncer' || e.type === 'boss' || e.type === 'tetra' || e.type === 'snakeSegment' || e.type === 'reflector') continue; // rendered individually/batched separately below
       if (e.type === 'drifter') {
         if (!e._visible) continue;
         const isFlash = e._hitFlash > 0;
@@ -1181,11 +1219,11 @@ export class WaveManager {
     }
   }
 
-  /** Engine core orbs — rendered on top of hulls (Drifter/Bouncer have none). */
+  /** Engine core orbs — rendered on top of hulls (Drifter/Bouncer/Reflector have none). */
   _renderEngineCores(renderer) {
     for (let i = 0; i < this._enemies.length; i++) {
       const e = this._enemies[i];
-      if (e.type === 'drifter' || e.type === 'bouncer' || e.type === 'boss' || e.type === 'tetra' || e.type === 'snakeSegment') continue;
+      if (e.type === 'drifter' || e.type === 'bouncer' || e.type === 'boss' || e.type === 'tetra' || e.type === 'snakeSegment' || e.type === 'reflector') continue;
       e.renderCore(renderer);
     }
   }
@@ -1198,17 +1236,18 @@ export class WaveManager {
   }
 
   /**
-   * Bouncer/boss/tetra — variable/per-clone geometry can't be batched into
-   * the shared hull pools above. Drifter's hull/tentacles are already
-   * handled by _renderHullBatches/_renderDrifterTentacles above; only its
-   * eyes (cheap — no glow pass, so there's no batching win to chase) are
-   * still drawn individually, here.
+   * Bouncer/boss/tetra/reflector — variable/per-clone geometry (or, for
+   * Reflector, a distinct hull shape) can't be batched into the shared hull
+   * pools above. Drifter's hull/tentacles are already handled by
+   * _renderHullBatches/_renderDrifterTentacles above; only its eyes (cheap —
+   * no glow pass, so there's no batching win to chase) are still drawn
+   * individually, here.
    */
   _renderIndividualEnemies(renderer) {
     for (let i = 0; i < this._enemies.length; i++) {
       const e = this._enemies[i];
       if (e.type === 'drifter' && e._visible) e.renderEyes(renderer);
-      else if (e.type === 'bouncer' || e.type === 'boss' || e.type === 'tetra') e.render(renderer);
+      else if (e.type === 'bouncer' || e.type === 'boss' || e.type === 'tetra' || e.type === 'reflector') e.render(renderer);
     }
   }
 
@@ -1223,6 +1262,7 @@ export class WaveManager {
     this._sweeperParticles.render(renderer);
     this._diverParticles.render(renderer);
     this._bouncerParticles.render(renderer);
+    this._reflectorParticles.render(renderer);
     this._weaverParticles.render(renderer);
     this._bossParticles.render(renderer);
     this._snakeSegmentParticles.render(renderer);
@@ -1295,6 +1335,23 @@ export class WaveManager {
    */
   handleBulletHit(enemy, damageMultiplier = 1, scoreMultiplier = 1, dropChanceBonus = 1) {
     const killed = enemy.hit(this._playerDamage * damageMultiplier);
+
+    // Reflector can never be killed — hit() above always reports `false`
+    // for it (see ReflectorEnemy.js's own doc), so the `killed` branch
+    // below can never fire for this type. Checked here instead, on EVERY
+    // hit rather than only a fatal one, and gated by the enemy's own
+    // tryReflect() cooldown (not hit()'s return value) so a sustained pass
+    // through its column can't reflect once per bullet at full fire rate.
+    // Fires on ANY hit source that reaches this method — bullet, missile,
+    // or a skill-bomb detonation alike, same "no exceptions" rule — fed
+    // through the same `_pendingPlayerDamage` accumulator Rocket/Drifter
+    // proximity hits use, so GameplayScene applies it via the usual
+    // checkPlayerHit/takeDamage path this same frame.
+    if (enemy.type === 'reflector' && enemy.tryReflect()) {
+      this._reflectorParticles.emit(enemy.x, enemy.y);
+      this._playExplosionSfx(Config.enemy.reflector.audio.volume);
+      this._pendingPlayerDamage += Config.enemy.reflector.reflectDamage * this._enemyDamageMultiplier;
+    }
 
     // Bouncer Primal (and any future boss with its own summon-on-hit
     // mechanic) queues newly-summoned enemies inside its own hit() —
@@ -1448,7 +1505,7 @@ export class WaveManager {
       if (enemy._variant === 'fragment') return { points: cfg.splitter.fragmentPoints, gold: cfg.splitter.fragmentGold };
       return { points: cfg.points, gold: cfg.gold };
     }
-    const cfg = Config.enemy[enemy.type]; // scout, rocketeer, sniper, spitter, tetra
+    const cfg = Config.enemy[enemy.type]; // scout, rocketeer, sniper, spitter, replicator, tetra, reflector
     return { points: cfg.points, gold: cfg.gold };
   }
 
@@ -1748,7 +1805,11 @@ export class WaveManager {
    * (see GameplayScene's construction of PlayerMissiles/Config.player.
    * missiles). A plain O(n) scan, same cost class as this file's other
    * per-frame enemy loops; called at most once per missile-fire interval
-   * (seconds apart), never per-frame.
+   * (seconds apart), never per-frame. Skips Reflectors outright — they
+   * can't be killed, so a homing missile locking onto one would just
+   * reflect damage back at the player with no way for them to have
+   * prevented it, undercutting the whole "this is a dodge check" premise
+   * (see Config.enemy.reflector's own doc).
    * @param {number} x @param {number} y
    * @returns {object|null}
    */
@@ -1756,7 +1817,7 @@ export class WaveManager {
     let best = null, bestDistSq = Infinity;
     for (let i = 0; i < this._enemies.length; i++) {
       const e = this._enemies[i];
-      if (!e.alive) continue;
+      if (!e.alive || e.type === 'reflector') continue;
       const dx = e.x - x, dy = e.y - y;
       const distSq = dx * dx + dy * dy;
       if (distSq < bestDistSq) { bestDistSq = distSq; best = e; }
@@ -1779,6 +1840,7 @@ export class WaveManager {
       && !this._diverParticles.active
       && !this._weaverParticles.active
       && !this._bouncerParticles.active
+      && !this._reflectorParticles.active
       && !this._bossParticles.active
       && !this._snakeSegmentParticles.active
       && !this._skillBombParticles.active
@@ -1817,11 +1879,11 @@ export class WaveManager {
 
     for (let i = 0; i < this._enemies.length; i++) {
       const a = this._enemies[i];
-      if (a._state === 'entering' || a._type === 'drifter' || a._type === 'bouncer' || a._type === 'boss' || a._type === 'tetra' || a._type === 'snakeSegment') continue;
+      if (a._state === 'entering' || a._type === 'drifter' || a._type === 'bouncer' || a._type === 'boss' || a._type === 'tetra' || a._type === 'snakeSegment' || a._type === 'reflector') continue;
 
       for (let j = i + 1; j < this._enemies.length; j++) {
         const b = this._enemies[j];
-        if (b._state === 'entering' || b._type === 'drifter' || b._type === 'bouncer' || b._type === 'boss' || b._type === 'tetra' || b._type === 'snakeSegment') continue;
+        if (b._state === 'entering' || b._type === 'drifter' || b._type === 'bouncer' || b._type === 'boss' || b._type === 'tetra' || b._type === 'snakeSegment' || b._type === 'reflector') continue;
 
         const minSep = Math.max(a._cfg.minSeparation, b._cfg.minSeparation);
         const ddx    = b.x - a.x;
@@ -1879,7 +1941,7 @@ export class WaveManager {
       let clear = true;
       for (let i = 0; i < this._enemies.length; i++) {
         const other = this._enemies[i];
-        if (other === enemy || other._state === 'entering' || other._type === 'drifter' || other._type === 'bouncer' || other._type === 'boss' || other._type === 'tetra' || other._type === 'snakeSegment') continue;
+        if (other === enemy || other._state === 'entering' || other._type === 'drifter' || other._type === 'bouncer' || other._type === 'boss' || other._type === 'tetra' || other._type === 'snakeSegment' || other._type === 'reflector') continue;
         const sep = Math.max(minSeparation, other._cfg.minSeparation);
         const dx  = other.x - x, dy = other.y - y;
         if (dx * dx + dy * dy < sep * sep) { clear = false; break; }
@@ -1935,6 +1997,19 @@ export class WaveManager {
       return;
     }
 
+    if (type === 'reflector') {
+      // Real gameplay never reaches this branch — WaveManager.update always
+      // routes a reflector group through a `_reflectorWarning` first (see
+      // its own doc), which spawns via _spawnReflectorAt using the SAME x
+      // the warning pointed at. Kept here as a direct fallback so
+      // _spawnNext stays correct on its own for any other caller.
+      const cfg = Config.enemy.reflector;
+      const { width: vW } = Config.virtual;
+      const spawnX = cfg.entryMargin + Math.random() * (vW - cfg.entryMargin * 2);
+      this._spawnReflectorAt(spawnX);
+      return;
+    }
+
     if (FORMATION_TYPES.has(type)) {
       // Real gameplay never reaches this branch — WaveManager.update always
       // routes a FORMATION_TYPES group through a _groupWarning first (see its
@@ -1956,6 +2031,19 @@ export class WaveManager {
       ? new SniperEnemy(spawnX, restX, restY, healthBonus)
       : new Enemy(spawnX, restX, restY, type, healthBonus);
     this._enemies.push(enemy);
+    this._advanceSpawnIndex();
+  }
+
+  /**
+   * Spawns one Reflector at the given x. Split out from `_spawnNext` so
+   * `_buildReflectorWarning` can roll the x — and therefore know exactly
+   * where it will enter — a full `spawnWarning.duration` before the
+   * instance actually exists, and this method spawns onto that SAME x
+   * once the warning elapses (see update()'s spawn section).
+   * @param {number} x
+   */
+  _spawnReflectorAt(x) {
+    this._enemies.push(new ReflectorEnemy(x));
     this._advanceSpawnIndex();
   }
 
@@ -2037,6 +2125,51 @@ export class WaveManager {
       cornerBracketPath(w.x - half, w.y + half,  1, -1, cfg.legSize),
     ], {
       color: w.color, lineWidth: cfg.lineWidth, glowBlur: cfg.glowBlur, glowColor: w.color,
+      alpha: fadeIn * flicker, singleStroke: true,
+    });
+  }
+
+  /**
+   * Rolls a Reflector's spawn x UP FRONT (before the instance exists) so the
+   * warning reticle and the mine it precedes appear at the exact same
+   * place — the single-point equivalent of `_buildGroupWarning` building a
+   * whole shared path ahead of a tentacle-family formation.
+   */
+  _buildReflectorWarning() {
+    const cfg = Config.enemy.reflector;
+    const { width: vW } = Config.virtual;
+    const x = cfg.entryMargin + Math.random() * (vW - cfg.entryMargin * 2);
+    return { x, y: cfg.spawnWarning.edgeMargin, age: 0, duration: cfg.spawnWarning.duration };
+  }
+
+  /**
+   * `_reflectorWarning`'s reticle — identical grow-then-shrink-back corner-
+   * bracket math as `_renderGroupWarning` (see that method's own doc for why
+   * it pulses `pulseCount` times before spawning rather than just flashing
+   * once), just for a single point instead of a whole formation's path, and
+   * colored in the mine's own spike-red rather than a hull color — the
+   * telegraph itself already reads as a warning before the mine appears.
+   */
+  _renderReflectorWarning(renderer) {
+    const w = this._reflectorWarning;
+    if (!w) return;
+    const cfg      = Config.enemy.reflector.spawnWarning;
+    const color    = Config.enemy.reflector.spikeColor;
+    const t        = Math.min(1, w.age / w.duration);
+    const fadeIn   = Math.min(1, w.age * cfg.fadeInSpeed);
+    const flicker  = 1 - cfg.flickerDepth * (0.5 + 0.5 * Math.sin(w.age * cfg.flickerSpeed));
+    const envelope  = 1 - t; // shrinks each pulse's peak over time, reaching 0 (fully closed) exactly as it spawns
+    const oscillate = 0.5 + 0.5 * Math.cos(t * cfg.pulseCount * Math.PI * 2); // 1 (big) at the start of each pulse, 0 (small) at its trough
+    const spread   = cfg.spread * envelope * oscillate;
+    const half     = cfg.size + spread;
+
+    renderer.strokePaths([
+      cornerBracketPath(w.x - half, w.y - half,  1,  1, cfg.legSize),
+      cornerBracketPath(w.x + half, w.y - half, -1,  1, cfg.legSize),
+      cornerBracketPath(w.x + half, w.y + half, -1, -1, cfg.legSize),
+      cornerBracketPath(w.x - half, w.y + half,  1, -1, cfg.legSize),
+    ], {
+      color, lineWidth: cfg.lineWidth, glowBlur: cfg.glowBlur, glowColor: color,
       alpha: fadeIn * flicker, singleStroke: true,
     });
   }

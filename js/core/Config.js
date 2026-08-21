@@ -486,13 +486,15 @@ export const Config = Object.freeze({
 	 * Rocketeer rather than getting a dedicated debut level) → Diver (3) →
 	 * Sniper (4) → Drifter (6) → Sweeper (7) → Weaver (8) → Bouncer (11) →
 	 * Splitter (16) → Shielded (18) — the original 11-type roster is complete
-	 * by level 18. Two later retrofits extend it further in: Tetra (21,
-	 * its own chapter's small cousin, foreshadowing that chapter's boss)
-	 * and Replicator (26, the Scout family's self-multiplying finale) —
-	 * each still introduced at the START of its own chapter, then riding
-	 * along with the rest of the roster for every chapter after, the same
-	 * "one new thing per chapter" cadence the original 11 already
-	 * established. Composition keeps ramping via overlap/density with
+	 * by level 18. Three later retrofits extend it further in: Reflector (17,
+	 * right before Shielded's own debut — see Config.enemy.reflector's own
+	 * doc for why shooting it costs the player HP instead of the usual
+	 * "just needs more hits" calculus), Tetra (21, its own chapter's small
+	 * cousin, foreshadowing that chapter's boss), and Replicator (26, the
+	 * Scout family's self-multiplying finale) — each still introduced at the
+	 * START of its own chapter, then riding along with the rest of the
+	 * roster for every chapter after, the same "one new thing per chapter"
+	 * cadence the original 11 already established. Composition keeps ramping via overlap/density with
 	 * everything introduced so far, the same philosophy Survival Mode's
 	 * own doc comment describes. Levels 1-3 are
 	 * deliberately gentle (small counts, generous spawnIntervals, Scout
@@ -1174,7 +1176,10 @@ export const Config = Object.freeze({
 					}),
 				]),
 			}),
-			// Level 17 — Splitter + Bouncer mix.
+			// Level 17 — Splitter + Bouncer mix. {+Reflector} — its debut, same
+			// spot as Survival Mode's own (see Config.waves.levels' level 17):
+			// a handful drop in among the pressure, hittable in passing by a
+			// trigger-happy ship that hasn't yet learned to sidestep instead.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
@@ -1217,9 +1222,14 @@ export const Config = Object.freeze({
 						count: 2,
 						spawnInterval: 1.9,
 					}),
+					Object.freeze({
+						type: "reflector",
+						count: 2,
+						spawnInterval: 3.0,
+					}),
 				]),
 			}),
-			// Level 18 — {+Shielded}. Full 11-type roster is now unlocked.
+			// Level 18 — {+Shielded}. Full 12-type roster is now unlocked.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
@@ -1266,6 +1276,11 @@ export const Config = Object.freeze({
 						type: "spitter",
 						count: 3,
 						spawnInterval: 1.8,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 2,
+						spawnInterval: 2.9,
 					}),
 				]),
 			}),
@@ -1327,6 +1342,11 @@ export const Config = Object.freeze({
 						type: "shielded",
 						count: 1,
 						spawnInterval: 4.0,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 3,
+						spawnInterval: 2.6,
 					}),
 				]),
 			}),
@@ -1441,6 +1461,11 @@ export const Config = Object.freeze({
 						count: 1,
 						spawnInterval: 3.6,
 					}),
+					Object.freeze({
+						type: "reflector",
+						count: 3,
+						spawnInterval: 2.5,
+					}),
 				]),
 			}),
 			// Level 22 — alien-heavy. {+Tetra}.
@@ -1486,6 +1511,11 @@ export const Config = Object.freeze({
 						count: 1,
 						spawnInterval: 3.5,
 					}),
+					Object.freeze({
+						type: "reflector",
+						count: 3,
+						spawnInterval: 2.4,
+					}),
 				]),
 			}),
 			// Level 23 — mechanical-heavy (Bouncer/Splitter/Shielded).
@@ -1530,6 +1560,11 @@ export const Config = Object.freeze({
 						type: "tetra",
 						count: 1,
 						spawnInterval: 3.4,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 3,
+						spawnInterval: 2.4,
 					}),
 				]),
 			}),
@@ -1595,6 +1630,11 @@ export const Config = Object.freeze({
 						type: "tetra",
 						count: 1,
 						spawnInterval: 3.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 4,
+						spawnInterval: 2.2,
 					}),
 				]),
 			}),
@@ -1698,6 +1738,11 @@ export const Config = Object.freeze({
 						count: 2,
 						spawnInterval: 3.6,
 					}),
+					Object.freeze({
+						type: "reflector",
+						count: 4,
+						spawnInterval: 2.1,
+					}),
 				]),
 			}),
 			// Level 27.
@@ -1748,6 +1793,11 @@ export const Config = Object.freeze({
 						count: 2,
 						spawnInterval: 3.5,
 					}),
+					Object.freeze({
+						type: "reflector",
+						count: 4,
+						spawnInterval: 2.0,
+					}),
 				]),
 			}),
 			// Level 28.
@@ -1797,6 +1847,11 @@ export const Config = Object.freeze({
 						type: "replicator",
 						count: 2,
 						spawnInterval: 3.5,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 4,
+						spawnInterval: 2.0,
 					}),
 				]),
 			}),
@@ -1867,6 +1922,11 @@ export const Config = Object.freeze({
 						type: "replicator",
 						count: 2,
 						spawnInterval: 3.2,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 5,
+						spawnInterval: 1.9,
 					}),
 				]),
 			}),
@@ -1965,6 +2025,11 @@ export const Config = Object.freeze({
 						count: 2,
 						spawnInterval: 3.4,
 					}),
+					Object.freeze({
+						type: "reflector",
+						count: 3,
+						spawnInterval: 2.3,
+					}),
 				]),
 			}),
 			// Level 32.
@@ -2015,6 +2080,11 @@ export const Config = Object.freeze({
 						count: 2,
 						spawnInterval: 3.3,
 					}),
+					Object.freeze({
+						type: "reflector",
+						count: 4,
+						spawnInterval: 2.2,
+					}),
 				]),
 			}),
 			// Level 33.
@@ -2064,6 +2134,11 @@ export const Config = Object.freeze({
 						type: "replicator",
 						count: 2,
 						spawnInterval: 3.2,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 4,
+						spawnInterval: 2.1,
 					}),
 				]),
 			}),
@@ -2134,6 +2209,11 @@ export const Config = Object.freeze({
 						type: "replicator",
 						count: 2,
 						spawnInterval: 3.1,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 5,
+						spawnInterval: 1.8,
 					}),
 				]),
 			}),
@@ -2232,6 +2312,11 @@ export const Config = Object.freeze({
 						count: 2,
 						spawnInterval: 3.0,
 					}),
+					Object.freeze({
+						type: "reflector",
+						count: 4,
+						spawnInterval: 2.0,
+					}),
 				]),
 			}),
 			// Level 37.
@@ -2282,6 +2367,11 @@ export const Config = Object.freeze({
 						count: 2,
 						spawnInterval: 2.9,
 					}),
+					Object.freeze({
+						type: "reflector",
+						count: 5,
+						spawnInterval: 1.9,
+					}),
 				]),
 			}),
 			// Level 38.
@@ -2331,6 +2421,11 @@ export const Config = Object.freeze({
 						type: "replicator",
 						count: 2,
 						spawnInterval: 2.9,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 5,
+						spawnInterval: 1.8,
 					}),
 				]),
 			}),
@@ -2401,6 +2496,11 @@ export const Config = Object.freeze({
 						type: "replicator",
 						count: 2,
 						spawnInterval: 2.8,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 6,
+						spawnInterval: 1.7,
 					}),
 				]),
 			}),
@@ -2499,6 +2599,11 @@ export const Config = Object.freeze({
 						count: 2,
 						spawnInterval: 2.8,
 					}),
+					Object.freeze({
+						type: "reflector",
+						count: 4,
+						spawnInterval: 1.9,
+					}),
 				]),
 			}),
 			// Level 42.
@@ -2549,6 +2654,11 @@ export const Config = Object.freeze({
 						count: 2,
 						spawnInterval: 2.7,
 					}),
+					Object.freeze({
+						type: "reflector",
+						count: 5,
+						spawnInterval: 1.8,
+					}),
 				]),
 			}),
 			// Level 43.
@@ -2598,6 +2708,11 @@ export const Config = Object.freeze({
 						type: "replicator",
 						count: 2,
 						spawnInterval: 2.7,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 5,
+						spawnInterval: 1.7,
 					}),
 				]),
 			}),
@@ -2668,6 +2783,11 @@ export const Config = Object.freeze({
 						type: "replicator",
 						count: 2,
 						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 6,
+						spawnInterval: 1.6,
 					}),
 				]),
 			}),
@@ -2766,6 +2886,11 @@ export const Config = Object.freeze({
 						count: 3,
 						spawnInterval: 2.6,
 					}),
+					Object.freeze({
+						type: "reflector",
+						count: 5,
+						spawnInterval: 1.7,
+					}),
 				]),
 			}),
 			// Level 47.
@@ -2815,6 +2940,11 @@ export const Config = Object.freeze({
 						type: "replicator",
 						count: 3,
 						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 6,
+						spawnInterval: 1.6,
 					}),
 				]),
 			}),
@@ -2866,10 +2996,15 @@ export const Config = Object.freeze({
 						count: 3,
 						spawnInterval: 2.5,
 					}),
+					Object.freeze({
+						type: "reflector",
+						count: 6,
+						spawnInterval: 1.6,
+					}),
 				]),
 			}),
 			// Level 49 — the campaign's final non-boss gauntlet: the entire
-			// 13-type roster, at its highest density, one step before Electron.
+			// 14-type roster, at its highest density, one step before Electron.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
@@ -2936,6 +3071,11 @@ export const Config = Object.freeze({
 						type: "replicator",
 						count: 3,
 						spawnInterval: 2.4,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 7,
+						spawnInterval: 1.5,
 					}),
 				]),
 			}),
@@ -5015,6 +5155,114 @@ export const Config = Object.freeze({
 				poolSize: 4,
 			}),
 		}),
+
+		/**
+		 * Reflector — a round mirror-mine: a small faceted core ringed by sharp
+		 * radiating spikes, like a naval contact mine — read as dangerous at a
+		 * glance instead of the plain, harmless-looking smooth orb an earlier
+		 * pass used (see ReflectorEnemy.js's own doc for that revision history,
+		 * including the diamond-shaped hull before THAT, which read as an eye).
+		 * The only enemy in the roster that genuinely cannot be killed. Spawns
+		 * at a random x above the top edge and drifts straight down at a slow,
+		 * constant speed, spinning steadily (the spikes make the spin actually
+		 * read, unlike a featureless circle); it never tracks or steers toward
+		 * the player, never fires anything of its own, and is simply removed
+		 * once it sinks past the bottom edge — the same "ignore it and it's
+		 * gone" contract Drifter's own path already has (see DrifterEnemy.js's
+		 * class doc).
+		 *
+		 * There is no `health` field here — ReflectorEnemy.hit() always reports
+		 * "not fatal," so WaveManager.handleBulletHit's `killed` branch (kill
+		 * reward, explosion, SFX) can never fire for this type; `points`/`gold`
+		 * below are kept at 0 (rather than removed) only so EnemyCodex's
+		 * generic reward line still has something honest to read. Every hit
+		 * that lands — a real bullet, a missile, or a skill-bomb detonation,
+		 * anything that reaches handleBulletHit — instead reflects
+		 * `reflectDamage` straight back at the player (see that method's own
+		 * `reflector` branch, which calls ReflectorEnemy.tryReflect() rather
+		 * than reading hit()'s return value). `reflectCooldown` throttles how
+		 * often ONE instance can proc, so parking in its column under
+		 * sustained auto-fire costs a steady chip-damage tax instead of
+		 * detonating the player's whole health bar in a single fast-fire
+		 * burst. `fallSpeed` is deliberately slow — the real difficulty lever
+		 * here isn't the reflect damage itself, it's how long the player has
+		 * to keep actively dodging sideways out of their own bullet column
+		 * instead of it just flashing past in an instant. Debuts at
+		 * Config.waves.levels' own level 17, once the rest of the roster (and
+		 * the reflex of dodging sideways under constant auto-fire) is already
+		 * established.
+		 *
+		 * PlayerMissiles' homing target search (WaveManager.nearestEnemy)
+		 * explicitly skips this type — a support weapon auto-locking onto an
+		 * unkillable hazard and reflecting damage back with no way for the
+		 * player to have prevented it would undercut the whole "this is a
+		 * dodge check" premise.
+		 */
+		reflector: Object.freeze({
+			coreRadius: 10, // vp — the faceted core's hull radius (ReflectorEnemy.js's REFLECTOR_CORE_PTS)
+			coreSides: 10, // low-poly "cut gem" facet count — not a smooth circle, so it visibly catches the glow as it spins
+			color: "#F2FBFF", // near-white ice-mirror core — no other roster color reads this pale/cold; the "this reflects" cue
+			fillColor: "#0c1a20",
+			lineWidth: 1.6,
+			glowBlur: 14,
+			hitGlowBlur: 24,
+			// Spikes — the "this is a mine, not a harmless marble" read. Same
+			// danger-red every other unmissable warning cue in the game already
+			// uses (Config.player.lowHealth/Config.gameOver/boss "INCOMING"),
+			// reused here rather than inventing a new hazard hue.
+			spikeCount: 8,
+			spikeColor: "#ff3b3b",
+			spikeTipRadius: 19, // vp — from center to each spike's point
+			spikeHalfAngle: 0.11, // rad — half-width of a spike's base where it meets the core
+			spikeLineWidth: 1.4,
+			spikeGlowBlur: 10,
+			hitRadius: 18, // matches the spikes' visual reach, not just the core — a spike tip is still part of the hazard
+
+			// Pre-spawn telegraph — a pinpoint reticle marking exactly WHERE one
+			// is about to enter, shown for `duration` seconds before it actually
+			// spawns, same "see it coming" treatment Config.enemy.drifter.
+			// groupWarning already gives the tentacle family's own formations
+			// (see WaveManager._buildReflectorWarning/_renderReflectorWarning,
+			// mirroring _buildGroupWarning/_renderGroupWarning's math exactly —
+			// just for one point instead of a whole shared path). Colored in
+			// the same danger-red as the spikes themselves, rather than the
+			// core's ice-mirror color, so the telegraph itself already reads
+			// as a warning before the mine even appears.
+			spawnWarning: Object.freeze({
+				duration: 1.6,
+				pulseCount: 2, // how many times the reticle visibly grows then shrinks back closed before it actually spawns — see _renderReflectorWarning's envelope × oscillation math
+				edgeMargin: 30, // vp inset from the top edge so the reticle itself is never clipped by it
+				size: 14, // vp — resting half-size of the square reticle at each pulse's fully-closed trough (and its final state, right as it spawns)
+				spread: 40, // vp — extra outward offset at each pulse's peak, shrinking toward 0 over `duration`
+				legSize: 12, // vp — corner-bracket leg length, same motif as Config.tutorial's highlightCornerSize
+				lineWidth: 2.5,
+				glowBlur: 10,
+				fadeInSpeed: 6, // × age — matches Config.enemy.sniper.warningFadeInSpeed
+				flickerSpeed: 5, // rad/sec — fast alpha flicker layered on top of the slower size pulsing
+				flickerDepth: 0.35,
+			}),
+
+			entryMargin: 30, // vp off-screen at the random spawn x — matches Drifter's own entryMargin convention
+			offscreenMargin: 40, // vp beyond the bottom edge before it's culled — matches Drifter's own offscreenMargin
+			fallSpeed: 100, // vp/sec — slow, constant straight-down drift (half of the earlier one-hit-kill version's 200) — see class doc for why slow, not the reflect damage itself, is the real difficulty lever
+			spinSpeed: 2.4, // rad/sec — constant visual spin (randomized clockwise/counter-clockwise per spawn)
+			// Player HP lost per successful reflect (see tryReflect/reflectCooldown
+			// below) — matches Config.enemy.drifter.projectileDamage's tier.
+			// Scales with Config.enemy.damageGrowthPerLevel exactly like every
+			// other enemy attack — see that field's own doc.
+			reflectDamage: 8,
+			reflectCooldown: 0.5, // seconds before the SAME instance can reflect again — bounds the damage rate from lingering in its column to ~1 proc every half-second regardless of fire rate, instead of once per bullet
+			// Always 0 — this type can never be killed, so there's no kill to
+			// reward. Kept as real fields (not omitted) only so EnemyCodex's
+			// generic reward line reads "0 PTS · 0 GOLD" instead of "undefined."
+			points: 0,
+			gold: 0,
+			audio: Object.freeze({
+				src: "assets/audio/explosion.mp3",
+				volume: 0.4,
+				poolSize: 4,
+			}),
+		}),
 	}),
 
 	/**
@@ -6088,7 +6336,9 @@ export const Config = Object.freeze({
 				]),
 			}),
 			// Level 17 — "Gauntlet" — pure ship-family pressure, tightened
-			// intervals across the board instead of a new type to lean on.
+			// intervals across the board. {+Reflector} — its debut: a handful
+			// drop in among the pressure, each one hittable in passing by a
+			// trigger-happy ship that hasn't yet learned to sidestep instead.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
@@ -6115,6 +6365,11 @@ export const Config = Object.freeze({
 						type: "bouncer",
 						count: 2,
 						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 2,
+						spawnInterval: 3.0,
 					}),
 				]),
 			}),
@@ -6146,6 +6401,11 @@ export const Config = Object.freeze({
 						type: "spitter",
 						count: 2,
 						spawnInterval: 1.9,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 2,
+						spawnInterval: 2.9,
 					}),
 				]),
 			}),
@@ -6208,6 +6468,11 @@ export const Config = Object.freeze({
 						type: "drifter",
 						count: 1,
 						spawnInterval: 4,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 3,
+						spawnInterval: 2.6,
 					}),
 				]),
 			}),
@@ -6278,6 +6543,11 @@ export const Config = Object.freeze({
 						count: 1,
 						spawnInterval: 3.6,
 					}),
+					Object.freeze({
+						type: "reflector",
+						count: 3,
+						spawnInterval: 2.5,
+					}),
 				]),
 			}),
 			// Level 22 — "Crossfire" — Snipers and Rocketeers at their fastest
@@ -6315,6 +6585,11 @@ export const Config = Object.freeze({
 						count: 1,
 						spawnInterval: 3.4,
 					}),
+					Object.freeze({
+						type: "reflector",
+						count: 3,
+						spawnInterval: 2.4,
+					}),
 				]),
 			}),
 			// Level 23 — "Storm Front" — Weaver, Diver, and Sweeper formations
@@ -6350,6 +6625,11 @@ export const Config = Object.freeze({
 						type: "tetra",
 						count: 1,
 						spawnInterval: 3.5,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 3,
+						spawnInterval: 2.4,
 					}),
 				]),
 			}),
@@ -6396,6 +6676,11 @@ export const Config = Object.freeze({
 						type: "tetra",
 						count: 1,
 						spawnInterval: 3.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 4,
+						spawnInterval: 2.2,
 					}),
 				]),
 			}),
@@ -6516,6 +6801,11 @@ export const Config = Object.freeze({
 						count: 2,
 						spawnInterval: 3.6,
 					}),
+					Object.freeze({
+						type: "reflector",
+						count: 4,
+						spawnInterval: 2.1,
+					}),
 				]),
 			}),
 			// Level 27 — "Last Stretch" — dense ship-family and Bouncer-family
@@ -6567,6 +6857,11 @@ export const Config = Object.freeze({
 						count: 2,
 						spawnInterval: 3.5,
 					}),
+					Object.freeze({
+						type: "reflector",
+						count: 4,
+						spawnInterval: 2.0,
+					}),
 				]),
 			}),
 			// Level 28 — {Scout, Sniper, Rocketeer, Shielded}. {+Tetra}. This
@@ -6607,6 +6902,11 @@ export const Config = Object.freeze({
 						type: "replicator",
 						count: 2,
 						spawnInterval: 3.5,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 4,
+						spawnInterval: 2.0,
 					}),
 				]),
 			}),
@@ -6678,6 +6978,11 @@ export const Config = Object.freeze({
 						type: "replicator",
 						count: 2,
 						spawnInterval: 3.2,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 5,
+						spawnInterval: 1.9,
 					}),
 				]),
 			}),
@@ -6802,6 +7107,11 @@ export const Config = Object.freeze({
 						count: 2,
 						spawnInterval: 3.4,
 					}),
+					Object.freeze({
+						type: "reflector",
+						count: 3,
+						spawnInterval: 2.3,
+					}),
 				]),
 			}),
 			// Level 32 — alien-heavy, all four Drifter-family variants again.
@@ -6847,6 +7157,11 @@ export const Config = Object.freeze({
 						count: 2,
 						spawnInterval: 3.3,
 					}),
+					Object.freeze({
+						type: "reflector",
+						count: 4,
+						spawnInterval: 2.2,
+					}),
 				]),
 			}),
 			// Level 33 — ship-family gauntlet, tightened intervals.
@@ -6886,6 +7201,11 @@ export const Config = Object.freeze({
 						type: "replicator",
 						count: 2,
 						spawnInterval: 3.2,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 4,
+						spawnInterval: 2.1,
 					}),
 				]),
 			}),
@@ -6957,6 +7277,11 @@ export const Config = Object.freeze({
 						type: "replicator",
 						count: 2,
 						spawnInterval: 3.1,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 5,
+						spawnInterval: 1.8,
 					}),
 				]),
 			}),
@@ -7036,6 +7361,11 @@ export const Config = Object.freeze({
 						count: 2,
 						spawnInterval: 3.0,
 					}),
+					Object.freeze({
+						type: "reflector",
+						count: 4,
+						spawnInterval: 2.0,
+					}),
 				]),
 			}),
 			// Level 37 — alien-heavy, Diver/Weaver leaning on the barrier.
@@ -7076,6 +7406,11 @@ export const Config = Object.freeze({
 						count: 2,
 						spawnInterval: 3.0,
 					}),
+					Object.freeze({
+						type: "reflector",
+						count: 5,
+						spawnInterval: 1.9,
+					}),
 				]),
 			}),
 			// Level 38 — ship-family and Tetra pressure, tightest intervals yet.
@@ -7110,6 +7445,11 @@ export const Config = Object.freeze({
 						type: "replicator",
 						count: 2,
 						spawnInterval: 2.9,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 5,
+						spawnInterval: 1.8,
 					}),
 				]),
 			}),
@@ -7180,6 +7520,11 @@ export const Config = Object.freeze({
 						type: "replicator",
 						count: 2,
 						spawnInterval: 2.9,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 6,
+						spawnInterval: 1.7,
 					}),
 				]),
 			}),
@@ -7253,6 +7598,11 @@ export const Config = Object.freeze({
 						count: 2,
 						spawnInterval: 2.8,
 					}),
+					Object.freeze({
+						type: "reflector",
+						count: 4,
+						spawnInterval: 1.9,
+					}),
 				]),
 			}),
 			// Level 42 — alien-heavy, all four Drifter-family variants at
@@ -7294,6 +7644,11 @@ export const Config = Object.freeze({
 						count: 2,
 						spawnInterval: 2.8,
 					}),
+					Object.freeze({
+						type: "reflector",
+						count: 5,
+						spawnInterval: 1.8,
+					}),
 				]),
 			}),
 			// Level 43 — ship-family/Tetra pressure.
@@ -7328,6 +7683,11 @@ export const Config = Object.freeze({
 						type: "replicator",
 						count: 2,
 						spawnInterval: 2.7,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 5,
+						spawnInterval: 1.7,
 					}),
 				]),
 			}),
@@ -7398,6 +7758,11 @@ export const Config = Object.freeze({
 						type: "replicator",
 						count: 2,
 						spawnInterval: 2.7,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 6,
+						spawnInterval: 1.6,
 					}),
 				]),
 			}),
@@ -7473,6 +7838,11 @@ export const Config = Object.freeze({
 						count: 3,
 						spawnInterval: 2.6,
 					}),
+					Object.freeze({
+						type: "reflector",
+						count: 5,
+						spawnInterval: 1.7,
+					}),
 				]),
 			}),
 			// Level 47 — alien-heavy.
@@ -7513,6 +7883,11 @@ export const Config = Object.freeze({
 						count: 3,
 						spawnInterval: 2.5,
 					}),
+					Object.freeze({
+						type: "reflector",
+						count: 6,
+						spawnInterval: 1.6,
+					}),
 				]),
 			}),
 			// Level 48 — mechanical/Tetra heavy, the tankiest non-boss lineup
@@ -7548,6 +7923,11 @@ export const Config = Object.freeze({
 						type: "replicator",
 						count: 3,
 						spawnInterval: 2.4,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 6,
+						spawnInterval: 1.6,
 					}),
 				]),
 			}),
@@ -7621,6 +8001,11 @@ export const Config = Object.freeze({
 						type: "replicator",
 						count: 3,
 						spawnInterval: 2.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 7,
+						spawnInterval: 1.5,
 					}),
 				]),
 			}),
