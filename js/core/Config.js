@@ -1203,6 +1203,11 @@ export const Config = Object.freeze({
 						spawnInterval: 1.6,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 3.0,
+					}),
+					Object.freeze({
 						type: "sniper",
 						count: 2,
 						spawnInterval: 2.5,
@@ -1218,14 +1223,14 @@ export const Config = Object.freeze({
 						spawnInterval: 1.9,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 3.0,
+					}),
+					Object.freeze({
 						type: "spitter",
 						count: 2,
 						spawnInterval: 1.9,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 2,
-						spawnInterval: 3.0,
 					}),
 				]),
 			}),
@@ -1243,6 +1248,11 @@ export const Config = Object.freeze({
 						spawnInterval: 3.8,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.9,
+					}),
+					Object.freeze({
 						type: "bouncer",
 						count: 2,
 						spawnInterval: 2.7,
@@ -1256,6 +1266,11 @@ export const Config = Object.freeze({
 						type: "scout",
 						count: 3,
 						spawnInterval: 1.6,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.9,
 					}),
 					Object.freeze({
 						type: "sniper",
@@ -1277,11 +1292,6 @@ export const Config = Object.freeze({
 						count: 3,
 						spawnInterval: 1.8,
 					}),
-					Object.freeze({
-						type: "reflector",
-						count: 2,
-						spawnInterval: 2.9,
-					}),
 				]),
 			}),
 			// Level 19 — Full-roster gauntlet — everything introduced so far,
@@ -1299,6 +1309,11 @@ export const Config = Object.freeze({
 						spawnInterval: 1.8,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
 						type: "spitter",
 						count: 2,
 						spawnInterval: 1.8,
@@ -1312,6 +1327,11 @@ export const Config = Object.freeze({
 						type: "drifter",
 						count: 1,
 						spawnInterval: 3.5,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.6,
 					}),
 					Object.freeze({
 						type: "sweeper",
@@ -1329,6 +1349,11 @@ export const Config = Object.freeze({
 						spawnInterval: 3.4,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
 						type: "bouncer",
 						count: 2,
 						spawnInterval: 2.6,
@@ -1342,11 +1367,6 @@ export const Config = Object.freeze({
 						type: "shielded",
 						count: 1,
 						spawnInterval: 4.0,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 3,
-						spawnInterval: 2.6,
 					}),
 				]),
 			}),
@@ -1371,6 +1391,11 @@ export const Config = Object.freeze({
 						spawnInterval: 1.7,
 					}),
 					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 4.2,
+					}),
+					Object.freeze({
 						type: "sniper",
 						count: 2,
 						spawnInterval: 2.3,
@@ -1391,6 +1416,11 @@ export const Config = Object.freeze({
 						spawnInterval: 2.4,
 					}),
 					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 4.0,
+					}),
+					Object.freeze({
 						type: "weaver",
 						count: 1,
 						spawnInterval: 3.3,
@@ -1406,19 +1436,9 @@ export const Config = Object.freeze({
 						spawnInterval: 3.5,
 					}),
 					Object.freeze({
-						type: "amplifier",
-						count: 1,
-						spawnInterval: 4.2,
-					}),
-					Object.freeze({
 						type: "shielded",
 						count: 1,
 						spawnInterval: 3.9,
-					}),
-					Object.freeze({
-						type: "amplifier",
-						count: 1,
-						spawnInterval: 4.0,
 					}),
 				]),
 			}),
@@ -1434,6 +1454,11 @@ export const Config = Object.freeze({
 						spawnInterval: 1.5,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
 						type: "sniper",
 						count: 2,
 						spawnInterval: 2.3,
@@ -1444,9 +1469,19 @@ export const Config = Object.freeze({
 						spawnInterval: 2.4,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
 						type: "drifter",
 						count: 1,
 						spawnInterval: 3.3,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 3.6,
 					}),
 					Object.freeze({
 						type: "splitter",
@@ -1459,29 +1494,24 @@ export const Config = Object.freeze({
 						spawnInterval: 1.7,
 					}),
 					Object.freeze({
-						type: "spitter",
-						count: 3,
-						spawnInterval: 1.7,
-					}),
-					Object.freeze({
-						type: "weaver",
-						count: 1,
-						spawnInterval: 3.2,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 3.6,
-					}),
-					Object.freeze({
 						type: "amplifier",
 						count: 1,
 						spawnInterval: 4.0,
 					}),
 					Object.freeze({
-						type: "reflector",
+						type: "spitter",
 						count: 3,
+						spawnInterval: 1.7,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
 						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 3.2,
 					}),
 				]),
 			}),
@@ -1494,6 +1524,11 @@ export const Config = Object.freeze({
 						spawnInterval: 3.2,
 					}),
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 3.5,
+					}),
+					Object.freeze({
 						type: "sweeper",
 						count: 1,
 						spawnInterval: 3.2,
@@ -1504,9 +1539,19 @@ export const Config = Object.freeze({
 						spawnInterval: 3.2,
 					}),
 					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.9,
+					}),
+					Object.freeze({
 						type: "diver",
 						count: 2,
 						spawnInterval: 2.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.4,
 					}),
 					Object.freeze({
 						type: "sniper",
@@ -1514,29 +1559,24 @@ export const Config = Object.freeze({
 						spawnInterval: 2.2,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
 						type: "bouncer",
 						count: 2,
 						spawnInterval: 2.3,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
 						type: "scout",
 						count: 3,
 						spawnInterval: 1.5,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 3.5,
-					}),
-					Object.freeze({
-						type: "amplifier",
-						count: 1,
-						spawnInterval: 3.9,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 3,
-						spawnInterval: 2.4,
 					}),
 				]),
 			}),
@@ -1554,6 +1594,11 @@ export const Config = Object.freeze({
 						spawnInterval: 3.1,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
 						type: "shielded",
 						count: 1,
 						spawnInterval: 3.5,
@@ -1564,14 +1609,29 @@ export const Config = Object.freeze({
 						spawnInterval: 3.9,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
 						type: "scout",
 						count: 3,
 						spawnInterval: 1.4,
 					}),
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 3.4,
+					}),
+					Object.freeze({
 						type: "rocketeer",
 						count: 3,
 						spawnInterval: 1.6,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.4,
 					}),
 					Object.freeze({
 						type: "spitter",
@@ -1582,16 +1642,6 @@ export const Config = Object.freeze({
 						type: "sniper",
 						count: 2,
 						spawnInterval: 2.1,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 3.4,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 3,
-						spawnInterval: 2.4,
 					}),
 				]),
 			}),
@@ -1604,6 +1654,11 @@ export const Config = Object.freeze({
 						spawnInterval: 1.4,
 					}),
 					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.8,
+					}),
+					Object.freeze({
 						type: "rocketeer",
 						count: 3,
 						spawnInterval: 1.6,
@@ -1614,9 +1669,19 @@ export const Config = Object.freeze({
 						spawnInterval: 1.6,
 					}),
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 3.3,
+					}),
+					Object.freeze({
 						type: "sniper",
 						count: 3,
 						spawnInterval: 2.1,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.2,
 					}),
 					Object.freeze({
 						type: "drifter",
@@ -1629,6 +1694,11 @@ export const Config = Object.freeze({
 						spawnInterval: 3.1,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.2,
+					}),
+					Object.freeze({
 						type: "diver",
 						count: 2,
 						spawnInterval: 2.2,
@@ -1639,9 +1709,19 @@ export const Config = Object.freeze({
 						spawnInterval: 3.0,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.2,
+					}),
+					Object.freeze({
 						type: "bouncer",
 						count: 3,
 						spawnInterval: 2.1,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.2,
 					}),
 					Object.freeze({
 						type: "splitter",
@@ -1652,21 +1732,6 @@ export const Config = Object.freeze({
 						type: "shielded",
 						count: 1,
 						spawnInterval: 3.5,
-					}),
-					Object.freeze({
-						type: "amplifier",
-						count: 1,
-						spawnInterval: 3.8,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 3.3,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 4,
-						spawnInterval: 2.2,
 					}),
 				]),
 			}),
@@ -1689,6 +1754,11 @@ export const Config = Object.freeze({
 						spawnInterval: 1.5,
 					}),
 					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.7,
+					}),
+					Object.freeze({
 						type: "sniper",
 						count: 3,
 						spawnInterval: 2.0,
@@ -1707,11 +1777,6 @@ export const Config = Object.freeze({
 						type: "shielded",
 						count: 1,
 						spawnInterval: 3.4,
-					}),
-					Object.freeze({
-						type: "amplifier",
-						count: 1,
-						spawnInterval: 3.7,
 					}),
 					Object.freeze({
 						type: "drifter",
@@ -1736,39 +1801,14 @@ export const Config = Object.freeze({
 						spawnInterval: 1.4,
 					}),
 					Object.freeze({
-						type: "rocketeer",
-						count: 3,
-						spawnInterval: 1.5,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 3,
-						spawnInterval: 1.5,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 3,
-						spawnInterval: 2.0,
-					}),
-					Object.freeze({
-						type: "bouncer",
-						count: 3,
-						spawnInterval: 2.0,
-					}),
-					Object.freeze({
-						type: "splitter",
-						count: 2,
-						spawnInterval: 3.0,
-					}),
-					Object.freeze({
 						type: "amplifier",
 						count: 1,
 						spawnInterval: 3.6,
 					}),
 					Object.freeze({
-						type: "drifter",
-						count: 2,
-						spawnInterval: 2.9,
+						type: "rocketeer",
+						count: 3,
+						spawnInterval: 1.5,
 					}),
 					Object.freeze({
 						type: "tetra",
@@ -1777,12 +1817,57 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 2,
+						count: 1,
 						spawnInterval: 3.6,
 					}),
 					Object.freeze({
+						type: "spitter",
+						count: 3,
+						spawnInterval: 1.5,
+					}),
+					Object.freeze({
 						type: "reflector",
-						count: 4,
+						count: 1,
+						spawnInterval: 2.1,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 3,
+						spawnInterval: 2.0,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.6,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 3,
+						spawnInterval: 2.0,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.1,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 2,
+						spawnInterval: 3.0,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.1,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 2,
+						spawnInterval: 2.9,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
 						spawnInterval: 2.1,
 					}),
 				]),
@@ -1796,9 +1881,24 @@ export const Config = Object.freeze({
 						spawnInterval: 2.9,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.0,
+					}),
+					Object.freeze({
 						type: "sweeper",
 						count: 2,
 						spawnInterval: 2.9,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.5,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.0,
 					}),
 					Object.freeze({
 						type: "weaver",
@@ -1806,24 +1906,14 @@ export const Config = Object.freeze({
 						spawnInterval: 2.9,
 					}),
 					Object.freeze({
-						type: "diver",
-						count: 3,
-						spawnInterval: 2.1,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 3,
+						type: "reflector",
+						count: 1,
 						spawnInterval: 2.0,
 					}),
 					Object.freeze({
-						type: "bouncer",
+						type: "diver",
 						count: 3,
-						spawnInterval: 1.9,
-					}),
-					Object.freeze({
-						type: "scout",
-						count: 3,
-						spawnInterval: 1.3,
+						spawnInterval: 2.1,
 					}),
 					Object.freeze({
 						type: "tetra",
@@ -1831,9 +1921,19 @@ export const Config = Object.freeze({
 						spawnInterval: 3.1,
 					}),
 					Object.freeze({
+						type: "sniper",
+						count: 3,
+						spawnInterval: 2.0,
+					}),
+					Object.freeze({
 						type: "replicator",
-						count: 2,
+						count: 1,
 						spawnInterval: 3.5,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 3,
+						spawnInterval: 1.9,
 					}),
 					Object.freeze({
 						type: "amplifier",
@@ -1841,8 +1941,13 @@ export const Config = Object.freeze({
 						spawnInterval: 3.5,
 					}),
 					Object.freeze({
+						type: "scout",
+						count: 3,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
 						type: "reflector",
-						count: 4,
+						count: 1,
 						spawnInterval: 2.0,
 					}),
 				]),
@@ -1856,39 +1961,14 @@ export const Config = Object.freeze({
 						spawnInterval: 1.9,
 					}),
 					Object.freeze({
-						type: "splitter",
-						count: 2,
-						spawnInterval: 2.8,
-					}),
-					Object.freeze({
-						type: "shielded",
-						count: 2,
-						spawnInterval: 3.2,
-					}),
-					Object.freeze({
 						type: "amplifier",
 						count: 1,
 						spawnInterval: 3.4,
 					}),
 					Object.freeze({
-						type: "scout",
-						count: 4,
-						spawnInterval: 1.3,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 3,
-						spawnInterval: 1.5,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 3,
-						spawnInterval: 1.5,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 3,
-						spawnInterval: 1.9,
+						type: "splitter",
+						count: 2,
+						spawnInterval: 2.8,
 					}),
 					Object.freeze({
 						type: "tetra",
@@ -1896,14 +1976,59 @@ export const Config = Object.freeze({
 						spawnInterval: 3.1,
 					}),
 					Object.freeze({
-						type: "replicator",
+						type: "shielded",
 						count: 2,
+						spawnInterval: 3.2,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
 						spawnInterval: 3.5,
 					}),
 					Object.freeze({
 						type: "reflector",
-						count: 4,
+						count: 1,
 						spawnInterval: 2.0,
+					}),
+					Object.freeze({
+						type: "scout",
+						count: 4,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.5,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.0,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 3,
+						spawnInterval: 1.5,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.0,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 3,
+						spawnInterval: 1.5,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.0,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 3,
+						spawnInterval: 1.9,
 					}),
 				]),
 			}),
@@ -1916,9 +2041,19 @@ export const Config = Object.freeze({
 						spawnInterval: 1.3,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.9,
+					}),
+					Object.freeze({
 						type: "rocketeer",
 						count: 3,
 						spawnInterval: 1.5,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.9,
 					}),
 					Object.freeze({
 						type: "spitter",
@@ -1926,9 +2061,19 @@ export const Config = Object.freeze({
 						spawnInterval: 1.5,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.9,
+					}),
+					Object.freeze({
 						type: "sniper",
 						count: 3,
 						spawnInterval: 1.9,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.8,
 					}),
 					Object.freeze({
 						type: "drifter",
@@ -1936,9 +2081,19 @@ export const Config = Object.freeze({
 						spawnInterval: 2.7,
 					}),
 					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.2,
+					}),
+					Object.freeze({
 						type: "sweeper",
 						count: 2,
 						spawnInterval: 2.7,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.9,
 					}),
 					Object.freeze({
 						type: "diver",
@@ -1946,9 +2101,19 @@ export const Config = Object.freeze({
 						spawnInterval: 2.0,
 					}),
 					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.3,
+					}),
+					Object.freeze({
 						type: "weaver",
 						count: 2,
 						spawnInterval: 2.7,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.8,
 					}),
 					Object.freeze({
 						type: "bouncer",
@@ -1956,34 +2121,24 @@ export const Config = Object.freeze({
 						spawnInterval: 1.9,
 					}),
 					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.2,
+					}),
+					Object.freeze({
 						type: "splitter",
 						count: 2,
 						spawnInterval: 2.8,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.9,
+					}),
+					Object.freeze({
 						type: "shielded",
 						count: 2,
 						spawnInterval: 3.1,
-					}),
-					Object.freeze({
-						type: "amplifier",
-						count: 1,
-						spawnInterval: 3.3,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 2,
-						spawnInterval: 2.8,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 2,
-						spawnInterval: 3.2,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 5,
-						spawnInterval: 1.9,
 					}),
 				]),
 			}),
@@ -1999,6 +2154,11 @@ export const Config = Object.freeze({
 						type: "rocketeer",
 						count: 3,
 						spawnInterval: 1.4,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.2,
 					}),
 					Object.freeze({
 						type: "spitter",
@@ -2024,11 +2184,6 @@ export const Config = Object.freeze({
 						type: "shielded",
 						count: 2,
 						spawnInterval: 3.0,
-					}),
-					Object.freeze({
-						type: "amplifier",
-						count: 1,
-						spawnInterval: 3.2,
 					}),
 					Object.freeze({
 						type: "weaver",
@@ -2048,9 +2203,24 @@ export const Config = Object.freeze({
 						spawnInterval: 1.3,
 					}),
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 3.0,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.3,
+					}),
+					Object.freeze({
 						type: "rocketeer",
 						count: 3,
 						spawnInterval: 1.4,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.4,
 					}),
 					Object.freeze({
 						type: "spitter",
@@ -2058,19 +2228,14 @@ export const Config = Object.freeze({
 						spawnInterval: 1.4,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.3,
+					}),
+					Object.freeze({
 						type: "sniper",
 						count: 3,
 						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "bouncer",
-						count: 3,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "splitter",
-						count: 2,
-						spawnInterval: 2.6,
 					}),
 					Object.freeze({
 						type: "amplifier",
@@ -2078,24 +2243,34 @@ export const Config = Object.freeze({
 						spawnInterval: 3.1,
 					}),
 					Object.freeze({
-						type: "weaver",
+						type: "bouncer",
+						count: 3,
+						spawnInterval: 1.8,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.4,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 3.0,
+					}),
+					Object.freeze({
+						type: "splitter",
 						count: 2,
 						spawnInterval: 2.6,
 					}),
 					Object.freeze({
-						type: "tetra",
-						count: 2,
-						spawnInterval: 3.0,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 2,
-						spawnInterval: 3.4,
-					}),
-					Object.freeze({
 						type: "reflector",
-						count: 3,
+						count: 1,
 						spawnInterval: 2.3,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 2,
+						spawnInterval: 2.6,
 					}),
 				]),
 			}),
@@ -2108,44 +2283,19 @@ export const Config = Object.freeze({
 						spawnInterval: 2.6,
 					}),
 					Object.freeze({
-						type: "sweeper",
-						count: 2,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
-						type: "weaver",
-						count: 1,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "diver",
-						count: 3,
-						spawnInterval: 1.9,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 3,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "bouncer",
-						count: 3,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "scout",
-						count: 4,
-						spawnInterval: 1.2,
-					}),
-					Object.freeze({
 						type: "tetra",
-						count: 2,
+						count: 1,
 						spawnInterval: 2.9,
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 2,
+						count: 1,
 						spawnInterval: 3.3,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 2,
+						spawnInterval: 2.6,
 					}),
 					Object.freeze({
 						type: "amplifier",
@@ -2153,8 +2303,58 @@ export const Config = Object.freeze({
 						spawnInterval: 3.0,
 					}),
 					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
 						type: "reflector",
+						count: 1,
+						spawnInterval: 2.2,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 3,
+						spawnInterval: 1.9,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.9,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.3,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 3,
+						spawnInterval: 1.8,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.2,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 3,
+						spawnInterval: 1.8,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.2,
+					}),
+					Object.freeze({
+						type: "scout",
 						count: 4,
+						spawnInterval: 1.2,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
 						spawnInterval: 2.2,
 					}),
 				]),
@@ -2168,9 +2368,24 @@ export const Config = Object.freeze({
 						spawnInterval: 1.7,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.1,
+					}),
+					Object.freeze({
 						type: "splitter",
 						count: 2,
 						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.8,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.1,
 					}),
 					Object.freeze({
 						type: "shielded",
@@ -2178,9 +2393,9 @@ export const Config = Object.freeze({
 						spawnInterval: 2.9,
 					}),
 					Object.freeze({
-						type: "amplifier",
+						type: "replicator",
 						count: 1,
-						spawnInterval: 2.9,
+						spawnInterval: 3.2,
 					}),
 					Object.freeze({
 						type: "scout",
@@ -2188,9 +2403,24 @@ export const Config = Object.freeze({
 						spawnInterval: 1.2,
 					}),
 					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 2.9,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.1,
+					}),
+					Object.freeze({
 						type: "rocketeer",
 						count: 3,
 						spawnInterval: 1.4,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.8,
 					}),
 					Object.freeze({
 						type: "spitter",
@@ -2198,24 +2428,19 @@ export const Config = Object.freeze({
 						spawnInterval: 1.4,
 					}),
 					Object.freeze({
-						type: "sniper",
-						count: 3,
-						spawnInterval: 1.7,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 2,
-						spawnInterval: 2.8,
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.1,
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 2,
+						count: 1,
 						spawnInterval: 3.2,
 					}),
 					Object.freeze({
-						type: "reflector",
-						count: 4,
-						spawnInterval: 2.1,
+						type: "sniper",
+						count: 3,
+						spawnInterval: 1.7,
 					}),
 				]),
 			}),
@@ -2228,9 +2453,19 @@ export const Config = Object.freeze({
 						spawnInterval: 1.2,
 					}),
 					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 2.8,
+					}),
+					Object.freeze({
 						type: "rocketeer",
 						count: 3,
 						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.7,
 					}),
 					Object.freeze({
 						type: "spitter",
@@ -2238,9 +2473,19 @@ export const Config = Object.freeze({
 						spawnInterval: 1.3,
 					}),
 					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.1,
+					}),
+					Object.freeze({
 						type: "sniper",
 						count: 4,
 						spawnInterval: 1.7,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.8,
 					}),
 					Object.freeze({
 						type: "drifter",
@@ -2248,13 +2493,28 @@ export const Config = Object.freeze({
 						spawnInterval: 2.5,
 					}),
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.7,
+					}),
+					Object.freeze({
 						type: "sweeper",
 						count: 2,
 						spawnInterval: 2.5,
 					}),
 					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.1,
+					}),
+					Object.freeze({
 						type: "diver",
 						count: 3,
+						spawnInterval: 1.8,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
 						spawnInterval: 1.8,
 					}),
 					Object.freeze({
@@ -2263,9 +2523,19 @@ export const Config = Object.freeze({
 						spawnInterval: 2.4,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.8,
+					}),
+					Object.freeze({
 						type: "bouncer",
 						count: 3,
 						spawnInterval: 1.7,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.8,
 					}),
 					Object.freeze({
 						type: "splitter",
@@ -2273,29 +2543,14 @@ export const Config = Object.freeze({
 						spawnInterval: 2.5,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.8,
+					}),
+					Object.freeze({
 						type: "shielded",
 						count: 2,
 						spawnInterval: 2.9,
-					}),
-					Object.freeze({
-						type: "amplifier",
-						count: 1,
-						spawnInterval: 2.8,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 2,
-						spawnInterval: 2.7,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 2,
-						spawnInterval: 3.1,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 5,
-						spawnInterval: 1.8,
 					}),
 				]),
 			}),
@@ -2333,14 +2588,14 @@ export const Config = Object.freeze({
 						spawnInterval: 2.5,
 					}),
 					Object.freeze({
-						type: "shielded",
-						count: 2,
-						spawnInterval: 2.8,
-					}),
-					Object.freeze({
 						type: "amplifier",
 						count: 1,
 						spawnInterval: 2.7,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 2,
+						spawnInterval: 2.8,
 					}),
 					Object.freeze({
 						type: "drifter",
@@ -2355,9 +2610,19 @@ export const Config = Object.freeze({
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
 						type: "scout",
 						count: 4,
 						spawnInterval: 1.2,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.6,
 					}),
 					Object.freeze({
 						type: "rocketeer",
@@ -2365,9 +2630,24 @@ export const Config = Object.freeze({
 						spawnInterval: 1.3,
 					}),
 					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.0,
+					}),
+					Object.freeze({
 						type: "spitter",
 						count: 4,
 						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.0,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.6,
 					}),
 					Object.freeze({
 						type: "sniper",
@@ -2375,9 +2655,19 @@ export const Config = Object.freeze({
 						spawnInterval: 1.7,
 					}),
 					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.0,
+					}),
+					Object.freeze({
 						type: "bouncer",
 						count: 4,
 						spawnInterval: 1.7,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.0,
 					}),
 					Object.freeze({
 						type: "splitter",
@@ -2385,9 +2675,9 @@ export const Config = Object.freeze({
 						spawnInterval: 2.4,
 					}),
 					Object.freeze({
-						type: "amplifier",
+						type: "reflector",
 						count: 1,
-						spawnInterval: 2.6,
+						spawnInterval: 2.0,
 					}),
 					Object.freeze({
 						type: "weaver",
@@ -2395,18 +2685,8 @@ export const Config = Object.freeze({
 						spawnInterval: 2.4,
 					}),
 					Object.freeze({
-						type: "tetra",
-						count: 2,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 2,
-						spawnInterval: 3.0,
-					}),
-					Object.freeze({
 						type: "reflector",
-						count: 4,
+						count: 1,
 						spawnInterval: 2.0,
 					}),
 				]),
@@ -2420,9 +2700,19 @@ export const Config = Object.freeze({
 						spawnInterval: 2.4,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.9,
+					}),
+					Object.freeze({
 						type: "sweeper",
 						count: 2,
 						spawnInterval: 2.4,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.9,
 					}),
 					Object.freeze({
 						type: "weaver",
@@ -2430,9 +2720,29 @@ export const Config = Object.freeze({
 						spawnInterval: 2.3,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.9,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.9,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
 						type: "diver",
 						count: 3,
 						spawnInterval: 1.7,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.9,
 					}),
 					Object.freeze({
 						type: "sniper",
@@ -2440,24 +2750,19 @@ export const Config = Object.freeze({
 						spawnInterval: 1.6,
 					}),
 					Object.freeze({
-						type: "bouncer",
-						count: 3,
-						spawnInterval: 1.6,
-					}),
-					Object.freeze({
-						type: "scout",
-						count: 4,
-						spawnInterval: 1.1,
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.9,
 					}),
 					Object.freeze({
 						type: "tetra",
-						count: 2,
+						count: 1,
 						spawnInterval: 2.5,
 					}),
 					Object.freeze({
-						type: "replicator",
-						count: 2,
-						spawnInterval: 2.9,
+						type: "bouncer",
+						count: 3,
+						spawnInterval: 1.6,
 					}),
 					Object.freeze({
 						type: "amplifier",
@@ -2465,8 +2770,13 @@ export const Config = Object.freeze({
 						spawnInterval: 2.6,
 					}),
 					Object.freeze({
+						type: "scout",
+						count: 4,
+						spawnInterval: 1.1,
+					}),
+					Object.freeze({
 						type: "reflector",
-						count: 5,
+						count: 1,
 						spawnInterval: 1.9,
 					}),
 				]),
@@ -2480,9 +2790,29 @@ export const Config = Object.freeze({
 						spawnInterval: 1.6,
 					}),
 					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
 						type: "splitter",
 						count: 3,
 						spawnInterval: 2.3,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.9,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.8,
 					}),
 					Object.freeze({
 						type: "shielded",
@@ -2490,7 +2820,7 @@ export const Config = Object.freeze({
 						spawnInterval: 2.7,
 					}),
 					Object.freeze({
-						type: "amplifier",
+						type: "tetra",
 						count: 1,
 						spawnInterval: 2.5,
 					}),
@@ -2500,9 +2830,29 @@ export const Config = Object.freeze({
 						spawnInterval: 1.1,
 					}),
 					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.9,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.8,
+					}),
+					Object.freeze({
 						type: "rocketeer",
 						count: 4,
 						spawnInterval: 1.2,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.8,
 					}),
 					Object.freeze({
 						type: "spitter",
@@ -2510,23 +2860,18 @@ export const Config = Object.freeze({
 						spawnInterval: 1.2,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.8,
+					}),
+					Object.freeze({
 						type: "sniper",
 						count: 4,
 						spawnInterval: 1.6,
 					}),
 					Object.freeze({
-						type: "tetra",
-						count: 3,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 2,
-						spawnInterval: 2.9,
-					}),
-					Object.freeze({
 						type: "reflector",
-						count: 5,
+						count: 1,
 						spawnInterval: 1.8,
 					}),
 				]),
@@ -2540,9 +2885,19 @@ export const Config = Object.freeze({
 						spawnInterval: 1.1,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.7,
+					}),
+					Object.freeze({
 						type: "rocketeer",
 						count: 4,
 						spawnInterval: 1.2,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.7,
 					}),
 					Object.freeze({
 						type: "spitter",
@@ -2550,9 +2905,19 @@ export const Config = Object.freeze({
 						spawnInterval: 1.2,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.7,
+					}),
+					Object.freeze({
 						type: "sniper",
 						count: 4,
 						spawnInterval: 1.6,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.4,
 					}),
 					Object.freeze({
 						type: "drifter",
@@ -2560,9 +2925,24 @@ export const Config = Object.freeze({
 						spawnInterval: 2.3,
 					}),
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.7,
+					}),
+					Object.freeze({
 						type: "sweeper",
 						count: 2,
 						spawnInterval: 2.3,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.8,
 					}),
 					Object.freeze({
 						type: "diver",
@@ -2570,9 +2950,24 @@ export const Config = Object.freeze({
 						spawnInterval: 1.6,
 					}),
 					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.7,
+					}),
+					Object.freeze({
 						type: "weaver",
 						count: 2,
 						spawnInterval: 2.2,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.4,
 					}),
 					Object.freeze({
 						type: "bouncer",
@@ -2580,34 +2975,24 @@ export const Config = Object.freeze({
 						spawnInterval: 1.6,
 					}),
 					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.8,
+					}),
+					Object.freeze({
 						type: "splitter",
 						count: 2,
 						spawnInterval: 2.3,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.7,
+					}),
+					Object.freeze({
 						type: "shielded",
 						count: 2,
 						spawnInterval: 2.7,
-					}),
-					Object.freeze({
-						type: "amplifier",
-						count: 1,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 3,
-						spawnInterval: 2.4,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 2,
-						spawnInterval: 2.8,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 6,
-						spawnInterval: 1.7,
 					}),
 				]),
 			}),
@@ -2640,6 +3025,11 @@ export const Config = Object.freeze({
 						spawnInterval: 1.5,
 					}),
 					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
 						type: "splitter",
 						count: 2,
 						spawnInterval: 2.3,
@@ -2648,11 +3038,6 @@ export const Config = Object.freeze({
 						type: "shielded",
 						count: 2,
 						spawnInterval: 2.6,
-					}),
-					Object.freeze({
-						type: "amplifier",
-						count: 1,
-						spawnInterval: 2.4,
 					}),
 					Object.freeze({
 						type: "weaver",
@@ -2672,9 +3057,29 @@ export const Config = Object.freeze({
 						spawnInterval: 1.1,
 					}),
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.9,
+					}),
+					Object.freeze({
 						type: "rocketeer",
 						count: 4,
 						spawnInterval: 1.2,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.9,
 					}),
 					Object.freeze({
 						type: "spitter",
@@ -2682,14 +3087,34 @@ export const Config = Object.freeze({
 						spawnInterval: 1.2,
 					}),
 					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.8,
+					}),
+					Object.freeze({
 						type: "sniper",
 						count: 4,
 						spawnInterval: 1.5,
 					}),
 					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.9,
+					}),
+					Object.freeze({
 						type: "bouncer",
 						count: 4,
 						spawnInterval: 1.5,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.4,
 					}),
 					Object.freeze({
 						type: "splitter",
@@ -2697,29 +3122,19 @@ export const Config = Object.freeze({
 						spawnInterval: 2.2,
 					}),
 					Object.freeze({
-						type: "amplifier",
+						type: "reflector",
 						count: 1,
-						spawnInterval: 2.4,
+						spawnInterval: 1.9,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.8,
 					}),
 					Object.freeze({
 						type: "weaver",
 						count: 2,
 						spawnInterval: 2.2,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 3,
-						spawnInterval: 2.4,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 2,
-						spawnInterval: 2.8,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 4,
-						spawnInterval: 1.9,
 					}),
 				]),
 			}),
@@ -2727,49 +3142,24 @@ export const Config = Object.freeze({
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.3,
+					}),
+					Object.freeze({
 						type: "drifter",
 						count: 2,
 						spawnInterval: 2.2,
 					}),
 					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.7,
+					}),
+					Object.freeze({
 						type: "sweeper",
 						count: 2,
 						spawnInterval: 2.2,
-					}),
-					Object.freeze({
-						type: "weaver",
-						count: 2,
-						spawnInterval: 2.1,
-					}),
-					Object.freeze({
-						type: "diver",
-						count: 3,
-						spawnInterval: 1.6,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 4,
-						spawnInterval: 1.5,
-					}),
-					Object.freeze({
-						type: "bouncer",
-						count: 4,
-						spawnInterval: 1.5,
-					}),
-					Object.freeze({
-						type: "scout",
-						count: 5,
-						spawnInterval: 1.1,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 3,
-						spawnInterval: 2.3,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 2,
-						spawnInterval: 2.7,
 					}),
 					Object.freeze({
 						type: "amplifier",
@@ -2778,7 +3168,67 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "reflector",
+						count: 1,
+						spawnInterval: 1.8,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 2,
+						spawnInterval: 2.1,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.3,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.7,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 3,
+						spawnInterval: 1.6,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.8,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 4,
+						spawnInterval: 1.5,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.8,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 4,
+						spawnInterval: 1.5,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.8,
+					}),
+					Object.freeze({
+						type: "scout",
 						count: 5,
+						spawnInterval: 1.1,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
 						spawnInterval: 1.8,
 					}),
 				]),
@@ -2787,9 +3237,19 @@ export const Config = Object.freeze({
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.7,
+					}),
+					Object.freeze({
 						type: "bouncer",
 						count: 4,
 						spawnInterval: 1.5,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.7,
 					}),
 					Object.freeze({
 						type: "splitter",
@@ -2797,12 +3257,22 @@ export const Config = Object.freeze({
 						spawnInterval: 2.1,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.7,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.3,
+					}),
+					Object.freeze({
 						type: "shielded",
 						count: 3,
 						spawnInterval: 2.5,
 					}),
 					Object.freeze({
-						type: "amplifier",
+						type: "tetra",
 						count: 1,
 						spawnInterval: 2.3,
 					}),
@@ -2812,9 +3282,29 @@ export const Config = Object.freeze({
 						spawnInterval: 1.1,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.7,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.7,
+					}),
+					Object.freeze({
 						type: "rocketeer",
 						count: 4,
 						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.3,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 2.3,
 					}),
 					Object.freeze({
 						type: "spitter",
@@ -2822,23 +3312,18 @@ export const Config = Object.freeze({
 						spawnInterval: 1.3,
 					}),
 					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.7,
+					}),
+					Object.freeze({
 						type: "sniper",
 						count: 4,
 						spawnInterval: 1.5,
 					}),
 					Object.freeze({
-						type: "tetra",
-						count: 3,
-						spawnInterval: 2.3,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 2,
-						spawnInterval: 2.7,
-					}),
-					Object.freeze({
 						type: "reflector",
-						count: 5,
+						count: 1,
 						spawnInterval: 1.7,
 					}),
 				]),
@@ -2852,9 +3337,19 @@ export const Config = Object.freeze({
 						spawnInterval: 1.1,
 					}),
 					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 2.3,
+					}),
+					Object.freeze({
 						type: "rocketeer",
 						count: 4,
 						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.2,
 					}),
 					Object.freeze({
 						type: "spitter",
@@ -2862,9 +3357,24 @@ export const Config = Object.freeze({
 						spawnInterval: 1.3,
 					}),
 					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.6,
+					}),
+					Object.freeze({
 						type: "sniper",
 						count: 4,
 						spawnInterval: 1.5,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.2,
 					}),
 					Object.freeze({
 						type: "drifter",
@@ -2872,9 +3382,19 @@ export const Config = Object.freeze({
 						spawnInterval: 2.1,
 					}),
 					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
 						type: "sweeper",
 						count: 2,
 						spawnInterval: 2.1,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.6,
 					}),
 					Object.freeze({
 						type: "diver",
@@ -2882,9 +3402,19 @@ export const Config = Object.freeze({
 						spawnInterval: 1.5,
 					}),
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.2,
+					}),
+					Object.freeze({
 						type: "weaver",
 						count: 2,
 						spawnInterval: 2.0,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.6,
 					}),
 					Object.freeze({
 						type: "bouncer",
@@ -2892,9 +3422,19 @@ export const Config = Object.freeze({
 						spawnInterval: 1.5,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.6,
+					}),
+					Object.freeze({
 						type: "splitter",
 						count: 3,
 						spawnInterval: 2.1,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.6,
 					}),
 					Object.freeze({
 						type: "shielded",
@@ -2902,23 +3442,8 @@ export const Config = Object.freeze({
 						spawnInterval: 2.4,
 					}),
 					Object.freeze({
-						type: "amplifier",
-						count: 1,
-						spawnInterval: 2.3,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 3,
-						spawnInterval: 2.2,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 2,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
 						type: "reflector",
-						count: 6,
+						count: 1,
 						spawnInterval: 1.6,
 					}),
 				]),
@@ -2952,6 +3477,11 @@ export const Config = Object.freeze({
 						spawnInterval: 1.5,
 					}),
 					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 2.3,
+					}),
+					Object.freeze({
 						type: "splitter",
 						count: 3,
 						spawnInterval: 2.1,
@@ -2960,11 +3490,6 @@ export const Config = Object.freeze({
 						type: "shielded",
 						count: 3,
 						spawnInterval: 2.4,
-					}),
-					Object.freeze({
-						type: "amplifier",
-						count: 1,
-						spawnInterval: 2.3,
 					}),
 					Object.freeze({
 						type: "drifter",
@@ -2984,9 +3509,34 @@ export const Config = Object.freeze({
 						spawnInterval: 1.1,
 					}),
 					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 2.2,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.2,
+					}),
+					Object.freeze({
 						type: "rocketeer",
 						count: 4,
 						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.7,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.2,
 					}),
 					Object.freeze({
 						type: "spitter",
@@ -2994,9 +3544,24 @@ export const Config = Object.freeze({
 						spawnInterval: 1.3,
 					}),
 					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
 						type: "sniper",
 						count: 4,
 						spawnInterval: 1.5,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.7,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.2,
 					}),
 					Object.freeze({
 						type: "bouncer",
@@ -3004,14 +3569,24 @@ export const Config = Object.freeze({
 						spawnInterval: 1.5,
 					}),
 					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.7,
+					}),
+					Object.freeze({
 						type: "splitter",
 						count: 3,
 						spawnInterval: 2.1,
 					}),
 					Object.freeze({
-						type: "amplifier",
+						type: "reflector",
 						count: 1,
-						spawnInterval: 2.2,
+						spawnInterval: 1.7,
 					}),
 					Object.freeze({
 						type: "weaver",
@@ -3019,18 +3594,8 @@ export const Config = Object.freeze({
 						spawnInterval: 2.0,
 					}),
 					Object.freeze({
-						type: "tetra",
-						count: 3,
-						spawnInterval: 2.2,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 3,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
 						type: "reflector",
-						count: 5,
+						count: 1,
 						spawnInterval: 1.7,
 					}),
 				]),
@@ -3044,9 +3609,34 @@ export const Config = Object.freeze({
 						spawnInterval: 2.0,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.6,
+					}),
+					Object.freeze({
 						type: "sweeper",
 						count: 2,
 						spawnInterval: 2.0,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.6,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.6,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.1,
 					}),
 					Object.freeze({
 						type: "weaver",
@@ -3054,9 +3644,29 @@ export const Config = Object.freeze({
 						spawnInterval: 2.0,
 					}),
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.1,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.6,
+					}),
+					Object.freeze({
 						type: "diver",
 						count: 3,
 						spawnInterval: 1.5,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.6,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.5,
 					}),
 					Object.freeze({
 						type: "sniper",
@@ -3064,24 +3674,19 @@ export const Config = Object.freeze({
 						spawnInterval: 1.5,
 					}),
 					Object.freeze({
-						type: "bouncer",
-						count: 4,
-						spawnInterval: 1.5,
-					}),
-					Object.freeze({
-						type: "scout",
-						count: 5,
-						spawnInterval: 1.1,
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.5,
 					}),
 					Object.freeze({
 						type: "tetra",
-						count: 3,
+						count: 1,
 						spawnInterval: 2.1,
 					}),
 					Object.freeze({
-						type: "replicator",
-						count: 3,
-						spawnInterval: 2.5,
+						type: "bouncer",
+						count: 4,
+						spawnInterval: 1.5,
 					}),
 					Object.freeze({
 						type: "amplifier",
@@ -3089,8 +3694,13 @@ export const Config = Object.freeze({
 						spawnInterval: 2.2,
 					}),
 					Object.freeze({
+						type: "scout",
+						count: 5,
+						spawnInterval: 1.1,
+					}),
+					Object.freeze({
 						type: "reflector",
-						count: 6,
+						count: 1,
 						spawnInterval: 1.6,
 					}),
 				]),
@@ -3099,13 +3709,38 @@ export const Config = Object.freeze({
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 2.2,
+					}),
+					Object.freeze({
 						type: "bouncer",
 						count: 4,
 						spawnInterval: 1.5,
 					}),
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.1,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
 						type: "splitter",
 						count: 3,
+						spawnInterval: 2.1,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.6,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
 						spawnInterval: 2.1,
 					}),
 					Object.freeze({
@@ -3114,9 +3749,14 @@ export const Config = Object.freeze({
 						spawnInterval: 2.4,
 					}),
 					Object.freeze({
-						type: "amplifier",
+						type: "replicator",
 						count: 1,
-						spawnInterval: 2.2,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.6,
 					}),
 					Object.freeze({
 						type: "scout",
@@ -3124,9 +3764,29 @@ export const Config = Object.freeze({
 						spawnInterval: 1.1,
 					}),
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.1,
+					}),
+					Object.freeze({
 						type: "rocketeer",
 						count: 4,
 						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.6,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.6,
 					}),
 					Object.freeze({
 						type: "spitter",
@@ -3134,23 +3794,18 @@ export const Config = Object.freeze({
 						spawnInterval: 1.3,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.6,
+					}),
+					Object.freeze({
 						type: "sniper",
 						count: 4,
 						spawnInterval: 1.5,
 					}),
 					Object.freeze({
-						type: "tetra",
-						count: 3,
-						spawnInterval: 2.1,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 3,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
 						type: "reflector",
-						count: 6,
+						count: 1,
 						spawnInterval: 1.6,
 					}),
 				]),
@@ -3165,9 +3820,19 @@ export const Config = Object.freeze({
 						spawnInterval: 1.1,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.5,
+					}),
+					Object.freeze({
 						type: "rocketeer",
 						count: 4,
 						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.5,
 					}),
 					Object.freeze({
 						type: "spitter",
@@ -3175,9 +3840,29 @@ export const Config = Object.freeze({
 						spawnInterval: 1.3,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.5,
+					}),
+					Object.freeze({
 						type: "sniper",
 						count: 5,
 						spawnInterval: 1.5,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.5,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.0,
 					}),
 					Object.freeze({
 						type: "drifter",
@@ -3185,8 +3870,18 @@ export const Config = Object.freeze({
 						spawnInterval: 2.0,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.5,
+					}),
+					Object.freeze({
 						type: "sweeper",
 						count: 2,
+						spawnInterval: 2.0,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
 						spawnInterval: 2.0,
 					}),
 					Object.freeze({
@@ -3195,24 +3890,14 @@ export const Config = Object.freeze({
 						spawnInterval: 1.5,
 					}),
 					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
 						type: "weaver",
 						count: 2,
 						spawnInterval: 2.0,
-					}),
-					Object.freeze({
-						type: "bouncer",
-						count: 4,
-						spawnInterval: 1.5,
-					}),
-					Object.freeze({
-						type: "splitter",
-						count: 3,
-						spawnInterval: 2.1,
-					}),
-					Object.freeze({
-						type: "shielded",
-						count: 3,
-						spawnInterval: 2.4,
 					}),
 					Object.freeze({
 						type: "amplifier",
@@ -3220,18 +3905,38 @@ export const Config = Object.freeze({
 						spawnInterval: 2.2,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.5,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 4,
+						spawnInterval: 1.5,
+					}),
+					Object.freeze({
 						type: "tetra",
-						count: 3,
+						count: 1,
 						spawnInterval: 2.0,
 					}),
 					Object.freeze({
+						type: "splitter",
+						count: 3,
+						spawnInterval: 2.1,
+					}),
+					Object.freeze({
 						type: "replicator",
+						count: 1,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
+						type: "shielded",
 						count: 3,
 						spawnInterval: 2.4,
 					}),
 					Object.freeze({
 						type: "reflector",
-						count: 7,
+						count: 1,
 						spawnInterval: 1.5,
 					}),
 				]),
@@ -3267,6 +3972,11 @@ export const Config = Object.freeze({
 						spawnInterval: 1.5,
 					}),
 					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 2.2,
+					}),
+					Object.freeze({
 						type: "splitter",
 						count: 3,
 						spawnInterval: 2.1,
@@ -3275,11 +3985,6 @@ export const Config = Object.freeze({
 						type: "shielded",
 						count: 3,
 						spawnInterval: 2.4,
-					}),
-					Object.freeze({
-						type: "amplifier",
-						count: 1,
-						spawnInterval: 2.2,
 					}),
 					Object.freeze({
 						type: "drifter",
@@ -6662,6 +7367,11 @@ export const Config = Object.freeze({
 						spawnInterval: 1.9,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 3.0,
+					}),
+					Object.freeze({
 						type: "spitter",
 						count: 3,
 						spawnInterval: 1.9,
@@ -6672,14 +7382,14 @@ export const Config = Object.freeze({
 						spawnInterval: 2.5,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 3.0,
+					}),
+					Object.freeze({
 						type: "bouncer",
 						count: 2,
 						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 2,
-						spawnInterval: 3.0,
 					}),
 				]),
 			}),
@@ -6693,6 +7403,11 @@ export const Config = Object.freeze({
 						spawnInterval: 3.1,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.9,
+					}),
+					Object.freeze({
 						type: "weaver",
 						count: 2,
 						spawnInterval: 4,
@@ -6703,6 +7418,11 @@ export const Config = Object.freeze({
 						spawnInterval: 1.6,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.9,
+					}),
+					Object.freeze({
 						type: "rocketeer",
 						count: 2,
 						spawnInterval: 1.9,
@@ -6711,11 +7431,6 @@ export const Config = Object.freeze({
 						type: "spitter",
 						count: 2,
 						spawnInterval: 1.9,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 2,
-						spawnInterval: 2.9,
 					}),
 				]),
 			}),
@@ -6735,6 +7450,11 @@ export const Config = Object.freeze({
 						spawnInterval: 3.1,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
 						type: "sweeper",
 						count: 1,
 						spawnInterval: 4,
@@ -6748,6 +7468,11 @@ export const Config = Object.freeze({
 						type: "sniper",
 						count: 3,
 						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.6,
 					}),
 					Object.freeze({
 						type: "rocketeer",
@@ -6765,6 +7490,11 @@ export const Config = Object.freeze({
 						spawnInterval: 2.5,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
 						type: "weaver",
 						count: 2,
 						spawnInterval: 4,
@@ -6778,11 +7508,6 @@ export const Config = Object.freeze({
 						type: "drifter",
 						count: 1,
 						spawnInterval: 4,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 3,
-						spawnInterval: 2.6,
 					}),
 				]),
 			}),
@@ -6804,6 +7529,11 @@ export const Config = Object.freeze({
 						spawnInterval: 2.5,
 					}),
 					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 4.2,
+					}),
+					Object.freeze({
 						type: "splitter",
 						count: 2,
 						spawnInterval: 3.1,
@@ -6811,7 +7541,7 @@ export const Config = Object.freeze({
 					Object.freeze({
 						type: "amplifier",
 						count: 1,
-						spawnInterval: 4.2,
+						spawnInterval: 4.0,
 					}),
 					Object.freeze({
 						type: "sniper",
@@ -6822,11 +7552,6 @@ export const Config = Object.freeze({
 						type: "scout",
 						count: 2,
 						spawnInterval: 1.6,
-					}),
-					Object.freeze({
-						type: "amplifier",
-						count: 1,
-						spawnInterval: 4.0,
 					}),
 				]),
 			}),
@@ -6841,8 +7566,18 @@ export const Config = Object.freeze({
 						spawnInterval: 1.6,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
 						type: "sniper",
 						count: 2,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
 						spawnInterval: 2.5,
 					}),
 					Object.freeze({
@@ -6851,19 +7586,19 @@ export const Config = Object.freeze({
 						spawnInterval: 1.9,
 					}),
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 3.6,
+					}),
+					Object.freeze({
 						type: "spitter",
 						count: 2,
 						spawnInterval: 1.9,
 					}),
 					Object.freeze({
-						type: "splitter",
+						type: "reflector",
 						count: 1,
-						spawnInterval: 3.1,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 3.6,
+						spawnInterval: 2.5,
 					}),
 					Object.freeze({
 						type: "amplifier",
@@ -6871,9 +7606,9 @@ export const Config = Object.freeze({
 						spawnInterval: 4.0,
 					}),
 					Object.freeze({
-						type: "reflector",
-						count: 3,
-						spawnInterval: 2.5,
+						type: "splitter",
+						count: 1,
+						spawnInterval: 3.1,
 					}),
 				]),
 			}),
@@ -6888,29 +7623,14 @@ export const Config = Object.freeze({
 						spawnInterval: 2.2,
 					}),
 					Object.freeze({
-						type: "rocketeer",
-						count: 4,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 4,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "scout",
-						count: 3,
-						spawnInterval: 1.5,
-					}),
-					Object.freeze({
-						type: "bouncer",
-						count: 2,
-						spawnInterval: 2.3,
-					}),
-					Object.freeze({
 						type: "tetra",
 						count: 1,
 						spawnInterval: 3.4,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 4,
+						spawnInterval: 1.8,
 					}),
 					Object.freeze({
 						type: "amplifier",
@@ -6918,8 +7638,33 @@ export const Config = Object.freeze({
 						spawnInterval: 3.9,
 					}),
 					Object.freeze({
+						type: "spitter",
+						count: 4,
+						spawnInterval: 1.8,
+					}),
+					Object.freeze({
 						type: "reflector",
+						count: 1,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
+						type: "scout",
 						count: 3,
+						spawnInterval: 1.5,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 2,
+						spawnInterval: 2.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
 						spawnInterval: 2.4,
 					}),
 				]),
@@ -6934,24 +7679,14 @@ export const Config = Object.freeze({
 						spawnInterval: 3.7,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
 						type: "diver",
 						count: 2,
 						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "sweeper",
-						count: 2,
-						spawnInterval: 3.7,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 3,
-						spawnInterval: 2.3,
-					}),
-					Object.freeze({
-						type: "scout",
-						count: 3,
-						spawnInterval: 1.5,
 					}),
 					Object.freeze({
 						type: "tetra",
@@ -6959,14 +7694,34 @@ export const Config = Object.freeze({
 						spawnInterval: 3.5,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 2,
+						spawnInterval: 3.7,
+					}),
+					Object.freeze({
 						type: "amplifier",
 						count: 1,
 						spawnInterval: 3.9,
 					}),
 					Object.freeze({
-						type: "reflector",
+						type: "sniper",
 						count: 3,
+						spawnInterval: 2.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
 						spawnInterval: 2.4,
+					}),
+					Object.freeze({
+						type: "scout",
+						count: 3,
+						spawnInterval: 1.5,
 					}),
 				]),
 			}),
@@ -6980,39 +7735,14 @@ export const Config = Object.freeze({
 						spawnInterval: 2.5,
 					}),
 					Object.freeze({
-						type: "splitter",
-						count: 3,
-						spawnInterval: 2.8,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 3,
-						spawnInterval: 2.3,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 3,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 3,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "scout",
-						count: 3,
-						spawnInterval: 1.5,
-					}),
-					Object.freeze({
-						type: "bouncer",
-						count: 3,
-						spawnInterval: 2.3,
-					}),
-					Object.freeze({
 						type: "amplifier",
 						count: 1,
 						spawnInterval: 3.8,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 3,
+						spawnInterval: 2.8,
 					}),
 					Object.freeze({
 						type: "tetra",
@@ -7020,9 +7750,49 @@ export const Config = Object.freeze({
 						spawnInterval: 3.3,
 					}),
 					Object.freeze({
+						type: "sniper",
+						count: 3,
+						spawnInterval: 2.3,
+					}),
+					Object.freeze({
 						type: "reflector",
-						count: 4,
+						count: 1,
 						spawnInterval: 2.2,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 3,
+						spawnInterval: 1.8,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.2,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 3,
+						spawnInterval: 1.8,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.2,
+					}),
+					Object.freeze({
+						type: "scout",
+						count: 3,
+						spawnInterval: 1.5,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.2,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 3,
+						spawnInterval: 2.3,
 					}),
 				]),
 			}),
@@ -7109,9 +7879,24 @@ export const Config = Object.freeze({
 						spawnInterval: 2.5,
 					}),
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 3.0,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.6,
+					}),
+					Object.freeze({
 						type: "splitter",
 						count: 3,
 						spawnInterval: 2.8,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.1,
 					}),
 					Object.freeze({
 						type: "sniper",
@@ -7119,9 +7904,19 @@ export const Config = Object.freeze({
 						spawnInterval: 2.2,
 					}),
 					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.6,
+					}),
+					Object.freeze({
 						type: "rocketeer",
 						count: 4,
 						spawnInterval: 1.8,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.1,
 					}),
 					Object.freeze({
 						type: "spitter",
@@ -7129,23 +7924,18 @@ export const Config = Object.freeze({
 						spawnInterval: 1.8,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.1,
+					}),
+					Object.freeze({
 						type: "scout",
 						count: 4,
 						spawnInterval: 1.4,
 					}),
 					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 3.0,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 2,
-						spawnInterval: 3.6,
-					}),
-					Object.freeze({
 						type: "reflector",
-						count: 4,
+						count: 1,
 						spawnInterval: 2.1,
 					}),
 				]),
@@ -7160,9 +7950,24 @@ export const Config = Object.freeze({
 						spawnInterval: 1.4,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.0,
+					}),
+					Object.freeze({
 						type: "rocketeer",
 						count: 4,
 						spawnInterval: 1.7,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.9,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.0,
 					}),
 					Object.freeze({
 						type: "spitter",
@@ -7170,9 +7975,19 @@ export const Config = Object.freeze({
 						spawnInterval: 1.7,
 					}),
 					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.5,
+					}),
+					Object.freeze({
 						type: "sniper",
 						count: 4,
 						spawnInterval: 2.1,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.0,
 					}),
 					Object.freeze({
 						type: "bouncer",
@@ -7180,9 +7995,19 @@ export const Config = Object.freeze({
 						spawnInterval: 2.2,
 					}),
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.9,
+					}),
+					Object.freeze({
 						type: "splitter",
 						count: 2,
 						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.5,
 					}),
 					Object.freeze({
 						type: "weaver",
@@ -7190,18 +8015,8 @@ export const Config = Object.freeze({
 						spawnInterval: 3.5,
 					}),
 					Object.freeze({
-						type: "tetra",
-						count: 2,
-						spawnInterval: 2.9,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 2,
-						spawnInterval: 3.5,
-					}),
-					Object.freeze({
 						type: "reflector",
-						count: 4,
+						count: 1,
 						spawnInterval: 2.0,
 					}),
 				]),
@@ -7216,9 +8031,29 @@ export const Config = Object.freeze({
 						spawnInterval: 1.5,
 					}),
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.8,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.5,
+					}),
+					Object.freeze({
 						type: "sniper",
 						count: 3,
 						spawnInterval: 2.2,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.0,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.8,
 					}),
 					Object.freeze({
 						type: "rocketeer",
@@ -7226,9 +8061,24 @@ export const Config = Object.freeze({
 						spawnInterval: 1.8,
 					}),
 					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.5,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.0,
+					}),
+					Object.freeze({
 						type: "spitter",
 						count: 3,
 						spawnInterval: 1.8,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.0,
 					}),
 					Object.freeze({
 						type: "shielded",
@@ -7236,18 +8086,8 @@ export const Config = Object.freeze({
 						spawnInterval: 2.5,
 					}),
 					Object.freeze({
-						type: "tetra",
-						count: 2,
-						spawnInterval: 2.8,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 2,
-						spawnInterval: 3.5,
-					}),
-					Object.freeze({
 						type: "reflector",
-						count: 4,
+						count: 1,
 						spawnInterval: 2.0,
 					}),
 				]),
@@ -7267,9 +8107,19 @@ export const Config = Object.freeze({
 						spawnInterval: 2.6,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.9,
+					}),
+					Object.freeze({
 						type: "sweeper",
 						count: 2,
 						spawnInterval: 3.5,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.9,
 					}),
 					Object.freeze({
 						type: "weaver",
@@ -7277,9 +8127,24 @@ export const Config = Object.freeze({
 						spawnInterval: 3.5,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.9,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.8,
+					}),
+					Object.freeze({
 						type: "diver",
 						count: 2,
 						spawnInterval: 2.3,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.2,
 					}),
 					Object.freeze({
 						type: "sniper",
@@ -7287,9 +8152,19 @@ export const Config = Object.freeze({
 						spawnInterval: 2.1,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.9,
+					}),
+					Object.freeze({
 						type: "rocketeer",
 						count: 4,
 						spawnInterval: 1.7,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.8,
 					}),
 					Object.freeze({
 						type: "spitter",
@@ -7302,29 +8177,24 @@ export const Config = Object.freeze({
 						spawnInterval: 1.4,
 					}),
 					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.2,
+					}),
+					Object.freeze({
 						type: "bouncer",
 						count: 3,
 						spawnInterval: 2.2,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.9,
+					}),
+					Object.freeze({
 						type: "drifter",
 						count: 1,
 						spawnInterval: 3.5,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 2,
-						spawnInterval: 2.8,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 2,
-						spawnInterval: 3.2,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 5,
-						spawnInterval: 1.9,
 					}),
 				]),
 			}),
@@ -7345,6 +8215,11 @@ export const Config = Object.freeze({
 						type: "sweeper",
 						count: 2,
 						spawnInterval: 3.5,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.6,
 					}),
 					Object.freeze({
 						type: "scout",
@@ -7372,6 +8247,11 @@ export const Config = Object.freeze({
 						spawnInterval: 1.6,
 					}),
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
 						type: "bouncer",
 						count: 3,
 						spawnInterval: 2.1,
@@ -7396,11 +8276,6 @@ export const Config = Object.freeze({
 						count: 2,
 						spawnInterval: 2.3,
 					}),
-					Object.freeze({
-						type: "tetra",
-						count: 2,
-						spawnInterval: 2.6,
-					}),
 				]),
 			}),
 
@@ -7415,9 +8290,24 @@ export const Config = Object.freeze({
 						spawnInterval: 2.0,
 					}),
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.9,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.3,
+					}),
+					Object.freeze({
 						type: "splitter",
 						count: 2,
 						spawnInterval: 2.7,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.4,
 					}),
 					Object.freeze({
 						type: "shielded",
@@ -7425,9 +8315,19 @@ export const Config = Object.freeze({
 						spawnInterval: 3.0,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.3,
+					}),
+					Object.freeze({
 						type: "scout",
 						count: 4,
 						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.9,
 					}),
 					Object.freeze({
 						type: "rocketeer",
@@ -7435,24 +8335,19 @@ export const Config = Object.freeze({
 						spawnInterval: 1.6,
 					}),
 					Object.freeze({
-						type: "spitter",
-						count: 3,
-						spawnInterval: 1.6,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 2,
-						spawnInterval: 2.9,
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.3,
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 2,
+						count: 1,
 						spawnInterval: 3.4,
 					}),
 					Object.freeze({
-						type: "reflector",
+						type: "spitter",
 						count: 3,
-						spawnInterval: 2.3,
+						spawnInterval: 1.6,
 					}),
 				]),
 			}),
@@ -7465,9 +8360,24 @@ export const Config = Object.freeze({
 						spawnInterval: 3.4,
 					}),
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.8,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.3,
+					}),
+					Object.freeze({
 						type: "sweeper",
 						count: 2,
 						spawnInterval: 3.4,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.2,
 					}),
 					Object.freeze({
 						type: "diver",
@@ -7475,9 +8385,24 @@ export const Config = Object.freeze({
 						spawnInterval: 2.1,
 					}),
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.8,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.3,
+					}),
+					Object.freeze({
 						type: "weaver",
 						count: 2,
 						spawnInterval: 3.4,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.2,
 					}),
 					Object.freeze({
 						type: "sniper",
@@ -7485,23 +8410,18 @@ export const Config = Object.freeze({
 						spawnInterval: 2.1,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.2,
+					}),
+					Object.freeze({
 						type: "scout",
 						count: 4,
 						spawnInterval: 1.3,
 					}),
 					Object.freeze({
-						type: "tetra",
-						count: 2,
-						spawnInterval: 2.8,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 2,
-						spawnInterval: 3.3,
-					}),
-					Object.freeze({
 						type: "reflector",
-						count: 4,
+						count: 1,
 						spawnInterval: 2.2,
 					}),
 				]),
@@ -7515,9 +8435,29 @@ export const Config = Object.freeze({
 						spawnInterval: 1.2,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.1,
+					}),
+					Object.freeze({
 						type: "rocketeer",
 						count: 4,
 						spawnInterval: 1.5,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.1,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.2,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.7,
 					}),
 					Object.freeze({
 						type: "spitter",
@@ -7525,9 +8465,24 @@ export const Config = Object.freeze({
 						spawnInterval: 1.5,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.1,
+					}),
+					Object.freeze({
 						type: "sniper",
 						count: 4,
 						spawnInterval: 2.0,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.2,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.7,
 					}),
 					Object.freeze({
 						type: "bouncer",
@@ -7535,18 +8490,8 @@ export const Config = Object.freeze({
 						spawnInterval: 1.9,
 					}),
 					Object.freeze({
-						type: "tetra",
-						count: 2,
-						spawnInterval: 2.7,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 2,
-						spawnInterval: 3.2,
-					}),
-					Object.freeze({
 						type: "reflector",
-						count: 4,
+						count: 1,
 						spawnInterval: 2.1,
 					}),
 				]),
@@ -7561,9 +8506,19 @@ export const Config = Object.freeze({
 						spawnInterval: 1.2,
 					}),
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
 						type: "rocketeer",
 						count: 3,
 						spawnInterval: 1.5,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.1,
 					}),
 					Object.freeze({
 						type: "spitter",
@@ -7571,9 +8526,19 @@ export const Config = Object.freeze({
 						spawnInterval: 1.5,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.8,
+					}),
+					Object.freeze({
 						type: "sniper",
 						count: 3,
 						spawnInterval: 1.9,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.6,
 					}),
 					Object.freeze({
 						type: "drifter",
@@ -7581,9 +8546,19 @@ export const Config = Object.freeze({
 						spawnInterval: 3.3,
 					}),
 					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.1,
+					}),
+					Object.freeze({
 						type: "sweeper",
 						count: 1,
 						spawnInterval: 3.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.8,
 					}),
 					Object.freeze({
 						type: "diver",
@@ -7591,9 +8566,19 @@ export const Config = Object.freeze({
 						spawnInterval: 2.0,
 					}),
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
 						type: "weaver",
 						count: 1,
 						spawnInterval: 3.2,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.8,
 					}),
 					Object.freeze({
 						type: "bouncer",
@@ -7601,29 +8586,24 @@ export const Config = Object.freeze({
 						spawnInterval: 1.9,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.8,
+					}),
+					Object.freeze({
 						type: "splitter",
 						count: 2,
 						spawnInterval: 2.6,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.8,
+					}),
+					Object.freeze({
 						type: "shielded",
 						count: 2,
 						spawnInterval: 3.0,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 3,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 2,
-						spawnInterval: 3.1,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 5,
-						spawnInterval: 1.8,
 					}),
 				]),
 			}),
@@ -7641,9 +8621,19 @@ export const Config = Object.freeze({
 						spawnInterval: 1.9,
 					}),
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
 						type: "rocketeer",
 						count: 3,
 						spawnInterval: 1.5,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.6,
 					}),
 					Object.freeze({
 						type: "spitter",
@@ -7654,11 +8644,6 @@ export const Config = Object.freeze({
 						type: "bouncer",
 						count: 3,
 						spawnInterval: 1.9,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 2,
-						spawnInterval: 2.6,
 					}),
 				]),
 			}),
@@ -7669,9 +8654,19 @@ export const Config = Object.freeze({
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.7,
+					}),
+					Object.freeze({
 						type: "bouncer",
 						count: 4,
 						spawnInterval: 1.9,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.0,
 					}),
 					Object.freeze({
 						type: "splitter",
@@ -7679,9 +8674,29 @@ export const Config = Object.freeze({
 						spawnInterval: 2.6,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.0,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.7,
+					}),
+					Object.freeze({
 						type: "shielded",
 						count: 2,
 						spawnInterval: 2.9,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.0,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.0,
 					}),
 					Object.freeze({
 						type: "scout",
@@ -7689,23 +8704,18 @@ export const Config = Object.freeze({
 						spawnInterval: 1.2,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.0,
+					}),
+					Object.freeze({
 						type: "sniper",
 						count: 3,
 						spawnInterval: 1.8,
 					}),
 					Object.freeze({
-						type: "tetra",
-						count: 2,
-						spawnInterval: 2.7,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 2,
-						spawnInterval: 3.0,
-					}),
-					Object.freeze({
 						type: "reflector",
-						count: 4,
+						count: 1,
 						spawnInterval: 2.0,
 					}),
 				]),
@@ -7714,9 +8724,24 @@ export const Config = Object.freeze({
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.9,
+					}),
+					Object.freeze({
 						type: "diver",
 						count: 3,
 						spawnInterval: 2.0,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.9,
 					}),
 					Object.freeze({
 						type: "weaver",
@@ -7724,9 +8749,29 @@ export const Config = Object.freeze({
 						spawnInterval: 3.2,
 					}),
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.9,
+					}),
+					Object.freeze({
 						type: "sweeper",
 						count: 2,
 						spawnInterval: 3.2,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.9,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.0,
 					}),
 					Object.freeze({
 						type: "rocketeer",
@@ -7734,23 +8779,23 @@ export const Config = Object.freeze({
 						spawnInterval: 1.5,
 					}),
 					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.0,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
 						type: "spitter",
 						count: 4,
 						spawnInterval: 1.5,
 					}),
 					Object.freeze({
-						type: "tetra",
-						count: 3,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 2,
-						spawnInterval: 3.0,
-					}),
-					Object.freeze({
 						type: "reflector",
-						count: 5,
+						count: 1,
 						spawnInterval: 1.9,
 					}),
 				]),
@@ -7759,9 +8804,29 @@ export const Config = Object.freeze({
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
 						type: "scout",
 						count: 5,
 						spawnInterval: 1.1,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.9,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.8,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.5,
 					}),
 					Object.freeze({
 						type: "rocketeer",
@@ -7769,9 +8834,34 @@ export const Config = Object.freeze({
 						spawnInterval: 1.4,
 					}),
 					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.9,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.8,
+					}),
+					Object.freeze({
 						type: "spitter",
 						count: 4,
 						spawnInterval: 1.4,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.8,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.8,
 					}),
 					Object.freeze({
 						type: "sniper",
@@ -7779,18 +8869,8 @@ export const Config = Object.freeze({
 						spawnInterval: 1.8,
 					}),
 					Object.freeze({
-						type: "tetra",
-						count: 3,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 2,
-						spawnInterval: 2.9,
-					}),
-					Object.freeze({
 						type: "reflector",
-						count: 5,
+						count: 1,
 						spawnInterval: 1.8,
 					}),
 				]),
@@ -7804,9 +8884,19 @@ export const Config = Object.freeze({
 						spawnInterval: 1.1,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.7,
+					}),
+					Object.freeze({
 						type: "rocketeer",
 						count: 3,
 						spawnInterval: 1.4,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.7,
 					}),
 					Object.freeze({
 						type: "spitter",
@@ -7814,9 +8904,19 @@ export const Config = Object.freeze({
 						spawnInterval: 1.4,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.7,
+					}),
+					Object.freeze({
 						type: "sniper",
 						count: 3,
 						spawnInterval: 1.8,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.5,
 					}),
 					Object.freeze({
 						type: "drifter",
@@ -7824,9 +8924,19 @@ export const Config = Object.freeze({
 						spawnInterval: 3.1,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.7,
+					}),
+					Object.freeze({
 						type: "sweeper",
 						count: 1,
 						spawnInterval: 3.1,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.5,
 					}),
 					Object.freeze({
 						type: "diver",
@@ -7834,9 +8944,24 @@ export const Config = Object.freeze({
 						spawnInterval: 1.9,
 					}),
 					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.9,
+					}),
+					Object.freeze({
 						type: "weaver",
 						count: 2,
 						spawnInterval: 3.0,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.7,
 					}),
 					Object.freeze({
 						type: "bouncer",
@@ -7844,29 +8969,24 @@ export const Config = Object.freeze({
 						spawnInterval: 1.8,
 					}),
 					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.9,
+					}),
+					Object.freeze({
 						type: "splitter",
 						count: 2,
 						spawnInterval: 2.5,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.7,
+					}),
+					Object.freeze({
 						type: "shielded",
 						count: 2,
 						spawnInterval: 2.9,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 3,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 2,
-						spawnInterval: 2.9,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 6,
-						spawnInterval: 1.7,
 					}),
 				]),
 			}),
@@ -7884,9 +9004,19 @@ export const Config = Object.freeze({
 						spawnInterval: 1.8,
 					}),
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
 						type: "rocketeer",
 						count: 3,
 						spawnInterval: 1.4,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.5,
 					}),
 					Object.freeze({
 						type: "spitter",
@@ -7894,14 +9024,14 @@ export const Config = Object.freeze({
 						spawnInterval: 1.4,
 					}),
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
 						type: "shielded",
 						count: 2,
 						spawnInterval: 2.8,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 3,
-						spawnInterval: 2.5,
 					}),
 				]),
 			}),
@@ -7916,9 +9046,39 @@ export const Config = Object.freeze({
 						spawnInterval: 1.8,
 					}),
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.9,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.9,
+					}),
+					Object.freeze({
 						type: "splitter",
 						count: 3,
 						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.9,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.8,
 					}),
 					Object.freeze({
 						type: "shielded",
@@ -7926,23 +9086,23 @@ export const Config = Object.freeze({
 						spawnInterval: 2.8,
 					}),
 					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.8,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
 						type: "scout",
 						count: 4,
 						spawnInterval: 1.1,
 					}),
 					Object.freeze({
-						type: "tetra",
-						count: 3,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 2,
-						spawnInterval: 2.8,
-					}),
-					Object.freeze({
 						type: "reflector",
-						count: 4,
+						count: 1,
 						spawnInterval: 1.9,
 					}),
 				]),
@@ -7952,9 +9112,24 @@ export const Config = Object.freeze({
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
 						type: "drifter",
 						count: 2,
 						spawnInterval: 3.0,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.8,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.8,
 					}),
 					Object.freeze({
 						type: "sweeper",
@@ -7962,8 +9137,33 @@ export const Config = Object.freeze({
 						spawnInterval: 3.0,
 					}),
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.8,
+					}),
+					Object.freeze({
 						type: "diver",
 						count: 3,
+						spawnInterval: 1.8,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.8,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
 						spawnInterval: 1.8,
 					}),
 					Object.freeze({
@@ -7972,23 +9172,18 @@ export const Config = Object.freeze({
 						spawnInterval: 3.0,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.8,
+					}),
+					Object.freeze({
 						type: "sniper",
 						count: 4,
 						spawnInterval: 1.7,
 					}),
 					Object.freeze({
-						type: "tetra",
-						count: 3,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 2,
-						spawnInterval: 2.8,
-					}),
-					Object.freeze({
 						type: "reflector",
-						count: 5,
+						count: 1,
 						spawnInterval: 1.8,
 					}),
 				]),
@@ -7997,9 +9192,29 @@ export const Config = Object.freeze({
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.7,
+					}),
+					Object.freeze({
 						type: "scout",
 						count: 5,
 						spawnInterval: 1.1,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.7,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.7,
 					}),
 					Object.freeze({
 						type: "rocketeer",
@@ -8007,9 +9222,34 @@ export const Config = Object.freeze({
 						spawnInterval: 1.4,
 					}),
 					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.7,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
 						type: "spitter",
 						count: 4,
 						spawnInterval: 1.4,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.7,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.7,
 					}),
 					Object.freeze({
 						type: "sniper",
@@ -8017,18 +9257,8 @@ export const Config = Object.freeze({
 						spawnInterval: 1.7,
 					}),
 					Object.freeze({
-						type: "tetra",
-						count: 3,
-						spawnInterval: 2.4,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 2,
-						spawnInterval: 2.7,
-					}),
-					Object.freeze({
 						type: "reflector",
-						count: 5,
+						count: 1,
 						spawnInterval: 1.7,
 					}),
 				]),
@@ -8042,9 +9272,19 @@ export const Config = Object.freeze({
 						spawnInterval: 1.1,
 					}),
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
 						type: "rocketeer",
 						count: 3,
 						spawnInterval: 1.4,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.7,
 					}),
 					Object.freeze({
 						type: "spitter",
@@ -8052,9 +9292,19 @@ export const Config = Object.freeze({
 						spawnInterval: 1.4,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.6,
+					}),
+					Object.freeze({
 						type: "sniper",
 						count: 3,
 						spawnInterval: 1.7,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.4,
 					}),
 					Object.freeze({
 						type: "drifter",
@@ -8062,9 +9312,19 @@ export const Config = Object.freeze({
 						spawnInterval: 2.9,
 					}),
 					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.7,
+					}),
+					Object.freeze({
 						type: "sweeper",
 						count: 2,
 						spawnInterval: 2.9,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.6,
 					}),
 					Object.freeze({
 						type: "diver",
@@ -8072,9 +9332,19 @@ export const Config = Object.freeze({
 						spawnInterval: 1.8,
 					}),
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
 						type: "weaver",
 						count: 2,
 						spawnInterval: 2.9,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.6,
 					}),
 					Object.freeze({
 						type: "bouncer",
@@ -8082,9 +9352,19 @@ export const Config = Object.freeze({
 						spawnInterval: 1.7,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.6,
+					}),
+					Object.freeze({
 						type: "splitter",
 						count: 2,
 						spawnInterval: 2.4,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.6,
 					}),
 					Object.freeze({
 						type: "shielded",
@@ -8092,18 +9372,8 @@ export const Config = Object.freeze({
 						spawnInterval: 2.7,
 					}),
 					Object.freeze({
-						type: "tetra",
-						count: 3,
-						spawnInterval: 2.4,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 2,
-						spawnInterval: 2.7,
-					}),
-					Object.freeze({
 						type: "reflector",
-						count: 6,
+						count: 1,
 						spawnInterval: 1.6,
 					}),
 				]),
@@ -8117,6 +9387,11 @@ export const Config = Object.freeze({
 						spawnInterval: 1.1,
 					}),
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
 						type: "sniper",
 						count: 3,
 						spawnInterval: 1.7,
@@ -8127,19 +9402,24 @@ export const Config = Object.freeze({
 						spawnInterval: 1.4,
 					}),
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
 						type: "spitter",
 						count: 3,
 						spawnInterval: 1.4,
 					}),
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
 						type: "bouncer",
 						count: 3,
 						spawnInterval: 1.7,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 3,
-						spawnInterval: 2.4,
 					}),
 				]),
 			}),
@@ -8151,9 +9431,29 @@ export const Config = Object.freeze({
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
 						type: "bouncer",
 						count: 4,
 						spawnInterval: 1.7,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.7,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.5,
 					}),
 					Object.freeze({
 						type: "splitter",
@@ -8161,9 +9461,39 @@ export const Config = Object.freeze({
 						spawnInterval: 2.4,
 					}),
 					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.7,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
 						type: "shielded",
 						count: 3,
 						spawnInterval: 2.7,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.7,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.7,
 					}),
 					Object.freeze({
 						type: "scout",
@@ -8171,18 +9501,8 @@ export const Config = Object.freeze({
 						spawnInterval: 1.0,
 					}),
 					Object.freeze({
-						type: "tetra",
-						count: 3,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 3,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
 						type: "reflector",
-						count: 5,
+						count: 1,
 						spawnInterval: 1.7,
 					}),
 				]),
@@ -8196,9 +9516,34 @@ export const Config = Object.freeze({
 						spawnInterval: 2.8,
 					}),
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.6,
+					}),
+					Object.freeze({
 						type: "sweeper",
 						count: 2,
 						spawnInterval: 2.8,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.6,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.6,
 					}),
 					Object.freeze({
 						type: "diver",
@@ -8206,9 +9551,39 @@ export const Config = Object.freeze({
 						spawnInterval: 1.7,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.6,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.6,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
 						type: "weaver",
 						count: 3,
 						spawnInterval: 2.8,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.4,
 					}),
 					Object.freeze({
 						type: "sniper",
@@ -8216,18 +9591,8 @@ export const Config = Object.freeze({
 						spawnInterval: 1.6,
 					}),
 					Object.freeze({
-						type: "tetra",
-						count: 3,
-						spawnInterval: 2.4,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 3,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
 						type: "reflector",
-						count: 6,
+						count: 1,
 						spawnInterval: 1.6,
 					}),
 				]),
@@ -8237,8 +9602,33 @@ export const Config = Object.freeze({
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.3,
+					}),
+					Object.freeze({
 						type: "shielded",
 						count: 5,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.6,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.3,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
 						spawnInterval: 2.4,
 					}),
 					Object.freeze({
@@ -8247,8 +9637,38 @@ export const Config = Object.freeze({
 						spawnInterval: 2.3,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.6,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.6,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.6,
+					}),
+					Object.freeze({
 						type: "bouncer",
 						count: 4,
+						spawnInterval: 1.6,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
 						spawnInterval: 1.6,
 					}),
 					Object.freeze({
@@ -8257,18 +9677,8 @@ export const Config = Object.freeze({
 						spawnInterval: 1.0,
 					}),
 					Object.freeze({
-						type: "tetra",
-						count: 3,
-						spawnInterval: 2.3,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 3,
-						spawnInterval: 2.4,
-					}),
-					Object.freeze({
 						type: "reflector",
-						count: 6,
+						count: 1,
 						spawnInterval: 1.6,
 					}),
 				]),
@@ -8285,9 +9695,19 @@ export const Config = Object.freeze({
 						spawnInterval: 2.2,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.5,
+					}),
+					Object.freeze({
 						type: "sweeper",
 						count: 2,
 						spawnInterval: 3.2,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.5,
 					}),
 					Object.freeze({
 						type: "scout",
@@ -8295,13 +9715,33 @@ export const Config = Object.freeze({
 						spawnInterval: 1.0,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.5,
+					}),
+					Object.freeze({
 						type: "sniper",
 						count: 4,
 						spawnInterval: 1.6,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.5,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.2,
+					}),
+					Object.freeze({
 						type: "splitter",
 						count: 3,
+						spawnInterval: 2.3,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
 						spawnInterval: 2.3,
 					}),
 					Object.freeze({
@@ -8310,9 +9750,24 @@ export const Config = Object.freeze({
 						spawnInterval: 1.3,
 					}),
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.2,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.5,
+					}),
+					Object.freeze({
 						type: "spitter",
 						count: 4,
 						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.3,
 					}),
 					Object.freeze({
 						type: "bouncer",
@@ -8320,9 +9775,19 @@ export const Config = Object.freeze({
 						spawnInterval: 1.6,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.5,
+					}),
+					Object.freeze({
 						type: "weaver",
 						count: 3,
 						spawnInterval: 3.0,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.2,
 					}),
 					Object.freeze({
 						type: "diver",
@@ -8330,23 +9795,18 @@ export const Config = Object.freeze({
 						spawnInterval: 1.7,
 					}),
 					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.3,
+					}),
+					Object.freeze({
 						type: "drifter",
 						count: 2,
 						spawnInterval: 3.2,
 					}),
 					Object.freeze({
-						type: "tetra",
-						count: 3,
-						spawnInterval: 2.2,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 3,
-						spawnInterval: 2.3,
-					}),
-					Object.freeze({
 						type: "reflector",
-						count: 7,
+						count: 1,
 						spawnInterval: 1.5,
 					}),
 				]),
@@ -8365,6 +9825,11 @@ export const Config = Object.freeze({
 						spawnInterval: 1.0,
 					}),
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.2,
+					}),
+					Object.freeze({
 						type: "sniper",
 						count: 3,
 						spawnInterval: 1.6,
@@ -8375,18 +9840,23 @@ export const Config = Object.freeze({
 						spawnInterval: 1.3,
 					}),
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.2,
+					}),
+					Object.freeze({
 						type: "spitter",
 						count: 3,
 						spawnInterval: 1.3,
 					}),
 					Object.freeze({
-						type: "shielded",
-						count: 2,
+						type: "tetra",
+						count: 1,
 						spawnInterval: 2.2,
 					}),
 					Object.freeze({
-						type: "tetra",
-						count: 3,
+						type: "shielded",
+						count: 2,
 						spawnInterval: 2.2,
 					}),
 				]),
