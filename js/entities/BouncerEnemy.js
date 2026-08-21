@@ -40,6 +40,7 @@
  * already uses for the ship-family enemies, just scoped to this family instead.
  */
 import { Config } from '../core/Config.js';
+import { easeInOutCubic } from '../core/animation.js';
 import { tickDeathState, initBuffState, tickBuff, buffMult } from './EnemyCombat.js';
 
 /**
@@ -148,10 +149,13 @@ export class BouncerEnemy {
     this._shieldFlash = 0;
 
     // Variant 4 ('amplifier') only: periodic buff-pulse timer and the
-    // expanding-ring flash that telegraphs the moment it fires — see
-    // WaveManager._applyRandomBuffPulse for what the pulse actually does.
+    // screen-wide expanding-ring flash that telegraphs the moment it fires —
+    // see WaveManager._applyRandomBuffPulse for what the pulse actually does.
+    // `_pulseColor` is set fresh each time a pulse fires, keyed to whichever
+    // buff kind got rolled (see update()'s onBuffPulse callback).
     this._pulseTimer = variant === 4 ? cfg.amplifier.pulseInterval : 0;
     this._pulseFlash = 0;
+    this._pulseColor = cfg.amplifier.color;
 
     // Pre-allocated world-space hulls — mutated in place each render, never reallocated.
     this._hull = { points: Array.from({ length: cfg.sides }, () => [0, 0]), closed: true };
@@ -250,7 +254,7 @@ export class BouncerEnemy {
    * @param {number} dt
    * @param {(x: number) => number} barrierSurfaceY  y of the barrier's arc surface at a given x
    * @param {(x: number, damage: number) => void} onBarrierHit  called once each time this clone bounces off the barrier, with the impact x and damage dealt
-   * @param {(enemy: BouncerEnemy) => void} [onBuffPulse]  variant 4 ('amplifier') only — called once each time its pulse timer elapses; see WaveManager._applyRandomBuffPulse
+   * @param {(enemy: BouncerEnemy) => string} [onBuffPulse]  variant 4 ('amplifier') only — called once each time its pulse timer elapses, returning the color to flash the screen-wide ring in (keyed to whichever buff kind was rolled); see WaveManager._applyRandomBuffPulse
    */
   update(dt, barrierSurfaceY, onBarrierHit, onBuffPulse) {
     // Shield flash and hit flash are independent timers — order between them
@@ -266,7 +270,7 @@ export class BouncerEnemy {
       if (this._pulseTimer <= 0) {
         this._pulseTimer = Config.enemy.bouncer.amplifier.pulseInterval;
         this._pulseFlash = Config.enemy.bouncer.amplifier.pulseFlashDuration;
-        onBuffPulse?.(this);
+        this._pulseColor = onBuffPulse?.(this) ?? Config.enemy.bouncer.amplifier.color;
       }
     }
 
@@ -324,18 +328,31 @@ export class BouncerEnemy {
       glowColor: flash ? '#ffffff' : hullColor,
     });
 
-    // Amplifier's buff-pulse telegraph — a ring expanding outward from the
-    // hull and fading out, timed to `pulseFlashDuration` so it reads as
-    // "that's the pulse" without needing its own separate timer field.
+    // Amplifier's buff-pulse telegraph — a ring racing outward from the hull
+    // all the way past the screen edges (rather than a small local flash),
+    // so the pulse itself reads as "this hit the whole screen," and colored
+    // by whichever buff kind was actually granted (see `_pulseColor`,
+    // set in update() from onBuffPulse's return value) rather than always
+    // the amplifier's own violet — a player can tell what just happened from
+    // the color alone (see WaveManager's BUFF_KIND_COLORS).
+    // Both radius and (inverted) alpha ride the same ease-in-out curve — a
+    // gentle start and gentle settle with no abrupt jolt at either end, so
+    // the whole sweep reads as one smooth, unhurried wave rather than a
+    // sudden flash. Using the SAME curve for both keeps them visually in
+    // lockstep (the ring is always exactly as faded as it is "grown"),
+    // rather than the two racing at different rates.
     if (this._variant === 4 && this._pulseFlash > 0) {
       const aCfg = cfg.amplifier;
       const t    = 1 - this._pulseFlash / aCfg.pulseFlashDuration;
-      renderer.strokeCircle(this.x, this.y, this._radius + t * aCfg.pulseRingGrowth, {
-        color: aCfg.color,
+      const { width: vW, height: vH } = Config.virtual;
+      const maxGrowth = Math.hypot(vW, vH); // reaches every corner regardless of where the amplifier is standing
+      const eased = easeInOutCubic(t);
+      renderer.strokeCircle(this.x, this.y, this._radius + eased * maxGrowth, {
+        color: this._pulseColor,
         lineWidth: aCfg.pulseRingLineWidth,
         glowBlur: aCfg.pulseRingGlowBlur,
-        glowColor: aCfg.color,
-        alpha: 1 - t,
+        glowColor: this._pulseColor,
+        alpha: 1 - eased,
       });
     }
 

@@ -5204,10 +5204,17 @@ export const Config = Object.freeze({
 				barrierDamage: 12, // vs the base Bouncer's 5 — "hits harder" is its own bounce-damage trait, no separate attack
 
 				pulseInterval: 3, // seconds between buff pulses
-				pulseFlashDuration: 0.4, // seconds the telegraph ring takes to expand and fade — see BouncerEnemy.render
-				pulseRingGrowth: 26, // vp the ring expands outward by over pulseFlashDuration
-				pulseRingLineWidth: 2.5,
-				pulseRingGlowBlur: 10,
+				// The telegraph ring travels from the hull all the way past
+				// the screen edges (see BouncerEnemy.render — its max radius
+				// is derived from Config.virtual, not a fixed vp value here),
+				// riding an ease-in-out curve (gentle start, gentle settle,
+				// no abrupt jolt at either end) for both its growth and its
+				// fade. 1.2s is slow enough to read as one smooth wave rather
+				// than a flash — earlier 0.45s (linear) and 0.8s (ease-out)
+				// versions both still read as too quick/abrupt.
+				pulseFlashDuration: 1.2,
+				pulseRingLineWidth: 3,
+				pulseRingGlowBlur: 14,
 
 				// Granted to every OTHER eligible enemy on screen by one pulse —
 				// see WaveManager._applyRandomBuffPulse/EnemyCombat.grantBuff/

@@ -15,6 +15,11 @@ export function easeInCubic(t) {
   return t ** 3;
 }
 
+/** Ease-in-out cubic: gentle start AND gentle settle, brisk only through the middle — no abrupt jolt at either end, unlike easeOutCubic/easeInCubic alone. */
+export function easeInOutCubic(t) {
+  return t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+}
+
 /**
  * Ease-out back: overshoots past 1 before settling — a "pop" a plain
  * ease-out reads as flat, used for reveal/celebration UI (e.g. a reward

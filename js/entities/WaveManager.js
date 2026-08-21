@@ -214,11 +214,12 @@ const BUFF_ELIGIBLE_TYPES = new Set(['scout', 'rocketeer', 'spitter', 'replicato
 // _applyRandomBuffPulse.
 const BUFF_KINDS = ['heal', 'fireRate', 'damage', 'speed'];
 
-// Ring color per buff kind — see _renderBuffRings. Purely a UI telegraph
-// convention (not gameplay tuning), so kept local here rather than in Config.
-const _BUFF_RING_COLORS = { fireRate: '#FFD24D', damage: '#ff3b3b', speed: '#4DEFFF' };
-const _BUFF_RING_FADE_WINDOW = 0.6; // seconds — the ring fades out over the buff's last stretch instead of vanishing instantly at expiry
-const _BUFF_RING_OFFSET = 8; // vp beyond the enemy's own hitRadius
+// Screen-wide pulse-ring color per buff kind (see BouncerEnemy.render's
+// `_pulseColor`) — the color alone tells the player which of the four kinds
+// just fired. Purely a UI telegraph convention (not gameplay tuning), so kept
+// local here rather than in Config. 'heal' reuses the same soft green
+// Config.gameOver.continue/Shop's OWNED state already use for "this is a buff."
+const BUFF_KIND_COLORS = { heal: '#4DFF8A', fireRate: '#FFD24D', damage: '#ff3b3b', speed: '#4DEFFF' };
 
 // Pre-allocated world-space hull pools — reused every frame, zero heap allocations.
 const MAX_BATCH = 20;
@@ -739,8 +740,12 @@ export class WaveManager {
    * grant a temporary multiplier that decays after `buff.duration` seconds
    * (EnemyCombat.grantBuff/tickBuff) — a fresh grant of the same kind before
    * it expires just refreshes the timer rather than stacking. `source`
-   * (the Amplifier itself) is excluded — it never buffs itself.
+   * (the Amplifier itself) is excluded — it never buffs itself. Returns the
+   * chosen kind's color (BUFF_KIND_COLORS) so BouncerEnemy.update can flash
+   * its screen-wide pulse ring in that color — see BouncerEnemy.js's
+   * `onBuffPulse` doc.
    * @param {import('./BouncerEnemy.js').BouncerEnemy} source
+   * @returns {string}
    */
   _applyRandomBuffPulse(source) {
     const buffCfg = Config.enemy.bouncer.amplifier.buff;
@@ -751,6 +756,7 @@ export class WaveManager {
       if (kind === 'heal') applyHeal(e, buffCfg.healAmount);
       else grantBuff(e, kind, buffCfg[`${kind}Mult`], buffCfg.duration);
     }
+    return BUFF_KIND_COLORS[kind];
   }
 
   /**
@@ -971,7 +977,6 @@ export class WaveManager {
     this._renderEngineCores(renderer);
     this._renderSniperExtras(renderer);
     this._renderIndividualEnemies(renderer);
-    this._renderBuffRings(renderer);
     this._renderGroupWarning(renderer);
     this._renderReflectorWarning(renderer);
     this._renderExplosions(renderer);
@@ -1329,27 +1334,6 @@ export class WaveManager {
       const e = this._enemies[i];
       if (e.type === 'drifter' && e._visible) e.renderEyes(renderer);
       else if (e.type === 'bouncer' || e.type === 'boss' || e.type === 'tetra' || e.type === 'reflector') e.render(renderer);
-    }
-  }
-
-  /**
-   * A thin pulsing ring around any enemy currently carrying an Amplifier
-   * Bouncer's temporary buff (`_buffKind` set — see EnemyCombat.grantBuff),
-   * colored per buff kind, so the effect reads as "that enemy is empowered"
-   * rather than being an invisible stat change. Fades out over the buff's
-   * last `_buffFadeWindow` seconds so it doesn't just vanish mid-frame once
-   * the timer hits zero. A handful of extra strokeCircle calls at most (only
-   * currently-buffed enemies draw one), not worth batching into the hull pools.
-   */
-  _renderBuffRings(renderer) {
-    for (let i = 0; i < this._enemies.length; i++) {
-      const e = this._enemies[i];
-      if (!e._buffKind || e._buffTimer <= 0) continue;
-      const color = _BUFF_RING_COLORS[e._buffKind];
-      const alpha = Math.min(1, e._buffTimer / _BUFF_RING_FADE_WINDOW);
-      renderer.strokeCircle(e.x, e.y, (e.hitRadius ?? 20) + _BUFF_RING_OFFSET, {
-        color, lineWidth: 2, glowBlur: 8, glowColor: color, alpha: alpha * 0.8,
-      });
     }
   }
 
