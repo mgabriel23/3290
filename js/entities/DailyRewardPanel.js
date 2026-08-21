@@ -369,6 +369,12 @@ export class DailyRewardPanel {
 
       let color = cfg.futureColor;
       let pipAlpha = alpha;
+      // The day-number label's own alpha — equal to pipAlpha for
+      // claimed/current, but kept apart from it for 'future' below so the
+      // informational digit stays readable even while the decorative
+      // frame/icon around it read as dimmed/locked (see futureTextAlpha's
+      // own doc in Config.js).
+      let dayLabelAlpha = alpha;
       let glowBlur = 0;
       if (state === 'claimed') {
         color = cfg.claimedColor;
@@ -377,12 +383,14 @@ export class DailyRewardPanel {
         glowBlur = 6;
         const pulse = 1 - cfg.currentPulseDepth * (0.5 + 0.5 * Math.sin(this._age * cfg.currentPulseSpeed));
         pipAlpha = alpha * pulse;
+        dayLabelAlpha = pipAlpha;
       } else {
         // Future — dimmed, but the jackpot slot still tints its OWN amber
         // rather than the flat grey every other future day uses, so it
         // stands out as the thing worth returning for.
         color = entry.jackpot ? entry.color : cfg.futureColor;
         pipAlpha = alpha * cfg.futureIconAlpha;
+        dayLabelAlpha = alpha * cfg.futureTextAlpha;
       }
 
       renderer.strokePaths(this._pipFramePaths, {
@@ -398,7 +406,7 @@ export class DailyRewardPanel {
       }
 
       renderer.drawText(String(day), cx, cy + cfg.dayLabelOffsetY, {
-        font: cfg.dayLabelFont, color, alpha: pipAlpha, glowBlur, glowColor: color,
+        font: cfg.dayLabelFont, color, alpha: dayLabelAlpha, glowBlur, glowColor: color,
       });
     }
   }

@@ -3743,6 +3743,19 @@ export const Config = Object.freeze({
 
 			textOffsetX: -96, // vp from the chip's center to each text line's LEFT edge
 
+			// Line 1: plain confirmation, dimmer than line 2's colored hook —
+			// same two-tier hierarchy as _renderButtonText's label/desc pairs.
+			// Bumped from 13px (see streakStrip.dayLabelFont's own note on real-
+			// device legibility). alpha 0.8 on #aab4d4 composites to ~6.5:1
+			// against Config.colors.void — clears WCAG AA's 4.5:1 for text with
+			// real margin, verified against the actual alpha-blended color (not
+			// just the nominal hex), same method as this constant's own note.
+			text: "TODAY'S REWARD CLAIMED",
+			font: '400 14px "Courier New", monospace',
+			color: "#aab4d4",
+			alpha: 0.8,
+			lineOffsetY: -14, // vp above the chip's center — pairs with nextLineOffsetY below for an 18vp line gap
+
 			// Line 2: the actual "come back" hook — a colored preview of
 			// TOMORROW's reward (core/DailyReward.js's previewNextReward()),
 			// tinted with that reward's own color, in the same display font
@@ -3851,8 +3864,21 @@ export const Config = Object.freeze({
 			iconScale: 0.42, // shrinks the same icon paths _renderIcon draws on the big badge down to pip size
 			claimedColor: "#4DFF8A", // matches Shop's buyMaxedColor / MissionSelect's completedColor
 			currentColor: "#4DEFFF", // matches Shop's buyAffordableColor / MissionSelect's unlockedColor
-			futureColor: "#6b7899", // matches Shop's buyUnaffordableColor / MissionSelect's lockedColor
-			futureIconAlpha: 0.5, // future pips still show their reward's icon, just dimmed — the preview itself
+			// Brightened from #6b7899 (Shop/MissionSelect's plain lockedColor) —
+			// that hex only clears ~4.6:1 at full alpha, and composited at the
+			// old futureIconAlpha 0.5 it dropped to ~1.9:1, well under WCAG AA's
+			// 4.5:1 for text. #8894b8 alone verifies to ~6.7:1 against
+			// Config.colors.void, giving the dimming below real room to still
+			// pass at each use site.
+			futureColor: "#8894b8",
+			// Frame + icon: dimmed to read as "locked," but 0.75 (not 0.5) so
+			// the alpha-blended result still clears ~4:1 — WCAG 1.4.11's 3:1
+			// floor for a graphical UI object, with margin.
+			futureIconAlpha: 0.75,
+			// The day NUMBER is informational text, not decoration — kept at
+			// its own near-full alpha (composited: ~6:1+) so it stays legible
+			// even while the pip frame/icon around it read as dimmed/locked.
+			futureTextAlpha: 0.95,
 			currentPulseSpeed: 3.2, // rad/sec — same breathing idea as Config.dailyReward.claimButton
 			currentPulseDepth: 0.25,
 			checkLineWidth: 2,
