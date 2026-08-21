@@ -1646,11 +1646,11 @@ export const Config = Object.freeze({
 
 			// ---- Chapter 6 — Overdrive (boss: Nova, L30) ----
 			// Level 26 — {+Replicator}. The Scout family's last member: same
-			// aimed-burst attack as Scout, but tougher and gold, and left
-			// alone too long it splits into two. One light clone here, then
-			// it rides along with Tetra for the rest of the campaign, at its
-			// own (slower, lower-count) cadence — a little goes a long way
-			// once it starts multiplying on its own.
+			// aimed-burst attack as Scout, but tougher and turquoise-cyan, and
+			// left alone too long it splits into two. Two light clones here,
+			// then it rides along with Tetra for the rest of the campaign, at
+			// its own (slower) cadence — a little goes a long way once it
+			// starts multiplying on its own.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
@@ -1695,7 +1695,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
+						count: 2,
 						spawnInterval: 3.6,
 					}),
 				]),
@@ -1745,7 +1745,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
+						count: 2,
 						spawnInterval: 3.5,
 					}),
 				]),
@@ -1795,7 +1795,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
+						count: 2,
 						spawnInterval: 3.5,
 					}),
 				]),
@@ -1865,7 +1865,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
+						count: 2,
 						spawnInterval: 3.2,
 					}),
 				]),
@@ -1962,7 +1962,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
+						count: 2,
 						spawnInterval: 3.4,
 					}),
 				]),
@@ -2012,7 +2012,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
+						count: 2,
 						spawnInterval: 3.3,
 					}),
 				]),
@@ -2062,7 +2062,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
+						count: 2,
 						spawnInterval: 3.2,
 					}),
 				]),
@@ -2132,7 +2132,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
+						count: 2,
 						spawnInterval: 3.1,
 					}),
 				]),
@@ -2229,7 +2229,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
+						count: 2,
 						spawnInterval: 3.0,
 					}),
 				]),
@@ -2279,7 +2279,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
+						count: 2,
 						spawnInterval: 2.9,
 					}),
 				]),
@@ -2329,7 +2329,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
+						count: 2,
 						spawnInterval: 2.9,
 					}),
 				]),
@@ -2399,7 +2399,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
+						count: 2,
 						spawnInterval: 2.8,
 					}),
 				]),
@@ -2496,7 +2496,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
+						count: 2,
 						spawnInterval: 2.8,
 					}),
 				]),
@@ -2546,7 +2546,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
+						count: 2,
 						spawnInterval: 2.7,
 					}),
 				]),
@@ -2596,7 +2596,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
+						count: 2,
 						spawnInterval: 2.7,
 					}),
 				]),
@@ -2666,7 +2666,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
+						count: 2,
 						spawnInterval: 2.6,
 					}),
 				]),
@@ -2763,7 +2763,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 2,
+						count: 3,
 						spawnInterval: 2.6,
 					}),
 				]),
@@ -2813,7 +2813,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 2,
+						count: 3,
 						spawnInterval: 2.5,
 					}),
 				]),
@@ -2863,7 +2863,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 2,
+						count: 3,
 						spawnInterval: 2.5,
 					}),
 				]),
@@ -2934,7 +2934,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 2,
+						count: 3,
 						spawnInterval: 2.4,
 					}),
 				]),
@@ -4396,7 +4396,7 @@ export const Config = Object.freeze({
 		/**
 		 * Replicator — Scout-family successor. Same hull, same enter → park →
 		 * aim → fire behavior as Scout (identical combat tuning below, copied
-		 * from `scout`), just tougher and gold instead of magenta. Its one
+		 * from `scout`), just tougher and turquoise-cyan instead of magenta. Its one
 		 * extra trait: left alive for `duplicate.delay` seconds after
 		 * spawning, it strobes/shakes through a short `duplicate.
 		 * telegraphDuration` charge-up (Enemy.js's `_updateDuplicate`) and
@@ -4414,15 +4414,15 @@ export const Config = Object.freeze({
 		 */
 		replicator: Object.freeze({
 			size: 22,
-			health: 5,
+			health: 9, // 3× Config.enemy.scout.health (per-level growth left at scout's rate below — only the base is tripled)
 			healthPerLevel: 1.65, // same per-level growth as Scout/Rocketeer/Spitter — only the base is higher, see the methodology comment above
-			color: "#FFD700", // gold — distinct from Rocketeer's amber
-			fillColor: "#221a00",
+			color: "#1FE5C9", // turquoise-cyan — distinct from Rocketeer's amber; deliberately NOT Config.player.color's exact cyan (#4DEFFF), which reads as "mine" throughout the UI (missiles, bullets, intro/tutorial accents)
+			fillColor: "#00201c",
 			lineWidth: 1.5,
 			glowBlur: 12,
 			hitGlowBlur: 22,
-			engineCoreColor: "#FF8C00",
-			flameColor: "#FFD700",
+			engineCoreColor: "#0E9C8C",
+			flameColor: "#1FE5C9",
 			flameHalfWidth: 3,
 			entrySpeed: 320,
 			restXMargin: 80,
@@ -6470,10 +6470,10 @@ export const Config = Object.freeze({
 			// Level 26 — "Overwhelm" — the highest single-type counts yet across
 			// Shielded, Splitter, Sniper, Rocketeer, and Scout at once.
 			// {+Replicator} — the Scout family's last member debuts here too:
-			// same aimed-burst attack as Scout, but tougher and gold, and left
-			// alone too long it splits into two. One light clone for now, then
-			// it rides along with Tetra for the rest of the campaign at its
-			// own (slower, lower-count) cadence.
+			// same aimed-burst attack as Scout, but tougher and turquoise-cyan,
+			// and left alone too long it splits into two. Two light clones for
+			// now, then it rides along with Tetra for the rest of the campaign
+			// at its own (slower) cadence.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
@@ -6513,7 +6513,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
+						count: 2,
 						spawnInterval: 3.6,
 					}),
 				]),
@@ -6564,7 +6564,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
+						count: 2,
 						spawnInterval: 3.5,
 					}),
 				]),
@@ -6605,7 +6605,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
+						count: 2,
 						spawnInterval: 3.5,
 					}),
 				]),
@@ -6676,7 +6676,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
+						count: 2,
 						spawnInterval: 3.2,
 					}),
 				]),
@@ -6799,7 +6799,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
+						count: 2,
 						spawnInterval: 3.4,
 					}),
 				]),
@@ -6844,7 +6844,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
+						count: 2,
 						spawnInterval: 3.3,
 					}),
 				]),
@@ -6884,7 +6884,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
+						count: 2,
 						spawnInterval: 3.2,
 					}),
 				]),
@@ -6955,7 +6955,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
+						count: 2,
 						spawnInterval: 3.1,
 					}),
 				]),
@@ -7033,7 +7033,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
+						count: 2,
 						spawnInterval: 3.0,
 					}),
 				]),
@@ -7073,7 +7073,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
+						count: 2,
 						spawnInterval: 3.0,
 					}),
 				]),
@@ -7108,7 +7108,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
+						count: 2,
 						spawnInterval: 2.9,
 					}),
 				]),
@@ -7178,7 +7178,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
+						count: 2,
 						spawnInterval: 2.9,
 					}),
 				]),
@@ -7250,7 +7250,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
+						count: 2,
 						spawnInterval: 2.8,
 					}),
 				]),
@@ -7291,7 +7291,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
+						count: 2,
 						spawnInterval: 2.8,
 					}),
 				]),
@@ -7326,7 +7326,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
+						count: 2,
 						spawnInterval: 2.7,
 					}),
 				]),
@@ -7396,7 +7396,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
+						count: 2,
 						spawnInterval: 2.7,
 					}),
 				]),
@@ -7470,7 +7470,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 2,
+						count: 3,
 						spawnInterval: 2.6,
 					}),
 				]),
@@ -7510,7 +7510,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 2,
+						count: 3,
 						spawnInterval: 2.5,
 					}),
 				]),
@@ -7546,7 +7546,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 2,
+						count: 3,
 						spawnInterval: 2.4,
 					}),
 				]),
@@ -7619,7 +7619,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 2,
+						count: 3,
 						spawnInterval: 2.3,
 					}),
 				]),

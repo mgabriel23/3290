@@ -197,7 +197,7 @@ const ENTRIES = [
     color: Config.enemy.replicator.color,
     hp: Config.enemy.replicator.health, hpPerLevel: Config.enemy.replicator.healthPerLevel,
     points: Config.enemy.replicator.points, gold: Config.enemy.replicator.gold,
-    description: 'Same hull and attack as Scout, but tougher and gold. Left alive too long, it charges up and splits into two fresh copies of itself — kill it before it multiplies.' },
+    description: 'Same hull and attack as Scout, but tougher and turquoise-cyan. Left alive too long, it charges up and splits into two fresh copies of itself — kill it before it multiplies.' },
 ];
 
 // Preview instances are built once (constructing them is cheap and they
