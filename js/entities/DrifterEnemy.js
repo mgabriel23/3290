@@ -211,28 +211,33 @@ function sampleDiverPath(p, t, offset) {
  * side-to-side in a sine wave. Like the sweeper path, this has no fixed
  * length — `total: Infinity` — DrifterEnemy.update detects each clone's
  * exit directly via the off-screen check once it sinks below the bottom.
- * A random `phase` shifts the sine wave per spawn, so the formation
- * doesn't always enter dead-center moving the same direction.
+ * A random `phase` shifts the sine wave per spawn, and a random `baseX`
+ * (clamped so the sway's outer edge stays `centerMargin` clear of either
+ * screen edge) shifts where the sway is centered, so the formation doesn't
+ * always enter dead-center moving the same direction.
  */
 export function createWeaverPath() {
-  return { variant: 4, total: Infinity, phase: Math.random() * Math.PI * 2 };
+  const cfg = Config.enemy.drifter.weaver;
+  const { width: vW } = Config.virtual;
+  const reach = cfg.amplitude + cfg.centerMargin;
+  const baseX = reach + Math.random() * (vW - 2 * reach);
+  return { variant: 4, total: Infinity, phase: Math.random() * Math.PI * 2, baseX };
 }
 
 /**
  * Position + heading at distance `dist` along a weaver path: y descends
- * linearly from off-screen above, x oscillates around screen-center in a
- * sine wave (offset by the path's random `phase`). Heading follows the
- * path's tangent direction (nose pointed along the direction of travel,
- * same convention as variant #1).
+ * linearly from off-screen above, x oscillates around the path's `baseX`
+ * (randomized per formation — see createWeaverPath) in a sine wave (offset
+ * by the path's random `phase`). Heading follows the path's tangent
+ * direction (nose pointed along the direction of travel, same convention
+ * as variant #1).
  */
 function sampleWeaverPath(p, dist) {
   const cfg = Config.enemy.drifter.weaver;
-  const { width: vW } = Config.virtual;
-  const baseX = vW / 2;
   const theta = dist * cfg.frequency + p.phase;
 
   const y = cfg.spawnYOffset + dist;
-  const x = baseX + Math.sin(theta) * cfg.amplitude;
+  const x = p.baseX + Math.sin(theta) * cfg.amplitude;
 
   const dx  = cfg.amplitude * cfg.frequency * Math.cos(theta);
   const dy  = 1;

@@ -4495,6 +4495,7 @@ export const Config = Object.freeze({
 				amplitude: 90, // horizontal sway amplitude, vp
 				frequency: 0.012, // radians per vp traveled — wave tightness
 				spawnYOffset: -60, // vp — y at path distance 0, above the top edge so clones ease into view
+				centerMargin: 40, // vp — min gap between the sway's outer edge (center ± amplitude) and the screen edge when randomizing the sway's center-x per formation
 
 				fireIntervalMult: 1,
 
