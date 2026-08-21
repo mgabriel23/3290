@@ -30,16 +30,25 @@
  * Two modes (constructor `mode`, default 'survival' — see Config.mission,
  * MissionSelectScene.js): Survival Mode is the original endless behavior,
  * always starting at level 1 and auto-advancing forever. Mission Mode
- * starts at a specific `level` and, once ONE level's wave clears, doesn't
- * freeze right away — `_missionClearPending` keeps gameplay running (player
- * still steerable, gold/power-ups still magnet-pulling in) so nothing
- * dropped by the last few kills goes to waste, and only once every pickup
- * is gone (collected or expired) does it freeze behind a "MISSION COMPLETE"
- * overlay (`_missionComplete` — see `_triggerMissionComplete`/
- * `_renderMissionComplete`) instead of advancing — the same "freeze, dim,
- * full-screen result, tap to continue" shape `_isGameOver` already uses,
- * and just as mutually exclusive with it (a cleared wave can't also be the
- * fatal hit that ended the run).
+ * starts at a specific `level` — the first level of whichever chapter the
+ * player picked, or a mid-chapter checkpoint on a post-death restart, see
+ * Game.js's `_startMissionChapter`/`_missionCheckpointLevel` — and
+ * auto-advances through the REST of that chapter exactly like Survival
+ * Mode does (same `_level++`/heal/`_levelState` reset, and it fires
+ * `onLevelAdvance` on every such advance so Game.js can update its
+ * checkpoint) UNTIL the chapter's own boss level clears — `_isBossLevel()`
+ * doubles as "this chapter is done" because `Config.mission.levelsPerChapter`
+ * is defined to equal `Config.bossSchedule.mission.everyNLevels`, so a
+ * chapter's last level is always its boss level. Only THEN does wave-clear
+ * not immediately loop back into a fresh intro — `_missionClearPending`
+ * keeps gameplay running (player still steerable, gold/power-ups still
+ * magnet-pulling in) so nothing dropped by the last few kills goes to
+ * waste, and only once every pickup is gone (collected or expired) does it
+ * freeze behind a "MISSION COMPLETE" overlay (`_missionComplete` — see
+ * `_triggerMissionComplete`/`_renderMissionComplete`) instead of advancing
+ * — the same "freeze, dim, full-screen result, tap to continue" shape
+ * `_isGameOver` already uses, and just as mutually exclusive with it (a
+ * cleared wave can't also be the fatal hit that ended the run).
  *
  * Impact feedback: this scene owns a `ScreenShake` (see core/ScreenShake.js)
  * and a `_hitStopTimer` — a kill triggers both (see `_checkCollisions`),
@@ -182,18 +191,24 @@ import { WaveManager } from '../entities/WaveManager.js';
 export class GameplayScene {
   /**
    * @param {import('../core/Renderer.js').Renderer} renderer
-   * @param {{ mode?: 'mission'|'survival', level?: number, skillCooldown?: number, onGameOver?: (skillCooldownRemaining: number) => void, onMissionComplete?: (skillCooldownRemaining: number) => void, onMusicDuck?: (multiplier: number) => void, onMusicStop?: () => void, onMusicResume?: () => void }} [options]
+   * @param {{ mode?: 'mission'|'survival', level?: number, skillCooldown?: number, onGameOver?: (skillCooldownRemaining: number) => void, onLevelAdvance?: (level: number) => void, onMissionComplete?: (skillCooldownRemaining: number) => void, onMusicDuck?: (multiplier: number) => void, onMusicStop?: () => void, onMusicResume?: () => void }} [options]
    *   `mode` (default 'survival') — 'survival' keeps the original endless
    *   behavior (wave-clear always advances to `level + 1`, forever).
-   *   'mission' plays exactly `level` and, once its wave clears, freezes on
-   *   a "MISSION COMPLETE" overlay instead of advancing (see
+   *   'mission' starts its chapter at `level` and advances through it the
+   *   same way, but only up to the chapter's own boss level (`_isBossLevel()`
+   *   — see class doc); clearing THAT freezes on a "MISSION COMPLETE"
+   *   overlay instead of continuing into the next chapter (see
    *   `_triggerMissionComplete`/Config.mission) rather than an ordinary
    *   game-over restart. `level` (default 1) — which level to start on;
    *   Survival Mode always passes/omits this (always 1), Mission Mode
-   *   passes the chosen mission's number. `skillCooldown` (default 0) —
+   *   passes the first level of the chosen chapter on a fresh pick from
+   *   MissionSelectScene, or the checkpointed level a prior attempt at that
+   *   same chapter reached, on a post-death restart (see Game.js's
+   *   `_startMissionChapter`/`_missionCheckpointLevel`). `skillCooldown`
+   *   (default 0) —
    *   seconds already remaining on the special-skill bomb's cooldown (see
    *   PlayerSkill.js's own class doc) — Mission Mode only, threaded through
-   *   by Game.js so using the bomb near the end of one mission leaves it
+   *   by Game.js so using the bomb near the end of one chapter leaves it
    *   still recharging at the start of the next, rather than resetting to
    *   ready just because a brand-new GameplayScene was constructed; Survival
    *   Mode always passes/omits this (its own GameplayScene instance already
@@ -202,10 +217,16 @@ export class GameplayScene {
    *   `onGameOver` called once, on the restart tap after the player's health
    *   reaches 0 — see class doc, passed this run's final remaining skill
    *   cooldown (`_playerSkill.cooldownRemaining`) so Game.js can carry it
-   *   into the restart. `onMissionComplete` called once, mission mode only,
-   *   on the continue tap after that level's wave clears — see
+   *   into the restart. `onLevelAdvance` called once per level-up inside a
+   *   chapter — mission mode's checkpointing hook (Game.js updates
+   *   `_missionCheckpointLevel` from it so a post-death restart resumes
+   *   from the level actually reached instead of the chapter's first level)
+   *   — passed the new `_level`; also fires for Survival Mode's own endless
+   *   advance, harmlessly unused there since Survival never checkpoints.
+   *   `onMissionComplete` called once, mission mode only, on the continue
+   *   tap after the chapter's boss level clears — see
    *   `_triggerMissionComplete` — passed the same remaining skill cooldown so
-   *   Game.js can carry it into whichever mission is picked next. `onMusicDuck` called every frame with a
+   *   Game.js can carry it into whichever chapter is picked next. `onMusicDuck` called every frame with a
    *   0-1 multiplier for the gameplay bg music's volume — GameplayScene
    *   doesn't own that Audio element (Game.js does, since it persists
    *   across restarts), so ducking it during the level indicator has to be
@@ -220,11 +241,12 @@ export class GameplayScene {
    *   going through `onGameOver` (which would construct a brand-new
    *   GameplayScene and lose the current run's state).
    */
-  constructor(renderer, { mode = 'survival', level = 1, skillCooldown = 0, onGameOver, onMissionComplete, onMusicDuck, onMusicStop, onMusicResume, announce } = {}) {
+  constructor(renderer, { mode = 'survival', level = 1, skillCooldown = 0, onGameOver, onLevelAdvance, onMissionComplete, onMusicDuck, onMusicStop, onMusicResume, announce } = {}) {
     this.renderer = renderer;
     this._mode = mode;
     this._announce = announce || (() => {});
     this._onGameOver = onGameOver;
+    this._onLevelAdvance = onLevelAdvance;
     this._onMissionComplete = onMissionComplete;
     this._onMusicDuck = onMusicDuck;
     this._onMusicStop = onMusicStop;
@@ -499,10 +521,12 @@ export class GameplayScene {
       this._checkPlayerHit();
       if (!this._isGameOver && this.barrier.health <= 0) this._triggerGameOver();
 
-      // Wave cleared AND all death effects finished → Survival Mode begins
-      // the next level intro; Mission Mode ends here instead (see class doc).
+      // Wave cleared AND all death effects finished → both modes begin the
+      // next level intro the same way, EXCEPT Mission Mode's chapter finale
+      // (the chapter's own boss level — _isBossLevel() doubles as "this
+      // chapter is done", see class doc), which ends here instead.
       if (this._waveManager.isDone) {
-        if (this._mode === 'mission') {
+        if (this._mode === 'mission' && this._isBossLevel()) {
           // Don't freeze the run yet — flag it and keep looping so the
           // player can still fly around and magnet-pull any gold/power-ups
           // still falling from the last few kills instead of losing them.
@@ -522,6 +546,11 @@ export class GameplayScene {
           // above still has a `_waveManager` to call into. Overwritten with
           // a fresh instance below once 'active' begins again.
           this._playLevelAudio();
+          // Mission Mode only, in practice (Survival Mode passes no handler
+          // — see constructor doc) — Game.js's mid-chapter checkpoint, so a
+          // post-death restart resumes from here rather than the chapter's
+          // first level.
+          this._onLevelAdvance?.(this._level);
         }
       }
 
@@ -974,25 +1003,25 @@ export class GameplayScene {
   /**
    * Mission Mode only (see `_mode`, class doc) — called from update()'s
    * `_missionClearPending` check once every dropped pickup is gone, not
-   * directly from the wave-clear itself (see there for why). Freezes
-   * gameplay behind a "MISSION COMPLETE" overlay (see
-   * `_renderMissionComplete`) until the player taps to continue, at which
-   * point `onMissionComplete` (Game.js: persists completion, returns to
-   * MissionSelectScene) fires — see `handleTap`. No screen shake — this is
-   * a calm result screen, not an impact. Plays its own stinger
-   * (`_missionCompleteAudio`, Config.missionComplete.audioSrc) rather than
-   * reusing the level-up chime (`_playLevelAudio`) — that's the exact sound
-   * `_levelState`'s 'intro' → 'active' transition uses to announce a NEW
-   * wave incoming, so playing it here read as "another wave is coming"
-   * right when nothing was, which is backwards for a screen that means the
-   * opposite. Survival Mode never calls this — its wave-clear instead loops
-   * back into a fresh 'intro' (see update()), so this stinger is mission-only
-   * by construction, not by an explicit mode check. Also stops the gameplay
-   * bg music via `onMusicStop` (same call
-   * `_triggerGameOver` makes) — without it, the just-finished mission's
+   * directly from the wave-clear itself (see there for why), and only for
+   * the chapter's FINAL wave-clear (its boss level — every other level's
+   * wave-clear instead loops back into a fresh 'intro' exactly like
+   * Survival Mode, see the `isDone` handling above). Freezes gameplay
+   * behind a "MISSION COMPLETE" overlay (see `_renderMissionComplete`)
+   * until the player taps to continue, at which point `onMissionComplete`
+   * (Game.js: persists chapter completion, returns to MissionSelectScene)
+   * fires — see `handleTap`. No screen shake — this is a calm result
+   * screen, not an impact. Plays its own stinger (`_missionCompleteAudio`,
+   * Config.missionComplete.audioSrc) rather than reusing the level-up
+   * chime (`_playLevelAudio`) — that's the exact sound `_levelState`'s
+   * 'intro' → 'active' transition uses to announce a NEW wave incoming, so
+   * playing it here read as "another wave is coming" right when nothing
+   * was, which is backwards for a screen that means the opposite. Also
+   * stops the gameplay bg music via `onMusicStop` (same call
+   * `_triggerGameOver` makes) — without it, the just-finished chapter's
    * theme track kept playing straight through this overlay AND
    * MissionSelectScene (which is meant to sit in silence — see that scene's
-   * own class doc), still going when the next mission started instead of
+   * own class doc), still going when the next chapter started instead of
    * getting its own clean fade-in. The overlay itself doesn't appear right
    * away either — see `_renderMissionComplete`'s `revealDelay`.
    */

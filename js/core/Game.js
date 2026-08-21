@@ -19,7 +19,7 @@ import { PrologueScene } from '../scenes/PrologueScene.js';
 import { TutorialScene } from '../scenes/TutorialScene.js';
 import { MissionSelectScene } from '../scenes/MissionSelectScene.js';
 import { GameplayScene } from '../scenes/GameplayScene.js';
-import { completeMission } from './MissionProgress.js';
+import { completeChapter } from './MissionProgress.js';
 import { hasSeenPrologue } from './PrologueProgress.js';
 import { hasSeenTutorial, markTutorialSeen } from './TutorialProgress.js';
 import { trackEvent } from './Analytics.js';
@@ -59,6 +59,18 @@ export class Game {
     // own GameplayScene instance already persists its PlayerSkill across
     // level-ups on its own.
     this._missionSkillCooldown = 0;
+
+    // Mission Mode's mid-chapter checkpoint — which level a retry after
+    // death should resume at, within the chapter currently being attempted
+    // (see Config.mission's doc, `_startMissionChapter`,
+    // GameplayScene's `onLevelAdvance`). Reset to the chapter's own first
+    // level every time a chapter is freshly picked from MissionSelectScene
+    // (a deliberate replay always starts a chapter over), then bumped by
+    // `onLevelAdvance` as GameplayScene auto-advances level-to-level inside
+    // that chapter, so `onGameOver`'s restart resumes from the level
+    // actually reached instead of the chapter's start. Survival Mode never
+    // reads or writes this — it always restarts from level 1 regardless.
+    this._missionCheckpointLevel = 1;
 
     this._tick = this._tick.bind(this);
 
@@ -152,9 +164,9 @@ export class Game {
           // shared tutorial (if not seen yet, in EITHER mode — see
           // TutorialProgress.js) plays right here, same as always. Mission
           // Mode instead goes straight to the mission-select screen — its
-          // shot at the tutorial comes when Level 1 is actually launched
-          // (see `_startMissionLevel`), not before the player has even seen
-          // the level list. Whichever mode the player picks first is the
+          // shot at the tutorial comes when chapter 1 is actually launched
+          // (see `_startMissionChapter`), not before the player has even seen
+          // the chapter list. Whichever mode the player picks first is the
           // one that ends up playing it.
           if (mode === 'survival') {
             this._startTutorial(() => this._startGameplay({ mode: 'survival' }));
@@ -223,7 +235,7 @@ export class Game {
    * rather than rebuilding a `TutorialScene` a second time for whichever
    * mode the player tries second. Two call sites: `_startPrologue`'s
    * `onContinue` (Survival Mode, right after the title card) and
-   * `_startMissionLevel` (Mission Mode, right as Level 1 is launched from
+   * `_startMissionChapter` (Mission Mode, right as chapter 1 is launched from
    * mission-select — see that method's own doc for why it's gated there and
    * not earlier). `TutorialScene` itself has no back/skip path — only
    * `handleTap`/`handleSwipeUp`, both of which just advance — and
@@ -254,7 +266,7 @@ export class Game {
   }
 
   /**
-   * Mission Mode's level-select screen (see MissionSelectScene.js). No
+   * Mission Mode's chapter-select screen (see MissionSelectScene.js). No
    * gameplay bg-music here — same silence Tutorial/Prologue's title card
    * already sit in; `_startGameplay` is what actually starts the theme
    * track, same as it always has. "Back" returns to the title card without
@@ -264,7 +276,7 @@ export class Game {
   _startMissionSelect() {
     try {
       this.scene = new MissionSelectScene(this.renderer, {
-        onSelectMission: (level) => this._startMissionLevel(level),
+        onSelectChapter: (chapter) => this._startMissionChapter(chapter),
         onBack: () => this._startPrologue(true),
       });
       this._announce('Mission select.');
@@ -275,21 +287,29 @@ export class Game {
   }
 
   /**
-   * Launches a chosen mission level, playing the shared tutorial first if
-   * it hasn't been seen yet (in EITHER mode — see TutorialProgress.js).
-   * Only Level 1 can ever hit that branch in practice — missions unlock
-   * sequentially, so a first-time player has nothing else to pick on the
-   * select screen — but checking `level === 1` rather than just
-   * `!hasSeenTutorial()` keeps this tied to the actual requirement
-   * (tutorial belongs to Level 1) rather than an incidental consequence of
-   * unlock order.
-   * @param {number} level
+   * Launches a chosen chapter from its first level, playing the shared
+   * tutorial first if it hasn't been seen yet (in EITHER mode — see
+   * TutorialProgress.js). Only chapter 1 can ever hit that branch in
+   * practice — chapters unlock sequentially, so a first-time player has
+   * nothing else to pick on the select screen — but checking
+   * `startLevel === 1` rather than just `!hasSeenTutorial()` keeps this
+   * tied to the actual requirement (tutorial belongs to the campaign's
+   * first level) rather than an incidental consequence of unlock order.
+   *
+   * A fresh chapter pick always resets `_missionCheckpointLevel` to that
+   * chapter's own first level — a deliberate replay (tapping an
+   * already-unlocked/completed node) starts the chapter over, same as a
+   * first attempt; only a mid-chapter DEATH (see `_startGameplay`'s
+   * `onGameOver`) resumes from further in.
+   * @param {number} chapter 1-based
    */
-  _startMissionLevel(level) {
-    if (level === 1) {
-      this._startTutorial(() => this._startGameplay({ mode: 'mission', level }));
+  _startMissionChapter(chapter) {
+    const startLevel = (chapter - 1) * Config.mission.levelsPerChapter + 1;
+    this._missionCheckpointLevel = startLevel;
+    if (startLevel === 1) {
+      this._startTutorial(() => this._startGameplay({ mode: 'mission', level: startLevel, chapter }));
     } else {
-      this._startGameplay({ mode: 'mission', level });
+      this._startGameplay({ mode: 'mission', level: startLevel, chapter });
     }
   }
 
@@ -298,11 +318,14 @@ export class Game {
    * dismissed. Also reused verbatim as the "restart" path: GameplayScene's
    * `onGameOver` callback below is this same method, so a post-death tap
    * just calls this again — a fresh `GameplayScene` is by construction a
-   * clean run (full health, zero score, and the same starting level the
-   * previous attempt had — level 1 for Survival Mode, whichever mission
-   * was chosen for Mission Mode, since `mode`/`level` are closed over) —
-   * EXCEPT Mission Mode's special-skill cooldown, which deliberately is NOT
-   * reset here; see `_missionSkillCooldown`'s own doc.
+   * clean run (full health, zero score) — EXCEPT Mission Mode's
+   * special-skill cooldown, which deliberately is NOT reset here (see
+   * `_missionSkillCooldown`'s own doc), and EXCEPT the starting level:
+   * Survival Mode always restarts at level 1 (`level`/`mode` are closed
+   * over unchanged), but Mission Mode's `onGameOver` passes the LIVE
+   * `_missionCheckpointLevel` rather than the original closed-over `level`,
+   * so a mid-chapter death resumes where the player actually got to — see
+   * Config.mission's own doc and `_startMissionChapter`.
    *
    * `_themeAudio`/`_themeFader` construction is guarded (only ever built
    * once), but `.play()` and the fade-in ramp both run every time this
@@ -319,16 +342,16 @@ export class Game {
    * them together onto `.volume` each frame, rather than either one here
    * fighting to be the last writer of `.volume`.
    *
-   * @param {{ mode?: 'mission'|'survival', level?: number }} [options]
+   * @param {{ mode?: 'mission'|'survival', level?: number, chapter?: number }} [options]
    *   `mode`/`level` default to Survival Mode's original always-level-1
-   *   behavior, so every existing call site (and `onGameOver` below, which
-   *   calls this method again) keeps working unchanged. Mission Mode passes
-   *   its target level explicitly (from MissionSelectScene's tap, or from
-   *   `onGameOver`'s own closure over the SAME values on a post-death
-   *   restart, so a mission retry replays that same mission rather than
-   *   dropping back to Survival Mode's level 1).
+   *   behavior, so every existing call site keeps working unchanged.
+   *   Mission Mode passes the chosen chapter's first level (or the current
+   *   `_missionCheckpointLevel` on a death-restart — see doc above) plus
+   *   `chapter` itself, which this method doesn't otherwise use except to
+   *   close over it for `onMissionComplete`'s `completeChapter(chapter)`
+   *   call once the WHOLE chapter (not just this one level) is cleared.
    */
-  _startGameplay({ mode = 'survival', level = 1 } = {}) {
+  _startGameplay({ mode = 'survival', level = 1, chapter } = {}) {
     try {
       if (!this._themeAudio) {
         const { themeSrc, themeLoop } = Config.audio;
@@ -346,7 +369,7 @@ export class Game {
       }
       this._themeAudio.play().catch(() => {});
       this._themeFader.rampTo(1, Config.audio.themeFadeInDuration);
-      this._announce(mode === 'mission' ? `Mission ${level} started.` : 'Survival mode started.');
+      this._announce(mode === 'mission' ? `Chapter ${chapter} started.` : 'Survival mode started.');
       this.scene = new GameplayScene(this.renderer, {
         mode,
         level,
@@ -357,15 +380,24 @@ export class Game {
         skillCooldown: mode === 'mission' ? this._missionSkillCooldown : 0,
         onGameOver: (skillCooldownRemaining) => {
           if (mode === 'mission') this._missionSkillCooldown = skillCooldownRemaining;
-          this._startGameplay({ mode, level });
+          // Mission Mode resumes from the checkpoint (wherever the player
+          // got to in this chapter), not the original `level` this
+          // `_startGameplay` call was made with — see this method's own doc.
+          this._startGameplay({ mode, level: mode === 'mission' ? this._missionCheckpointLevel : level, chapter });
         },
-        // Mission Mode only — fires once that single level's wave clears
-        // (see GameplayScene._triggerMissionComplete). Persists the
-        // completion (unlocking the next mission — see MissionProgress.js)
-        // and returns to the select screen. Survival Mode never calls this.
+        // Mission Mode only — Game.js's mid-chapter checkpoint (see
+        // `_missionCheckpointLevel`'s own doc). Fires on every level-up
+        // inside the chapter, not just at its end, so it's always caught up
+        // by the time a death could happen.
+        onLevelAdvance: mode === 'mission' ? (newLevel) => { this._missionCheckpointLevel = newLevel; } : undefined,
+        // Mission Mode only — fires once the chapter's FINAL (boss) level's
+        // wave clears (see GameplayScene._triggerMissionComplete). Persists
+        // the chapter's completion (unlocking the next chapter — see
+        // MissionProgress.js) and returns to the select screen. Survival
+        // Mode never calls this.
         onMissionComplete: mode === 'mission' ? (skillCooldownRemaining) => {
           this._missionSkillCooldown = skillCooldownRemaining;
-          completeMission(level);
+          completeChapter(chapter);
           this._startMissionSelect();
         } : undefined,
         // GameplayScene ducks this multiplier during each level's indicator

@@ -444,23 +444,59 @@ export const Config = Object.freeze({
 	}),
 
 	/**
-	 * Mission Mode — a discrete, one-level-at-a-time alternative to the
-	 * default endless Survival Mode (see PrologueScene's two title buttons,
-	 * MissionSelectScene.js, MissionProgress.js). Mission N plays exactly
-	 * Config.missionWaves.levels[N-1] via GameplayScene constructed with
-	 * `{ mode: 'mission', level: N }`, and ends the instant that single
-	 * level's wave clears — no auto-advance to N+1 like Survival Mode does.
+	 * Mission Mode — a chapter-structured alternative to the default endless
+	 * Survival Mode (see PrologueScene's two title buttons,
+	 * MissionSelectScene.js, MissionProgress.js). The 50-level campaign
+	 * (Config.missionWaves.levels) is grouped into `chapterCount` (10)
+	 * chapters of `levelsPerChapter` (5) levels each — chapter N covers
+	 * levels `(N-1)*levelsPerChapter + 1` through `N*levelsPerChapter`.
+	 * Picking a chapter (MissionSelectScene) plays it straight through via a
+	 * SINGLE GameplayScene constructed with `{ mode: 'mission', level:
+	 * <chapter's first level> }` — wave-clear auto-advances level-to-level
+	 * exactly like Survival Mode does (see GameplayScene's class doc) until
+	 * the chapter's own boss level clears, at which point it freezes on the
+	 * "MISSION COMPLETE" overlay instead of continuing into the next
+	 * chapter. `levelsPerChapter` MUST equal
+	 * Config.bossSchedule.mission.everyNLevels — that's what makes a
+	 * chapter's LAST level always its boss level (GameplayScene's
+	 * `_isBossLevel()` doubles as "this chapter is done").
+	 *
+	 * Dying mid-chapter doesn't send the player back to the chapter's first
+	 * level — Game.js checkpoints the highest level reached
+	 * (`_missionCheckpointLevel`, updated via GameplayScene's
+	 * `onLevelAdvance`) and a restart resumes there, same as a normal
+	 * Survival Mode life would keep whatever level it was on. Only an
+	 * intentional replay from MissionSelectScene (tapping an
+	 * already-unlocked/completed chapter node) restarts the chapter from
+	 * its first level — see Game.js's `_startMissionChapter`.
+	 *
 	 * Mission Mode's wave content (Config.missionWaves) and boss schedule
 	 * (Config.bossSchedule.mission) are deliberately SEPARATE from Survival
 	 * Mode's (Config.waves, Config.bossSchedule.survival) — see
 	 * WaveManager's `mode`-driven `_resolveLevelAndBoss` — so either mode's
 	 * pacing/composition can be tuned without touching the other. `count`
-	 * is the full campaign: 50 missions, a boss every 5th level (see
-	 * Config.bossSchedule.mission) — bump it (and add matching entries to
-	 * Config.missionWaves.levels) whenever the campaign grows further.
+	 * is the full campaign's level count (50, still read by WaveManager's
+	 * content-index clamp) — bump it, `chapterCount`, and
+	 * Config.missionWaves.levels/`chapterNames` together whenever the
+	 * campaign grows further. `chapterNames` mirrors the "---- Chapter N —
+	 * <name> ----" section comments above Config.missionWaves.levels.
 	 */
 	mission: Object.freeze({
 		count: 50,
+		chapterCount: 10,
+		levelsPerChapter: 5, // must equal Config.bossSchedule.mission.everyNLevels — see doc above
+		chapterNames: Object.freeze([
+			"First Contact",
+			"Alien Signals",
+			"Kinetic Threat",
+			"Fractures",
+			"Escalation",
+			"Overdrive",
+			"Storm Front",
+			"Gauntlet",
+			"Endgame",
+			"Final Stand",
+		]),
 	}),
 
 	/**
@@ -4002,33 +4038,39 @@ export const Config = Object.freeze({
 	}),
 
 	/**
-	 * MissionSelectScene — the level-select screen reached after choosing
+	 * MissionSelectScene — the chapter-select screen reached after choosing
 	 * MISSION MODE on the title card and finishing the tutorial. One node
-	 * per mission (Config.mission.count, 50), laid out as a zigzag journey
-	 * map (odd levels left, even levels right — see
+	 * per CHAPTER (Config.mission.chapterCount, 10 — not one per level; see
+	 * Config.mission's own doc for the chapter/level split), laid out as a
+	 * zigzag journey map (odd chapters left, even chapters right — see
 	 * MissionSelectScene._nodeCenter) and joined by a connector path (see
 	 * _renderPath) rather than a plain vertical stack — locked (dim),
 	 * unlocked-not-completed (cyan), or completed (green) — see
 	 * MissionProgress.js for the unlock/completion rules and
-	 * MissionSelectScene.js for the node content.
+	 * MissionSelectScene.js for the node content. Tapping an unlocked node
+	 * plays that whole chapter straight through (all `levelsPerChapter`
+	 * levels, continuously) rather than dropping into a per-level picker.
 	 *
-	 * 50 nodes don't fit in one screen (nodeStartY + 49 * nodeSpacingY is
-	 * far taller than Config.virtual.height), so the scene is a vertically
-	 * drag-scrollable map — see MissionSelectScene's handlePointerDown/
-	 * Move/Up (same optional-handler convention GameplayScene's ship-drag
-	 * uses) — clamped to the content's bounds and auto-scrolled on open to
-	 * whichever mission the player would tap next, so returning players
-	 * aren't stranded at level 1's node every time.
+	 * 10 nodes still don't all fit in one screen at this spacing, so the
+	 * scene stays a vertically drag-scrollable map — see
+	 * MissionSelectScene's handlePointerDown/Move/Up (same optional-handler
+	 * convention GameplayScene's ship-drag uses) — clamped to the content's
+	 * bounds and auto-scrolled on open to whichever chapter the player would
+	 * tap next, so returning players aren't stranded at chapter 1's node
+	 * every time.
 	 *
-	 * Every 5th node (Config.bossSchedule.mission.everyNLevels) is a boss
-	 * level — those get a larger radius, the game's shared "danger red"
-	 * accent (bossColor, same color GameplayScene's "BOSS INCOMING"
-	 * subtitle uses), a diamond hazard ring (core/shapes.js's diamondPath,
-	 * the same reusable emblem shape as everywhere else in the game's
-	 * sci-fi chrome) instead of a plain circle-only ring, and the boss's
-	 * own name (Config.boss[key].name) in place of "MISSION N" — so the
-	 * shape alone reads as "boss round" even under colorblindness, not
-	 * just the color.
+	 * Every chapter ends on its own boss level by construction (see
+	 * Config.mission's doc), so every node always carries the boss
+	 * treatment — a larger radius, the game's shared "danger red" accent
+	 * (bossColor, same color GameplayScene's "BOSS INCOMING" subtitle
+	 * uses), and a diamond hazard ring (core/shapes.js's diamondPath, the
+	 * same reusable emblem shape as everywhere else in the game's sci-fi
+	 * chrome) instead of a plain circle-only ring — unlike the old
+	 * per-level node map, this is no longer a special case among the nodes,
+	 * just how every chapter node always looks. Each node's label shows the
+	 * chapter's name (Config.mission.chapterNames) plus, on the line below,
+	 * its finale boss's name (Config.boss[key].name) folded into the
+	 * lock/status line — see MissionSelectScene._renderNode.
 	 */
 	missionSelect: Object.freeze({
 		fadeInDuration: 0.3,
@@ -4058,7 +4100,7 @@ export const Config = Object.freeze({
 		nodeGlowBlur: 6,
 		nodeNumberFont: '400 28px "Audiowide", "Courier New", monospace',
 
-		labelGap: 20, // vertical gap from a node's bottom edge to its "MISSION N" label
+		labelGap: 20, // vertical gap from a node's bottom edge to its chapter-name label
 		statusGap: 20, // vertical gap from the name label down to the status label
 
 		// Connector line between consecutive nodes — lights up (unlockedColor,
@@ -4083,7 +4125,7 @@ export const Config = Object.freeze({
 		bossRingScale: 1.55, // diamondPath half-size, relative to the boss node's radius
 		bossRingLineWidth: 2.5,
 		bossRingGlowBlur: 8,
-		bossLabelFont: '400 15px "Audiowide", "Courier New", monospace', // boss name, replacing "MISSION N"
+		bossLabelFont: '400 15px "Audiowide", "Courier New", monospace', // combined "BOSS: <name> · <status>" line — see _renderNode
 
 		mapClipTopY: 110, // nodes whose circle would rise above this (behind the fixed title) are skipped entirely rather than drawn half-obscured
 
@@ -4688,7 +4730,7 @@ export const Config = Object.freeze({
 				descFont: '400 11px "Courier New", monospace',
 				descColor: "#aab4d4",
 				descAlpha: 0.8,
-				missionDesc: "STRUCTURED LEVELS",
+				missionDesc: "CHAPTER CAMPAIGN",
 				survivalDesc: "ENDLESS WAVES",
 			}),
 		}),

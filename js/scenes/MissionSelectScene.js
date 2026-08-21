@@ -1,45 +1,54 @@
 /**
  * MissionSelectScene.js
- * Mission Mode's level-select screen — reached after choosing MISSION MODE
- * on the title card (see PrologueScene) and finishing the tutorial (Game.js
- * routes here the same way it would normally go straight to gameplay).
- * Shows one node per mission (Config.mission.count, 50), laid out as a
- * zigzag journey map — odd levels on the left, even on the right, joined by
- * a connector path — instead of a plain vertical list. Each node is locked
- * (never unlocked yet), unlocked-not-completed (tappable, starts that
- * mission), or completed (tappable to replay, shown in green) — see
- * MissionProgress.js for the persisted unlock/completion rules, which a
- * mission earns by clearing its wave in GameplayScene (`mode: 'mission'`).
+ * Mission Mode's CHAPTER-select screen — reached after choosing MISSION
+ * MODE on the title card (see PrologueScene) and finishing the tutorial.
+ * Shows one node per chapter (Config.mission.chapterCount, 10 — see
+ * Config.mission's own doc for why a chapter, not a single level, is the
+ * unit here), laid out as a zigzag journey map — odd chapters on the left,
+ * even on the right, joined by a connector path — instead of a plain
+ * vertical list. Each node is locked (never unlocked yet), unlocked-not-
+ * completed (tappable, starts that chapter from its first level), or
+ * completed (tappable to replay the whole chapter from its first level
+ * again, shown in green) — see MissionProgress.js for the persisted
+ * unlock/completion rules, which a chapter earns by clearing its finale
+ * boss level in GameplayScene (`mode: 'mission'`, playing continuously
+ * through the chapter's `levelsPerChapter` levels — see Game.js's
+ * `_startMissionChapter`). Dying partway through a chapter does NOT come
+ * back here — Game.js resumes the same chapter from a mid-chapter
+ * checkpoint instead (see its `_missionCheckpointLevel` doc); this screen
+ * is only ever reached by finishing a chapter or tapping "back".
  *
- * 50 nodes don't fit on one screen, so the map is vertically drag-scrollable
- * (handlePointerDown/Move/Up, the same optional-handler convention
- * GameplayScene's ship-drag uses — Game.js forwards DragInput to whichever
- * scene implements it) — see Config.missionSelect's doc for the scroll-clamp
- * shape. `handleTap` keeps working unmodified alongside it: TapInput only
- * fires for a near-stationary pointer, DragInput only produces meaningful
- * movement for an actual drag, so the two gestures never fight over the same
- * touch (see DragInput.js's own doc comment).
+ * All 10 chapter nodes end on a boss by construction (Config.mission's
+ * `levelsPerChapter` === Config.bossSchedule.mission.everyNLevels), so
+ * every node always draws the boss treatment — larger radius, danger-red
+ * diamond hazard ring (core/shapes.js) — and its label folds the finale
+ * boss's name into the status line rather than singling out a few nodes
+ * as special (see _renderNode).
  *
- * Every 5th node is a boss level (Config.bossSchedule.mission) — those draw
- * larger, in the game's shared "danger red", ringed with a diamond hazard
- * emblem (core/shapes.js) instead of a plain circle, and labeled with the
- * boss's name instead of "MISSION N" — see _renderNode.
+ * The map is vertically drag-scrollable (handlePointerDown/Move/Up, the
+ * same optional-handler convention GameplayScene's ship-drag uses —
+ * Game.js forwards DragInput to whichever scene implements it) — see
+ * Config.missionSelect's doc for the scroll-clamp shape. `handleTap` keeps
+ * working unmodified alongside it: TapInput only fires for a
+ * near-stationary pointer, DragInput only produces meaningful movement for
+ * an actual drag, so the two gestures never fight over the same touch (see
+ * DragInput.js's own doc comment).
  *
  * Same starfield backdrop every other scene uses — this is a menu, not
  * gameplay, but it shouldn't read as a different app.
  */
 import { Config } from '../core/Config.js';
-import { isMissionUnlocked, isMissionCompleted } from '../core/MissionProgress.js';
+import { isChapterUnlocked, isChapterCompleted } from '../core/MissionProgress.js';
 import { playButtonClick } from '../core/UiSound.js';
 import { dangerColor } from '../core/Settings.js';
 import { diamondPath } from '../core/shapes.js';
 import { Starfield } from '../entities/Starfield.js';
 
 export class MissionSelectScene {
-  /** @param {{ onSelectMission: (level: number) => void, onBack: () => void }} options */
-  constructor(renderer, { onSelectMission, onBack }) {
+  /** @param {{ onSelectChapter: (chapter: number) => void, onBack: () => void }} options */
+  constructor(renderer, { onSelectChapter, onBack }) {
     this.renderer = renderer;
-    this._onSelectMission = onSelectMission;
+    this._onSelectChapter = onSelectChapter;
     this._onBack = onBack;
     this._age = 0;
     this._starfield = new Starfield();
@@ -47,9 +56,9 @@ export class MissionSelectScene {
     this._dragging = false;
     this._dragStartY = 0;
     this._dragStartScrollY = 0;
-    // Open already scrolled to whichever mission the player would tap next,
-    // rather than stranding a returning player at level 1's node every time.
-    this._scrollY = this._clampScrollY(this._nodeCenter(this._frontierLevel()).y - Config.virtual.height / 2);
+    // Open already scrolled to whichever chapter the player would tap next,
+    // rather than stranding a returning player at chapter 1's node every time.
+    this._scrollY = this._clampScrollY(this._nodeCenter(this._frontierChapter()).y - Config.virtual.height / 2);
   }
 
   update(dt) {
@@ -59,10 +68,10 @@ export class MissionSelectScene {
 
   handleTap(x, y) {
     if (this._isInsideBack(x, y)) { playButtonClick(); this._onBack?.(); return; }
-    for (let level = 1; level <= Config.mission.count; level++) {
-      if (this._isInsideNode(x, y, level) && isMissionUnlocked(level)) {
+    for (let chapter = 1; chapter <= Config.mission.chapterCount; chapter++) {
+      if (this._isInsideNode(x, y, chapter) && isChapterUnlocked(chapter)) {
         playButtonClick();
-        this._onSelectMission?.(level);
+        this._onSelectChapter?.(chapter);
         return;
       }
     }
@@ -92,43 +101,43 @@ export class MissionSelectScene {
     this._starfield.render(this.renderer);
 
     this._renderPath(alpha);
-    for (let level = 1; level <= Config.mission.count; level++) this._renderNode(level, alpha);
+    for (let chapter = 1; chapter <= Config.mission.chapterCount; chapter++) this._renderNode(chapter, alpha);
 
     // Title/back button last, on top of the scrollable map, since they're fixed chrome.
-    this.renderer.drawText('SELECT MISSION', vW / 2, cfg.titleY, {
+    this.renderer.drawText('SELECT CHAPTER', vW / 2, cfg.titleY, {
       font: cfg.titleFont, color: cfg.titleColor, alpha,
     });
     this._renderBack(alpha);
   }
 
-  /** The highest mission the player could tap right now — used to open the map pre-scrolled to it. */
-  _frontierLevel() {
-    let level = 1;
-    while (level < Config.mission.count && isMissionUnlocked(level + 1)) level++;
-    return level;
+  /** The highest chapter the player could tap right now — used to open the map pre-scrolled to it. */
+  _frontierChapter() {
+    let chapter = 1;
+    while (chapter < Config.mission.chapterCount && isChapterUnlocked(chapter + 1)) chapter++;
+    return chapter;
   }
 
-  /** Content-space zigzag layout: y advances per level, x alternates left/right. Unaffected by scroll. */
-  _nodeCenter(level) {
+  /** Content-space zigzag layout: y advances per chapter, x alternates left/right. Unaffected by scroll. */
+  _nodeCenter(chapter) {
     const cfg = Config.missionSelect;
     const { width: vW } = Config.virtual;
-    const side = level % 2 === 1 ? -1 : 1; // odd levels left, even levels right
+    const side = chapter % 2 === 1 ? -1 : 1; // odd chapters left, even chapters right
     return {
       x: vW / 2 + side * cfg.nodeXOffset,
-      y: cfg.nodeStartY + (level - 1) * cfg.nodeSpacingY,
+      y: cfg.nodeStartY + (chapter - 1) * cfg.nodeSpacingY,
     };
   }
 
   /** Screen-space node center — content position minus the live scroll offset. */
-  _screenNodeCenter(level) {
-    const { x, y } = this._nodeCenter(level);
+  _screenNodeCenter(chapter) {
+    const { x, y } = this._nodeCenter(chapter);
     return { x, y: y - this._scrollY };
   }
 
   _maxScrollY() {
     const cfg = Config.missionSelect;
     const { height: vH } = Config.virtual;
-    const lastY = this._nodeCenter(Config.mission.count).y;
+    const lastY = this._nodeCenter(Config.mission.chapterCount).y;
     return Math.max(0, lastY - (vH - cfg.scrollBottomPadding));
   }
 
@@ -136,19 +145,17 @@ export class MissionSelectScene {
     return Math.min(Math.max(value, 0), this._maxScrollY());
   }
 
-  /** Boss info for `level`, or null if it's a regular mission — see Config.bossSchedule.mission. */
-  _bossInfoFor(level) {
+  /** This chapter's finale boss — every chapter ends on one, see Config.mission's doc. */
+  _bossInfoFor(chapter) {
     const schedule = Config.bossSchedule.mission;
-    if (level % schedule.everyNLevels !== 0) return null;
-    const encounterNum = level / schedule.everyNLevels;
-    const key = schedule.roster[(encounterNum - 1) % schedule.roster.length];
+    const key = schedule.roster[(chapter - 1) % schedule.roster.length];
     return { key, cfg: Config.boss[key] };
   }
 
-  _isInsideNode(x, y, level) {
+  _isInsideNode(x, y, chapter) {
     const cfg = Config.missionSelect;
-    const { x: nx, y: ny } = this._screenNodeCenter(level);
-    const radius = cfg.nodeHitRadius + (this._bossInfoFor(level) ? cfg.bossRadiusBonus : 0);
+    const { x: nx, y: ny } = this._screenNodeCenter(chapter);
+    const radius = cfg.nodeHitRadius + cfg.bossRadiusBonus; // every chapter node carries the boss-finale treatment now
     const dx = x - nx, dy = y - ny;
     return dx * dx + dy * dy <= radius * radius;
   }
@@ -169,10 +176,10 @@ export class MissionSelectScene {
   /** Connector line between consecutive nodes — drawn first so each node's fill covers its endpoints. */
   _renderPath(alpha) {
     const cfg = Config.missionSelect;
-    for (let level = 1; level < Config.mission.count; level++) {
-      const from = this._screenNodeCenter(level);
-      const to = this._screenNodeCenter(level + 1);
-      const traveled = isMissionCompleted(level);
+    for (let chapter = 1; chapter < Config.mission.chapterCount; chapter++) {
+      const from = this._screenNodeCenter(chapter);
+      const to = this._screenNodeCenter(chapter + 1);
+      const traveled = isChapterCompleted(chapter);
       this.renderer.strokePaths([
         { points: [[from.x, from.y], [to.x, to.y]], closed: false },
       ], {
@@ -185,15 +192,15 @@ export class MissionSelectScene {
     }
   }
 
-  _renderNode(level, alpha) {
+  _renderNode(chapter, alpha) {
     const cfg = Config.missionSelect;
-    const { x: nx, y: ny } = this._screenNodeCenter(level);
-    const boss = this._bossInfoFor(level);
+    const { x: nx, y: ny } = this._screenNodeCenter(chapter);
+    const boss = this._bossInfoFor(chapter);
 
-    const unlocked = isMissionUnlocked(level);
-    const completed = isMissionCompleted(level);
+    const unlocked = isChapterUnlocked(chapter);
+    const completed = isChapterCompleted(chapter);
     const color = !unlocked ? cfg.lockedColor : completed ? cfg.completedColor : cfg.unlockedColor;
-    const radius = cfg.nodeRadius + (boss ? cfg.bossRadiusBonus : 0);
+    const radius = cfg.nodeRadius + cfg.bossRadiusBonus; // every chapter node carries the boss-finale treatment now
 
     // Skip nodes scrolled up behind the fixed title/back chrome entirely,
     // rather than drawing them half-obscured underneath it (there's no
@@ -207,31 +214,33 @@ export class MissionSelectScene {
       color, lineWidth: cfg.nodeLineWidth, glowBlur: cfg.nodeGlowBlur, alpha,
     });
 
-    if (boss) {
-      const bossColor = dangerColor(cfg.bossColor);
-      this.renderer.strokePaths([diamondPath(0, 0, radius * cfg.bossRingScale)], {
-        x: nx, y: ny,
-        color: unlocked ? bossColor : color,
-        lineWidth: cfg.bossRingLineWidth,
-        glowBlur: unlocked ? cfg.bossRingGlowBlur : 0,
-        alpha,
-      });
-    }
+    const bossColor = dangerColor(cfg.bossColor);
+    this.renderer.strokePaths([diamondPath(0, 0, radius * cfg.bossRingScale)], {
+      x: nx, y: ny,
+      color: unlocked ? bossColor : color,
+      lineWidth: cfg.bossRingLineWidth,
+      glowBlur: unlocked ? cfg.bossRingGlowBlur : 0,
+      alpha,
+    });
 
-    this.renderer.drawText(`${level}`, nx, ny, {
+    this.renderer.drawText(`${chapter}`, nx, ny, {
       font: cfg.nodeNumberFont, color, alpha,
     });
 
     const labelY = ny + radius + cfg.labelGap;
-    const label = boss ? `BOSS: ${boss.cfg.name}` : `MISSION ${level}`;
-    this.renderer.drawText(label, nx, labelY, {
-      font: boss ? cfg.bossLabelFont : cfg.nameFont,
-      color: boss && unlocked ? dangerColor(cfg.bossColor) : color,
-      alpha,
+    this.renderer.drawText(Config.mission.chapterNames[chapter - 1].toUpperCase(), nx, labelY, {
+      font: cfg.nameFont, color, alpha,
     });
-    const status = !unlocked ? 'LOCKED' : completed ? 'COMPLETED — TAP TO REPLAY' : 'TAP TO START';
-    this.renderer.drawText(status, nx, labelY + cfg.statusGap, {
-      font: cfg.statusFont, color, alpha: alpha * 0.8,
+
+    // Boss name + status folded into one line (rather than a separate status
+    // line below it) so every node's label stays two lines tall regardless
+    // of state — see Config.missionSelect's doc for why that budget matters
+    // at this node spacing.
+    const statusSuffix = !unlocked ? 'LOCKED' : completed ? 'TAP TO REPLAY' : 'TAP TO START';
+    this.renderer.drawText(`BOSS: ${boss.cfg.name} — ${statusSuffix}`, nx, labelY + cfg.statusGap, {
+      font: cfg.bossLabelFont,
+      color: unlocked ? bossColor : color,
+      alpha: alpha * 0.9,
     });
   }
 }
