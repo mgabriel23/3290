@@ -98,3 +98,96 @@ export function heartbeatPath(cx, cy, d) {
     closed: false,
   };
 }
+
+/**
+ * A gear/cog silhouette centered at (cx, cy) — flat-topped teeth (unlike
+ * `starPath`'s pointed spikes) alternating between `innerR` and `outerR`
+ * around the circle, `teeth` times. Stroked as a single closed path, same
+ * as every other icon glyph here, so it picks up this game's neon
+ * color/glow styling instead of rendering as a platform emoji (which
+ * ignores `fillStyle`/`shadowColor` entirely). Used by SettingsPanel's ⚙
+ * button in place of the old "⚙" glyph.
+ */
+export function gearPath(cx, cy, outerR, innerR, teeth = 8) {
+  const points = [];
+  const step = (Math.PI * 2) / teeth;
+  const toothWidth = step * 0.5; // fraction of each step spent on the tooth's flat top vs. the valley between teeth
+  for (let i = 0; i < teeth; i++) {
+    const a0 = i * step;
+    const a1 = a0 + toothWidth * 0.3;
+    const a2 = a0 + toothWidth * 0.7;
+    const a3 = a0 + toothWidth;
+    points.push([cx + Math.cos(a0) * innerR, cy + Math.sin(a0) * innerR]);
+    points.push([cx + Math.cos(a1) * outerR, cy + Math.sin(a1) * outerR]);
+    points.push([cx + Math.cos(a2) * outerR, cy + Math.sin(a2) * outerR]);
+    points.push([cx + Math.cos(a3) * innerR, cy + Math.sin(a3) * innerR]);
+  }
+  return { points, closed: true };
+}
+
+/**
+ * A trophy cup silhouette centered at (cx, cy), spanning roughly ±d — a
+ * bowl, two side handles, a stem, and a base, each its own path since the
+ * handles don't connect to the bowl outline. Returns an ARRAY of paths
+ * (unlike this file's single-shape helpers) for exactly that reason — pass
+ * it straight through to `strokePaths`. Used by AchievementsPanel's 🏆
+ * button in place of the old "🏆" glyph (a full-color platform emoji that
+ * clashed with every other stroke-only wireframe icon in the game).
+ */
+export function trophyPath(cx, cy, d) {
+  const bowl = {
+    points: [
+      [cx - d * 0.55, cy - d * 0.85],
+      [cx + d * 0.55, cy - d * 0.85],
+      [cx + d * 0.4, cy - d * 0.15],
+      [cx + d * 0.16, cy + d * 0.05],
+      [cx + d * 0.16, cy + d * 0.25],
+      [cx - d * 0.16, cy + d * 0.25],
+      [cx - d * 0.16, cy + d * 0.05],
+      [cx - d * 0.4, cy - d * 0.15],
+    ],
+    closed: true,
+  };
+  const stem = { points: [[cx, cy + d * 0.25], [cx, cy + d * 0.42]], closed: false };
+  const base = { points: [[cx - d * 0.3, cy + d * 0.42], [cx + d * 0.3, cy + d * 0.42]], closed: false };
+  const leftHandle = { points: [[cx - d * 0.4, cy - d * 0.55], [cx - d * 0.62, cy - d * 0.35], [cx - d * 0.4, cy - d * 0.1]], closed: false };
+  const rightHandle = { points: [[cx + d * 0.4, cy - d * 0.55], [cx + d * 0.62, cy - d * 0.35], [cx + d * 0.4, cy - d * 0.1]], closed: false };
+  return [bowl, stem, base, leftHandle, rightHandle];
+}
+
+/**
+ * A small gift-box glyph centered at (cx, cy), spanning roughly ±d — box,
+ * lid, ribbon, and a two-diamond bow (reusing `diamondPath` rather than
+ * hand-authoring a bow shape). Returns an array of paths, same reasoning
+ * as `trophyPath`. Used by the title screen's "reward waiting" reminder
+ * chip (see PrologueScene._renderDailyRewardBadge) — a generic "there's a
+ * reward" icon, distinct from DailyRewardPanel's own per-reward-type icons
+ * (gold coin / shield / spark) shown inside the actual claim popup.
+ */
+export function giftPath(cx, cy, d) {
+  const boxTop = cy - d * 0.1, boxBottom = cy + d * 0.8;
+  const boxLeft = cx - d * 0.75, boxRight = cx + d * 0.75;
+  const lidTop = cy - d * 0.35, lidBottom = cy - d * 0.1;
+  const lidLeft = cx - d * 0.85, lidRight = cx + d * 0.85;
+
+  const box = { points: [[boxLeft, boxTop], [boxRight, boxTop], [boxRight, boxBottom], [boxLeft, boxBottom]], closed: true };
+  const lid = { points: [[lidLeft, lidTop], [lidRight, lidTop], [lidRight, lidBottom], [lidLeft, lidBottom]], closed: true };
+  const ribbon = { points: [[cx, lidTop], [cx, boxBottom]], closed: false };
+  const bowLeft = diamondPath(cx - d * 0.35, lidTop, d * 0.22);
+  const bowRight = diamondPath(cx + d * 0.35, lidTop, d * 0.22);
+  return [box, lid, ribbon, bowLeft, bowRight];
+}
+
+/**
+ * A simple "X" close mark centered at (cx, cy), spanning ±d — two crossing
+ * line paths. Used by SettingsPanel/AchievementsPanel's toggle buttons in
+ * their open state, replacing the old "✕" text glyph so the close icon
+ * renders through the same stroke/glow pipeline as the gear/trophy it
+ * replaces, at a consistent visual weight.
+ */
+export function xMarkPath(cx, cy, d) {
+  return [
+    { points: [[cx - d, cy - d], [cx + d, cy + d]], closed: false },
+    { points: [[cx - d, cy + d], [cx + d, cy - d]], closed: false },
+  ];
+}

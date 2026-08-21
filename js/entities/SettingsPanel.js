@@ -32,7 +32,7 @@
  * options are tap-only, handled in `handleTap`.
  */
 import { Config } from '../core/Config.js';
-import { cornerBracketPath } from '../core/shapes.js';
+import { cornerBracketPath, gearPath, xMarkPath } from '../core/shapes.js';
 import { getVolume, setVolume } from '../core/AudioSettings.js';
 import { playButtonClick } from '../core/UiSound.js';
 import {
@@ -64,11 +64,18 @@ export class SettingsPanel {
     if (this._open) this._overlayAge += dt;
   }
 
-  /** @returns {boolean} true if (x, y) is inside the ⚙ toggle button's circular hit area. */
+  /**
+   * @returns {boolean} true if (x, y) is inside the ⚙ toggle button's hit
+   *   area — `hitRadius` (bigger than the drawn `radius`) so the tap target
+   *   clears mobile accessibility guidance (WCAG 2.5.5 / Material's 44 CSS
+   *   px) without visually growing the button itself past its already
+   *   feedback-tuned size (see Config.playbackControls' own doc for that
+   *   history — this button matches its 25vp radius for the same reason).
+   */
   isInsideButton(x, y) {
-    const { x: bx, y: by, radius } = Config.settings.button;
+    const { x: bx, y: by, hitRadius } = Config.settings.button;
     const dx = x - bx, dy = y - by;
-    return dx * dx + dy * dy <= radius * radius;
+    return dx * dx + dy * dy <= hitRadius * hitRadius;
   }
 
   /** The button always wins first (opens/closes); while open, a toggle row or a segmented option; any other tap while open is swallowed. */
@@ -176,15 +183,30 @@ export class SettingsPanel {
     this._renderButton(renderer);
   }
 
+  /**
+   * A vector gear (closed state) / X (open state) icon instead of the old
+   * "⚙"/"✕" text glyphs — those render as full-color platform emoji on
+   * many devices, ignoring `fillStyle`/`shadowColor` entirely and clashing
+   * with every other stroke-only neon icon in the game (see shapes.js's
+   * gearPath/xMarkPath doc). A small stroked circle at the gear's center
+   * stands in for the classic "gear with a center hole" read.
+   */
   _renderButton(renderer) {
     const cfg = Config.settings.button;
     const pulse = 1 - cfg.pulseDepth * (0.5 + 0.5 * Math.sin(this._age * cfg.pulseSpeed));
     renderer.strokeCircle(cfg.x, cfg.y, cfg.radius, {
       color: cfg.color, lineWidth: cfg.lineWidth, glowBlur: cfg.glowBlur, glowColor: cfg.color, alpha: pulse,
     });
-    renderer.drawText(this._open ? '✕' : '⚙', cfg.x, cfg.y, {
-      font: cfg.font, color: cfg.color, alpha: pulse,
-    });
+    if (this._open) {
+      renderer.strokePaths(xMarkPath(cfg.x, cfg.y, cfg.closeIconSize), {
+        color: cfg.color, lineWidth: cfg.lineWidth, glowBlur: cfg.glowBlur, glowColor: cfg.color, alpha: pulse, lineCap: 'round',
+      });
+    } else {
+      renderer.strokePaths([gearPath(cfg.x, cfg.y, cfg.gearOuterR, cfg.gearInnerR, cfg.gearTeeth)], {
+        color: cfg.color, lineWidth: cfg.lineWidth, glowBlur: cfg.glowBlur, glowColor: cfg.color, alpha: pulse,
+      });
+      renderer.strokeCircle(cfg.x, cfg.y, cfg.gearHoleR, { color: cfg.color, lineWidth: cfg.lineWidth, alpha: pulse });
+    }
   }
 
   _renderOverlay(renderer) {

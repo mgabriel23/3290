@@ -1,7 +1,7 @@
 /**
  * SwipeInput.js
  * Minimal upward-swipe/drag detector for gesture-driven UI (e.g. the
- * intro screen's "swipe up to continue" prompt).
+ * intro screen's "swipe up to play" prompt).
  *
  * Built on the Pointer Events API, which reports touch and mouse input
  * through one unified event stream — exactly what's needed so the same

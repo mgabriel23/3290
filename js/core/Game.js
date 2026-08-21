@@ -43,7 +43,7 @@ export class Game {
       onContinue: () => this._startPrologue(hasSeenPrologue()),
       onSwipeDetected: () => this._startPrologueMusic(),
     });
-    this._announce('Space Shooter. Swipe up to continue.');
+    this._announce('Space Shooter. Swipe up to play.');
     this._lastTimestamp = 0;
     this._consecutiveTickErrors = 0; // see _tick's doc — trips _showFatalError after too many in a row
 
@@ -165,7 +165,7 @@ export class Game {
         devSkipToTitle,
         onMainMenuReached: () => {
           this._fadeOutPrologueMusic();
-          this._announce('Title screen. Tap Play to begin.');
+          this._announce('Title screen. Choose Mission Mode or Survival Mode to begin.');
         },
       });
     } catch (err) {

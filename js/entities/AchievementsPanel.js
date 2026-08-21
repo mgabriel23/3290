@@ -17,7 +17,7 @@
 import { Config } from '../core/Config.js';
 import { TRACKS, getTrackProgress, formatTrackValue, totalUnlockedTiers, totalTierCount } from '../core/Achievements.js';
 import { getStats } from '../core/Stats.js';
-import { cornerBracketPath } from '../core/shapes.js';
+import { cornerBracketPath, trophyPath, xMarkPath } from '../core/shapes.js';
 import { wrapText } from '../core/textLayout.js';
 import { playButtonClick } from '../core/UiSound.js';
 
@@ -46,11 +46,15 @@ export class AchievementsPanel {
     if (this._open) this._cardAge += dt;
   }
 
-  /** @returns {boolean} true if (x, y) is inside the toggle button's circular hit area. */
+  /**
+   * @returns {boolean} true if (x, y) is inside the toggle button's hit
+   *   area — `hitRadius` (bigger than the drawn `radius`), same mobile
+   *   accessibility reasoning as SettingsPanel.isInsideButton's own doc.
+   */
   isInsideButton(x, y) {
-    const { x: bx, y: by, radius } = Config.achievements.button;
+    const { x: bx, y: by, hitRadius } = Config.achievements.button;
     const dx = x - bx, dy = y - by;
-    return dx * dx + dy * dy <= radius * radius;
+    return dx * dx + dy * dy <= hitRadius * hitRadius;
   }
 
   /** Same routing shape as EnemyCodex.handleTap. */
@@ -94,14 +98,22 @@ export class AchievementsPanel {
     if (!hideButton) this._renderButton(renderer);
   }
 
+  /**
+   * A vector trophy (closed state) / X (open state) icon instead of the
+   * old "🏆"/"✕" text glyphs — "🏆" in particular is a full-color platform
+   * emoji (gold cup, brown base) that can't be recolored or glowed, so it
+   * always clashed with the game's stroke-only neon icon language. See
+   * shapes.js's trophyPath/xMarkPath doc.
+   */
   _renderButton(renderer) {
     const cfg = Config.achievements.button;
     const pulse = 1 - cfg.pulseDepth * (0.5 + 0.5 * Math.sin(this._age * cfg.pulseSpeed));
     renderer.strokeCircle(cfg.x, cfg.y, cfg.radius, {
       color: cfg.color, lineWidth: cfg.lineWidth, glowBlur: cfg.glowBlur, glowColor: cfg.color, alpha: pulse,
     });
-    renderer.drawText(this._open ? '✕' : cfg.glyph, cfg.x, cfg.y, {
-      font: cfg.font, color: cfg.color, alpha: pulse,
+    const iconPaths = this._open ? xMarkPath(cfg.x, cfg.y, cfg.closeIconSize) : trophyPath(cfg.x, cfg.y, cfg.trophySize);
+    renderer.strokePaths(iconPaths, {
+      color: cfg.color, lineWidth: cfg.lineWidth, glowBlur: cfg.glowBlur, glowColor: cfg.color, alpha: pulse, lineCap: 'round',
     });
   }
 

@@ -62,7 +62,7 @@ import { Config } from '../core/Config.js';
 import { Starfield } from '../entities/Starfield.js';
 import { flickerAlpha } from '../core/animation.js';
 import { wrapText, computeWordOffsets } from '../core/textLayout.js';
-import { cornerBracketPath, diamondPath } from '../core/shapes.js';
+import { cornerBracketPath, giftPath } from '../core/shapes.js';
 import { AudioPool } from '../core/AudioPool.js';
 import { playButtonClick } from '../core/UiSound.js';
 import { DailyRewardPanel } from '../entities/DailyRewardPanel.js';
@@ -70,6 +70,18 @@ import { previewNextReward } from '../core/DailyReward.js';
 import { markPrologueSeen } from '../core/PrologueProgress.js';
 import { SettingsPanel } from '../entities/SettingsPanel.js';
 import { AchievementsPanel } from '../entities/AchievementsPanel.js';
+
+// Mission Mode's button icon: a small reticle/crosshair (a ring, drawn via
+// strokeCircle in _renderModeButtons, plus these four short outward ticks)
+// — reads as "objectives," pairing with Survival Mode's endless-loop icon
+// below so the two buttons are tellable apart at a glance, not just by
+// their labels. Authored in local space, centered on the origin.
+const MISSION_ICON_TICKS = [
+  { points: [[0, -15], [0, -9]], closed: false },
+  { points: [[0, 9], [0, 15]], closed: false },
+  { points: [[-15, 0], [-9, 0]], closed: false },
+  { points: [[9, 0], [15, 0]], closed: false },
+];
 
 export class PrologueScene {
   /**
@@ -303,10 +315,12 @@ export class PrologueScene {
       fadeAlpha = Math.max(0, 1 - inFadeOut / fadeOutDuration);
     }
 
-    // Signal-interference flicker layered on top — the whole line randomly
-    // dips toward transparent as if the transmission is weak. Frequencies
-    // chosen so a dip lands roughly once every ~1.3s, not a constant strobe.
-    const alpha = fadeAlpha * flickerAlpha(this._beatAge, [4.4, 7.0, 11.5], [2.0, 0.8], 0.8, 0.85);
+    // Signal-interference flicker layered on top — the whole line gently
+    // dims and brightens as if the transmission is weak. Slowed and
+    // shallowed from an earlier, much twitchier pass (roughly half the
+    // frequency, ~40% less depth) — that version read as a near-strobe
+    // over several seconds of reading, uncomfortable rather than moody.
+    const alpha = fadeAlpha * flickerAlpha(this._beatAge, [2.2, 3.5, 5.75], [2.0, 0.8], 0.8, 0.5);
     const visible = text.slice(0, Math.floor(this._yearRevealedCount));
 
     this.renderer.clear(Config.colors.void);
@@ -376,11 +390,12 @@ export class PrologueScene {
    * `maxVisibleLines - 1` finished lines stacked above it — so a long
    * briefing never grows taller than the window, it just keeps scrolling
    * its newest line into a fixed slot. A signal-interference flicker (the
-   * same technique `_renderYearCard`/`_renderTitleText` use — see
-   * core/animation.js's flickerAlpha) is layered over every visible line
-   * so the whole transmission looks like it's on the edge of dropping out,
-   * not clean, reliable subtitles — the only visual effect left standing
-   * in for the portals/creatures this beat used to show.
+   * same technique/tuning `_renderYearCard` uses — see
+   * core/animation.js's flickerAlpha and that method's own doc on why the
+   * rate/depth are deliberately gentle now, not a near-strobe) is layered
+   * over every visible line so the whole transmission still reads as a
+   * weak signal, not clean, reliable subtitles — the only visual effect
+   * left standing in for the portals/creatures this beat used to show.
    */
   _renderBriefingText(revealedWordCount) {
     const { font, textColor, lineHeight, maxVisibleLines } = Config.prologue.briefing;
@@ -388,7 +403,7 @@ export class PrologueScene {
     const anchorY = this._briefingAnchorY();
     const currentLine = this._currentBriefingLine(revealedWordCount);
     const firstVisibleLine = Math.max(0, currentLine - maxVisibleLines + 1);
-    const flicker = flickerAlpha(this._beatAge, [4.4, 7.0, 11.5], [2.0, 0.8], 0.8, 0.85);
+    const flicker = flickerAlpha(this._beatAge, [2.2, 3.5, 5.75], [2.0, 0.8], 0.8, 0.5);
 
     for (let i = firstVisibleLine; i <= currentLine; i++) {
       const words = this._briefingLineWords[i];
@@ -466,50 +481,31 @@ export class PrologueScene {
    * the entire chrome layer render as a single `strokePaths` call.
    *
    * Geometry produced:
-   *   _chromePaths     — 10 paths: two HRules (3 each) + 4 corner bracket
-   *                      ticks, all sharing the same color/lineWidth/glowBlur
-   *                      so they batch into one shadow-blur pass
    *   _missionButtonPaths / _survivalButtonPaths — 4 L-bracket corner paths each
    *   _missionButtonBounds / _survivalButtonBounds — hit-test rects (used by
    *                      _isInsideMissionButton/_isInsideSurvivalButton)
    *   _buttonCX        — shared button center X (both are centered)
    *   _missionButtonCY / _survivalButtonCY — each button's center Y
+   *   _missionIconX / _survivalIconX — each button's icon center (shares its button's CY)
+   *   _buttonTextX     — shared left edge for every button's label/description
+   *   _badgeBgPath / _badgeFramePaths — the daily-reward reminder chip's
+   *                      background rect + corner-bracket frame (see
+   *                      _renderDailyRewardBadge)
+   *   _badgeIconX/Y / _badgeTextX — the chip's icon center and text left-edge
    */
   _initTitleGeometry() {
-    const { width: vW, height: vH } = Config.virtual;
-    const ty = vH * 0.40; // must match _titleY()
+    const { width: vW } = Config.virtual;
     const cx = vW / 2;
-    const gap = 18, dSize = 4, lx = 52, rx = vW - 52;
-
-    const r1y = ty - 68; // HRule above title
-    const r2y = ty + 82; // HRule below subtitle
-
-    // Title corner bracket frame
-    const bx1 = cx - 112, bx2 = cx + 112;
-    const by1 = ty - 40,  by2 = ty + 28;
-    const leg = 12;
-
-    this._chromePaths = [
-      // HRule 1 (above title): two line segments + diamond
-      { points: [[lx, r1y], [cx - gap, r1y]], closed: false },
-      { points: [[cx + gap, r1y], [rx, r1y]], closed: false },
-      diamondPath(cx, r1y, dSize),
-      // HRule 2 (below subtitle): same pattern
-      { points: [[lx, r2y], [cx - gap, r2y]], closed: false },
-      { points: [[cx + gap, r2y], [rx, r2y]], closed: false },
-      diamondPath(cx, r2y, dSize),
-      // Corner bracket ticks enclosing the title glyph
-      cornerBracketPath(bx1, by1, 1, 1, leg),
-      cornerBracketPath(bx2, by1, -1, 1, leg),
-      cornerBracketPath(bx1, by2, 1, -1, leg),
-      cornerBracketPath(bx2, by2, -1, -1, leg),
-    ];
 
     const btn = Config.prologue.title.modeButtons;
     const bl = btn.cornerSize;
     this._buttonCX = cx;
+    this._missionIconX = cx + btn.iconOffsetX;
+    this._survivalIconX = cx + btn.iconOffsetX;
+    this._buttonTextX = cx + btn.labelOffsetX;
 
-    this._missionButtonCY = ty + btn.firstOffsetBelowTitle;
+    const headingY = this._headingY();
+    this._missionButtonCY = headingY + btn.firstOffsetBelowHeading;
     this._survivalButtonCY = this._missionButtonCY + btn.height + btn.gap;
 
     const btnL = cx - btn.width / 2, btnR = cx + btn.width / 2;
@@ -532,63 +528,39 @@ export class PrologueScene {
       cornerBracketPath(btnR, survivalB, -1, -1, bl),
     ];
     this._survivalButtonBounds = { left: btnL, top: survivalT, right: btnR, bottom: survivalB };
+
+    const badge = Config.dailyReward.claimedBadge;
+    const bTop = badge.centerY - badge.height / 2, bBottom = badge.centerY + badge.height / 2;
+    const bLeft = cx - badge.width / 2, bRight = cx + badge.width / 2;
+    this._badgeBgPath = [{ points: [[bLeft, bTop], [bRight, bTop], [bRight, bBottom], [bLeft, bBottom]], closed: true }];
+    this._badgeFramePaths = [
+      cornerBracketPath(bLeft, bTop, 1, 1, badge.legSize),
+      cornerBracketPath(bRight, bTop, -1, 1, badge.legSize),
+      cornerBracketPath(bLeft, bBottom, 1, -1, badge.legSize),
+      cornerBracketPath(bRight, bBottom, -1, -1, badge.legSize),
+    ];
+    this._badgeIconX = cx + badge.iconOffsetX;
+    this._badgeIconY = badge.centerY;
+    this._badgeTextX = cx + badge.textOffsetX;
   }
 
   _renderTitle() {
     const alpha = Math.min(this._beatAge / Config.prologue.title.fadeInDuration, 1);
     this.renderer.clear(Config.colors.void);
-    this._renderTitleChrome(alpha);
-    this._renderTitleText(alpha);
+    this._renderModeHeading(alpha);
     this._renderModeButtons(alpha);
   }
 
-  _titleY() {
-    return Config.virtual.height * 0.40;
+  /** "SELECT YOUR MODE"'s baseline — everything else (both buttons) positions itself from this. */
+  _headingY() {
+    return 340;
   }
 
-  /**
-   * The title glyph flickers with the exact same signal-interference
-   * effect `_renderYearCard` uses for "EARTH — YEAR 3290" (same
-   * frequencies/phases/base/depth — see Config.prologue.title's own
-   * doc for why these are hardcoded here rather than Config-driven,
-   * matching that precedent) — `alpha` here is still the beat's overall
-   * fade-in, multiplied by the flicker exactly like the year card
-   * multiplies its own fade alpha by it.
-   */
-  _renderTitleText(alpha) {
-    const { text, font, textColor, glowBlur, subtitleText, subtitleFont, subtitleColor } =
-      Config.prologue.title;
+  /** The small functional label above the buttons — see Config.prologue.title.modeHeading's own doc. */
+  _renderModeHeading(alpha) {
+    const { text, font, color, alpha: baseAlpha } = Config.prologue.title.modeHeading;
     const { width: vW } = Config.virtual;
-    const ty = this._titleY();
-
-    const flicker = flickerAlpha(this._beatAge, [4.4, 7.0, 11.5], [2.0, 0.8], 0.8, 0.85);
-    this.renderer.drawText(text, vW / 2, ty, { font, color: textColor, alpha: alpha * flicker, glowBlur });
-    this.renderer.drawText(subtitleText, vW / 2, ty + 55, {
-      font: subtitleFont,
-      color: subtitleColor,
-      alpha: alpha * 0.85,
-    });
-  }
-
-  /** All chrome batched into one strokePaths call — one shadow-blur pass for the entire decorative layer. */
-  _renderTitleChrome(alpha) {
-    const { chromeColor, chromeLineWidth, chromeGlowBlur, taglineFont, taglineColor } =
-      Config.prologue.title;
-    const { width: vW } = Config.virtual;
-    const ty = this._titleY();
-
-    this.renderer.strokePaths(this._chromePaths, {
-      color: chromeColor, lineWidth: chromeLineWidth, glowBlur: chromeGlowBlur, alpha: alpha * 0.48,
-    });
-    this.renderer.drawText('LAST DEFENSE PROTOCOL', vW / 2, ty - 89, {
-      font: taglineFont, color: taglineColor, alpha: alpha * 0.35,
-    });
-    // Pushed down from ty+200 (which fit under the old single PLAY button)
-    // to ty+260 — clears the two-button stack's lower (SURVIVAL MODE)
-    // button, whose bottom edge now sits at ty+~241 (see _initTitleGeometry).
-    this.renderer.drawText('SYSTEM: ONLINE  ·  SECTOR SOL', vW / 2, ty + 260, {
-      font: taglineFont, color: taglineColor, alpha: alpha * 0.28,
-    });
+    this.renderer.drawText(text, vW / 2, this._headingY(), { font, color, alpha: alpha * baseAlpha });
   }
 
   _isInsideMissionButton(x, y) {
@@ -601,40 +573,88 @@ export class PrologueScene {
     return x >= left && x <= right && y >= top && y <= bottom;
   }
 
+  /**
+   * Each button now carries a small icon (left) plus a stacked label +
+   * one-line description (right) instead of just a centered label — with
+   * the old title/subtitle removed entirely, these two buttons are the
+   * screen's only content, so they carry the context (what each mode
+   * actually is) that text used to. The icons are also how the two modes
+   * are tellable apart at a glance: Mission's reticle (structured
+   * objectives) vs Survival's endless loop (no end point) — see
+   * MISSION_ICON_TICKS and the two overlapping circles below.
+   */
   _renderModeButtons(alpha) {
-    const { font, color, lineWidth, glowBlur, pulseSpeed, pulseDepth, missionLabel, survivalLabel } =
-      Config.prologue.title.modeButtons;
+    const cfg = Config.prologue.title.modeButtons;
+    const { font, color, lineWidth, glowBlur, pulseSpeed, pulseDepth, missionLabel, survivalLabel, missionDesc, survivalDesc } = cfg;
     const pulse = 1 - pulseDepth * (0.5 + 0.5 * Math.sin(this._beatAge * pulseSpeed));
     const btnAlpha = alpha * pulse;
 
     this.renderer.strokePaths(this._missionButtonPaths, { color, lineWidth, glowBlur, alpha: btnAlpha });
-    this.renderer.drawText(missionLabel, this._buttonCX, this._missionButtonCY, { font, color, alpha: btnAlpha });
+    this._renderModeIcon(this._missionIconX, this._missionButtonCY, 'mission', color, btnAlpha);
+    this._renderButtonText(missionLabel, missionDesc, this._missionButtonCY, cfg, color, btnAlpha);
 
     this.renderer.strokePaths(this._survivalButtonPaths, { color, lineWidth, glowBlur, alpha: btnAlpha });
-    this.renderer.drawText(survivalLabel, this._buttonCX, this._survivalButtonCY, { font, color, alpha: btnAlpha });
+    this._renderModeIcon(this._survivalIconX, this._survivalButtonCY, 'survival', color, btnAlpha);
+    this._renderButtonText(survivalLabel, survivalDesc, this._survivalButtonCY, cfg, color, btnAlpha);
+  }
+
+  /** Mission's reticle (a ring + 4 outward ticks) or Survival's endless loop (two overlapping rings) — see _renderModeButtons' own doc. */
+  _renderModeIcon(x, y, kind, color, alpha) {
+    if (kind === 'mission') {
+      this.renderer.strokeCircle(x, y, 9, { color, lineWidth: 1.5, alpha });
+      this.renderer.strokePaths(MISSION_ICON_TICKS, { x, y, color, lineWidth: 1.5, alpha });
+    } else {
+      this.renderer.strokeCircle(x - 5, y, 7, { color, lineWidth: 1.5, alpha });
+      this.renderer.strokeCircle(x + 5, y, 7, { color, lineWidth: 1.5, alpha });
+    }
+  }
+
+  /** A button's label (bright) + one-line description (dim) stacked and left-aligned, to the right of its icon. */
+  _renderButtonText(label, desc, cy, cfg, color, alpha) {
+    this.renderer.drawText(label, this._buttonTextX, cy + cfg.labelOffsetY, {
+      font: cfg.font, color, alpha, align: 'left',
+    });
+    this.renderer.drawText(desc, this._buttonTextX, cy + cfg.descOffsetY, {
+      font: cfg.descFont, color: cfg.descColor, alpha: alpha * cfg.descAlpha, align: 'left',
+    });
   }
 
   /**
-   * Small always-dim reminder that today's reward is already claimed —
-   * without this, a returning player who claimed earlier today would have
-   * no on-screen sign the daily-reward system exists at all until
-   * tomorrow's popup happens to catch them. Drawn UNDER the mode buttons'
-   * own vertical space (see Config.dailyReward.claimedBadge.y), low alpha
-   * so it reads as a footnote, not a competing control.
+   * A corner-bracket-framed reminder CHIP that today's reward is already
+   * claimed — without this, a returning player who claimed earlier today
+   * would have no on-screen sign the daily-reward system exists at all
+   * until tomorrow's popup happens to catch them. Unlike the plain dim
+   * footnote text this used to be, it's now a real card (faint fill +
+   * pulsing corner brackets + a gift icon) specifically so it reads as a
+   * noticeable, discrete piece of UI rather than something easy to miss
+   * against the void — see Config.dailyReward.claimedBadge's own doc.
    *
-   * A second line beneath it names TOMORROW's reward (DailyReward.js's
-   * previewNextReward(), which resolves through the streak calendar) in
-   * that reward's own color — the actual "come back" hook, not just a
+   * The icon and the second text line are both tinted with TOMORROW's
+   * reward color (DailyReward.js's previewNextReward(), which resolves
+   * through the streak calendar) — the actual "come back" hook, not just a
    * confirmation that today is done.
    */
   _renderDailyRewardBadge() {
     const cfg = Config.dailyReward.claimedBadge;
-    const { width: vW } = Config.virtual;
-    this.renderer.drawText(cfg.text, vW / 2, cfg.y, { font: cfg.font, color: cfg.color, alpha: cfg.alpha });
+    const pulse = 1 - cfg.pulseDepth * (0.5 + 0.5 * Math.sin(this._beatAge * cfg.pulseSpeed));
+
+    this.renderer.fillStrokePaths(this._badgeBgPath, {
+      fillColor: cfg.chromeColor, strokeColor: cfg.chromeColor, lineWidth: 1, alpha: cfg.fillAlpha,
+    });
+    this.renderer.strokePaths(this._badgeFramePaths, {
+      color: cfg.chromeColor, lineWidth: cfg.chromeLineWidth, glowBlur: 6, glowColor: cfg.chromeColor, alpha: cfg.chromeAlpha * pulse,
+    });
 
     const next = previewNextReward();
-    this.renderer.drawText(`${cfg.nextPrefix}${next.name}`, vW / 2, cfg.nextY, {
-      font: cfg.nextFont, color: next.color, alpha: cfg.nextAlpha,
+    this.renderer.strokePaths(giftPath(this._badgeIconX, this._badgeIconY, cfg.iconSize), {
+      color: next.color, lineWidth: 1.5, glowBlur: 8, glowColor: next.color, alpha: 0.9,
+    });
+
+    this.renderer.drawText(cfg.text, this._badgeTextX, cfg.centerY + cfg.lineOffsetY, {
+      font: cfg.font, color: cfg.color, alpha: cfg.alpha, align: 'left',
+    });
+    this.renderer.drawText(`${cfg.nextPrefix}${next.name}`, this._badgeTextX, cfg.centerY + cfg.nextLineOffsetY, {
+      font: cfg.nextFont, color: next.color, alpha: cfg.nextAlpha, align: 'left', glowBlur: 6,
     });
   }
 
