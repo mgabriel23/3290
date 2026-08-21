@@ -21,14 +21,16 @@
  *               same "pool reports WHEN, WaveManager decides WHAT" fan-out
  *               split every boss's own seed→fragment chain already keeps
  *   tetra     → not routed through the generic per-frame onFire dispatch
- *               below at all — a scaled-down copy of Boss Tetra's own
- *               bounce/laser state machine (TetraEnemy.js), updated via its
- *               own `_tetraEnemyContext` bag the same way every boss reads
- *               `_bossContext`. Its phase-1 seed→fragment scatter uses its
- *               own TetraEnemySeedBullets/TetraEnemyBullets pools — separate
- *               from the boss's TetraSeedBullets/TetraBullets, since several
- *               clones can be alive at once sharing one pair of pools at
- *               this type's own (weaker) tuning.
+ *               below at all — TetraEnemy.js owns its own simple move/fire
+ *               loop (see that class's doc), updated via its own
+ *               `_tetraEnemyContext` bag the same way every boss reads
+ *               `_bossContext`. The instant it stops moving it fires ONE
+ *               simultaneous 4-direction seed volley (its own
+ *               TetraEnemySeedBullets/TetraEnemyBullets pools, separate from
+ *               the boss's TetraSeedBullets/TetraBullets, since several
+ *               clones can be alive at once sharing this ONE pair of pools
+ *               at this type's own weaker tuning) — each seed bursts into
+ *               shrapnel after a delay, same as the boss's own.
  *   reflector → fires nothing at all (ReflectorEnemy.js) and can never be
  *               killed — hit() always reports "not fatal." Every hit still
  *               calls its own tryReflect(), throttled by a per-instance
@@ -50,7 +52,15 @@
  * variants that dive low enough to reach it) deal a one-shot hit and are
  * destroyed the instant they reach its surface (see DrifterEnemy.update) —
  * both routed through the same `_onBarrierHit(x, damage)` closure below,
- * with each attack source supplying its own damage value.
+ * with each attack source supplying its own damage value. Meteor
+ * (MeteorEnemy.js) is a third, structurally different source: it isn't part
+ * of any level's scheduled roster at all — `_spawnMeteor`/
+ * `_rollMeteorSpawnInterval` spawn it on its own ambient timer, ticked
+ * alongside the normal group-spawn logic in `update()` (only while
+ * `!this._allSpawned`, so a level can still finish), dealing one heavy
+ * one-shot hit via `_onMeteorBarrierHit` and being destroyed on contact —
+ * same one-shot contract as Diver/Weaver, just present every level rather
+ * than scheduled on specific ones.
  *
  * The Drifter family (drifter/sweeper/diver/weaver — FORMATION_TYPES) also
  * gets its own spawn-side UX: reaching one of these types in the level's
@@ -141,6 +151,7 @@ import { SniperEnemy } from './SniperEnemy.js';
 import { DrifterEnemy, createDrifterPath, createSweeperPath, createDiverPath, createWeaverPath, warningEntryPoint, BODY_PTS as DRIFTER_BODY_PTS, TENTACLE_BASES as DRIFTER_TENTACLE_BASES } from './DrifterEnemy.js';
 import { BouncerEnemy } from './BouncerEnemy.js';
 import { ReflectorEnemy } from './ReflectorEnemy.js';
+import { MeteorEnemy } from './MeteorEnemy.js';
 import { BossEnemy } from './BossEnemy.js';
 import { SpiralBoss } from './SpiralBoss.js';
 import { BouncerPrimalBoss } from './BouncerPrimalBoss.js';
@@ -356,6 +367,11 @@ export class WaveManager {
     this._boss    = null; // set by _spawnNext on a boss level — see renderBossHealthBar
     this._groupWarning = null; // pending tentacle-family formation entry marker — see _buildGroupWarning
     this._reflectorWarning = null; // pending single-Reflector spawn marker — see _buildReflectorWarning
+    // Meteor's own ambient spawn timer — entirely independent of the
+    // group-based `_spawnTimer`/`_spawnIdx` above, since Meteor is never
+    // part of `_waveCfg.enemies` (see MeteorEnemy.js's class doc and
+    // _spawnMeteor/_rollMeteorSpawnInterval below).
+    this._meteorSpawnTimer = this._rollMeteorSpawnInterval();
 
     this._buildProjectilePools();
     this._buildParticlePools();
@@ -452,6 +468,15 @@ export class WaveManager {
       particles.emit(x, y);
       this._playExplosionSfx(audio.volume);
     };
+    // Meteor's own barrier-impact callback — same shape as
+    // `_onDrifterBarrierHit` above (barrier hit + explosion + SFX, no score/
+    // gold — the player failed to intercept it, not a kill), just without a
+    // variant lookup since Meteor has only one palette.
+    this._onMeteorBarrierHit = (x, y, damage) => {
+      this._onBarrierHit(x, damage);
+      this._meteorParticles.emit(x, y);
+      this._playExplosionSfx(Config.enemy.meteor.audio.volume);
+    };
   }
 
   /** Constructs every projectile pool (enemy bullets, sniper/spiral bullets, rockets, drifter lashes) and their fire-and-forget impact callbacks. */
@@ -480,7 +505,7 @@ export class WaveManager {
         }
       },
     });
-    // The normal Tetra enemy's own glob→shrapnel chain (TetraEnemy.js) —
+    // The normal Tetra enemy's own seed→fragment scatter (TetraEnemy.js) —
     // separate pools from the boss's own TetraSeedBullets/TetraBullets below,
     // at this type's own (weaker) Config.enemy.tetra tuning, since several
     // clones can be alive at once sharing this ONE pair of pools.
@@ -617,6 +642,7 @@ export class WaveManager {
     this._weaverParticles    = new Particles(Config.enemy.drifter.weaver.color, Config.enemy.drifter.weaver.sparksPerEmit);
     this._bouncerParticles   = new Particles(Config.enemy.bouncer.color, Config.enemy.bouncer.sparksPerEmit);
     this._reflectorParticles = new Particles(Config.enemy.reflector.color);
+    this._meteorParticles    = new Particles(Config.enemy.meteor.color, Config.enemy.meteor.sparksPerEmit);
     this._bossParticles      = new Particles(this._bossCfg.color, this._bossCfg.sparksPerEmit);
     this._snakeSegmentParticles = new Particles(Config.boss.snake.color, Config.boss.snake.segment.sparksPerEmit);
     // Skill-bomb-only pool — see _emitSkillBombBursts. Colored to the skill
@@ -721,11 +747,9 @@ export class WaveManager {
 
     // The normal Tetra enemy's own small context bag — same shape as
     // `_bossContext` above but scoped to only what TetraEnemy.update actually
-    // reads (see that class's own doc), since it's not a boss and doesn't
-    // need the other dozen boss-only fire callbacks.
+    // reads (see that class's own doc). No barrier callbacks — this type
+    // never touches the barrier, only its own move/fire loop.
     this._tetraEnemyContext = {
-      barrierSurfaceY: this._barrierSurfaceY,
-      onBarrierHit: this._onBarrierHit,
       fireTetraEnemySeed: this._fireTetraEnemySeed,
     };
   }
@@ -779,6 +803,7 @@ export class WaveManager {
     this._weaverParticles.update(dt);
     this._bouncerParticles.update(dt);
     this._reflectorParticles.update(dt);
+    this._meteorParticles.update(dt);
     this._bossParticles.update(dt);
     this._snakeSegmentParticles.update(dt);
     this._skillBombParticles.update(dt);
@@ -862,6 +887,18 @@ export class WaveManager {
           }
         }
       }
+
+      // Meteor's own ambient hazard timer — entirely independent of the
+      // group-warning/spawn-blocking logic above (it's not part of
+      // `_waveCfg.enemies`, see MeteorEnemy.js's class doc), but still only
+      // ticks while `!this._allSpawned` so a level can still actually finish
+      // once its real roster AND every straggling meteor are gone, rather
+      // than raining forever.
+      this._meteorSpawnTimer -= dt;
+      if (this._meteorSpawnTimer <= 0) {
+        this._spawnMeteor();
+        this._meteorSpawnTimer = this._rollMeteorSpawnInterval();
+      }
     }
 
     // ── Update enemies ────────────────────────────────────────────────────────
@@ -870,6 +907,10 @@ export class WaveManager {
       const e = this._enemies[i];
       if (e.type === 'bouncer') {
         e.update(dt, this._barrierSurfaceY, this._onBarrierHit, this._onAmplifierPulse);
+        continue;
+      }
+      if (e.type === 'meteor') {
+        e.update(dt, this._barrierSurfaceY, this._onMeteorBarrierHit);
         continue;
       }
       if (e.type === 'drifter') {
@@ -1014,7 +1055,7 @@ export class WaveManager {
   _renderEngineFlames(renderer) {
     for (let i = 0; i < this._enemies.length; i++) {
       const e = this._enemies[i];
-      if (e.type === 'drifter' || e.type === 'bouncer' || e.type === 'boss' || e.type === 'tetra' || e.type === 'snakeSegment' || e.type === 'reflector') continue;
+      if (e.type === 'drifter' || e.type === 'bouncer' || e.type === 'boss' || e.type === 'tetra' || e.type === 'snakeSegment' || e.type === 'reflector' || e.type === 'meteor') continue;
       e.renderFlame(renderer);
     }
   }
@@ -1042,7 +1083,7 @@ export class WaveManager {
 
     for (let i = 0; i < this._enemies.length; i++) {
       const e = this._enemies[i];
-      if (e.type === 'bouncer' || e.type === 'boss' || e.type === 'tetra' || e.type === 'snakeSegment' || e.type === 'reflector') continue; // rendered individually/batched separately below
+      if (e.type === 'bouncer' || e.type === 'boss' || e.type === 'tetra' || e.type === 'snakeSegment' || e.type === 'reflector' || e.type === 'meteor') continue; // rendered individually/batched separately below
       if (e.type === 'drifter') {
         if (!e._visible) continue;
         const isFlash = e._hitFlash > 0;
@@ -1309,7 +1350,7 @@ export class WaveManager {
   _renderEngineCores(renderer) {
     for (let i = 0; i < this._enemies.length; i++) {
       const e = this._enemies[i];
-      if (e.type === 'drifter' || e.type === 'bouncer' || e.type === 'boss' || e.type === 'tetra' || e.type === 'snakeSegment' || e.type === 'reflector') continue;
+      if (e.type === 'drifter' || e.type === 'bouncer' || e.type === 'boss' || e.type === 'tetra' || e.type === 'snakeSegment' || e.type === 'reflector' || e.type === 'meteor') continue;
       e.renderCore(renderer);
     }
   }
@@ -1333,7 +1374,7 @@ export class WaveManager {
     for (let i = 0; i < this._enemies.length; i++) {
       const e = this._enemies[i];
       if (e.type === 'drifter' && e._visible) e.renderEyes(renderer);
-      else if (e.type === 'bouncer' || e.type === 'boss' || e.type === 'tetra' || e.type === 'reflector') e.render(renderer);
+      else if (e.type === 'bouncer' || e.type === 'boss' || e.type === 'tetra' || e.type === 'reflector' || e.type === 'meteor') e.render(renderer);
     }
   }
 
@@ -1349,6 +1390,7 @@ export class WaveManager {
     this._diverParticles.render(renderer);
     this._bouncerParticles.render(renderer);
     this._reflectorParticles.render(renderer);
+    this._meteorParticles.render(renderer);
     this._weaverParticles.render(renderer);
     this._bossParticles.render(renderer);
     this._snakeSegmentParticles.render(renderer);
@@ -1472,6 +1514,9 @@ export class WaveManager {
       } else if (enemy.type === 'spitter') {
         this._spitterParticles.emit(enemy.x, enemy.y);
         this._playExplosionSfx(Config.enemy.spitter.audio.volume);
+      } else if (enemy.type === 'meteor') {
+        this._meteorParticles.emit(enemy.x, enemy.y);
+        this._playExplosionSfx(Config.enemy.meteor.audio.volume);
       } else if (enemy.type === 'tetra') {
         this._tetraEnemyParticles.emit(enemy.x, enemy.y);
         this._playExplosionSfx(Config.enemy.tetra.audio.volume);
@@ -1615,8 +1660,8 @@ export class WaveManager {
    * check invulnerability — Player.takeDamage already no-ops while
    * invulnerable, so a hit source here just gets consumed (bullet removed,
    * etc.) even during that window, same as a real impact would be. The one
-   * exception is a `checkLaserHit` (currently Boss Tetra's, the normal Tetra
-   * enemy's own, and Spiral's own phase-2 beams) — nothing to consume, it's
+   * exception is a `checkLaserHit` (currently Boss Tetra's and Spiral's own
+   * phase-2 beams) — nothing to consume, it's
    * a live geometry test re-run every frame the beam is up, same as
    * Bouncer's circle-based `contactDamage`.
    * @param {{ x: number, y: number, hitRadius: number }} player
@@ -1665,9 +1710,11 @@ export class WaveManager {
       // `.contactDamage` getter — see BouncerEnemy.js, which also folds in
       // any active damage buff); anything else opts in by exposing its own
       // `.contactDamage` (currently Bouncer Primal/Boss Tetra's own bounce
-      // phase/Phoenix's charge/Electron's surge/the normal Tetra enemy's own
-      // bounce phase — see each class's doc) rather than every other type
-      // needing a no-op getter just to be excluded here. The circle radius
+      // phase/Phoenix's charge/Electron's surge — see each class's doc)
+      // rather than every other type needing a no-op getter just to be
+      // excluded here. The normal Tetra enemy has no contact damage at all
+      // (it never touches the barrier or the player, only its own aimed
+      // bullets do — see TetraEnemy.js's class doc). The circle radius
       // defaults to the enemy's own `hitRadius` (the hull player bullets
       // also test against) but a boss can override it via an optional
       // `.contactRadius` (currently only Electron's surge, whose AOE reaches
@@ -1679,11 +1726,10 @@ export class WaveManager {
           damage += e.contactDamage * mult;
         }
       }
-      // Anything with a continuous beam attack (currently Boss Tetra's, the
-      // normal Tetra enemy's own, and Spiral's own phase-2 lasers) opts in by
-      // exposing `.checkLaserHit`, a live point-to-segment test rather than a
-      // circle — see TetraBoss.checkLaserHit/TetraEnemy.checkLaserHit/
-      // SpiralBoss.checkLaserHit's own docs.
+      // Anything with a continuous beam attack (currently Boss Tetra's and
+      // Spiral's own phase-2 lasers) opts in by exposing `.checkLaserHit`, a
+      // live point-to-segment test rather than a circle — see
+      // TetraBoss.checkLaserHit/SpiralBoss.checkLaserHit's own docs.
       if (e.checkLaserHit) damage += e.checkLaserHit(x, y, hitRadius) * mult;
     }
 
@@ -1936,6 +1982,7 @@ export class WaveManager {
       && !this._weaverParticles.active
       && !this._bouncerParticles.active
       && !this._reflectorParticles.active
+      && !this._meteorParticles.active
       && !this._bossParticles.active
       && !this._snakeSegmentParticles.active
       && !this._skillBombParticles.active
@@ -1975,11 +2022,11 @@ export class WaveManager {
 
     for (let i = 0; i < this._enemies.length; i++) {
       const a = this._enemies[i];
-      if (a._state === 'entering' || a._type === 'drifter' || a._type === 'bouncer' || a._type === 'boss' || a._type === 'tetra' || a._type === 'snakeSegment' || a._type === 'reflector') continue;
+      if (a._state === 'entering' || a._type === 'drifter' || a._type === 'bouncer' || a._type === 'boss' || a._type === 'tetra' || a._type === 'snakeSegment' || a._type === 'reflector' || a._type === 'meteor') continue;
 
       for (let j = i + 1; j < this._enemies.length; j++) {
         const b = this._enemies[j];
-        if (b._state === 'entering' || b._type === 'drifter' || b._type === 'bouncer' || b._type === 'boss' || b._type === 'tetra' || b._type === 'snakeSegment' || b._type === 'reflector') continue;
+        if (b._state === 'entering' || b._type === 'drifter' || b._type === 'bouncer' || b._type === 'boss' || b._type === 'tetra' || b._type === 'snakeSegment' || b._type === 'reflector' || b._type === 'meteor') continue;
 
         const minSep = Math.max(a._cfg.minSeparation, b._cfg.minSeparation);
         const ddx    = b.x - a.x;
@@ -2037,7 +2084,7 @@ export class WaveManager {
       let clear = true;
       for (let i = 0; i < this._enemies.length; i++) {
         const other = this._enemies[i];
-        if (other === enemy || other._state === 'entering' || other._type === 'drifter' || other._type === 'bouncer' || other._type === 'boss' || other._type === 'tetra' || other._type === 'snakeSegment' || other._type === 'reflector') continue;
+        if (other === enemy || other._state === 'entering' || other._type === 'drifter' || other._type === 'bouncer' || other._type === 'boss' || other._type === 'tetra' || other._type === 'snakeSegment' || other._type === 'reflector' || other._type === 'meteor') continue;
         const sep = Math.max(minSeparation, other._cfg.minSeparation);
         const dx  = other.x - x, dy = other.y - y;
         if (dx * dx + dy * dy < sep * sep) { clear = false; break; }
@@ -2144,6 +2191,26 @@ export class WaveManager {
   _spawnReflectorAt(x) {
     this._enemies.push(new ReflectorEnemy(x));
     this._advanceSpawnIndex();
+  }
+
+  /**
+   * Spawns one Meteor at a random x, health-scaled for the current level —
+   * called from `update()`'s own ambient meteor timer, NOT from
+   * `_spawnNext`/`_advanceSpawnIndex` — Meteor is never part of
+   * `_waveCfg.enemies`, so it has no spawn-count slot to advance (see
+   * MeteorEnemy.js's class doc).
+   */
+  _spawnMeteor() {
+    const cfg = Config.enemy.meteor;
+    const { width: vW } = Config.virtual;
+    const x = cfg.spawnMargin + Math.random() * (vW - cfg.spawnMargin * 2);
+    this._enemies.push(new MeteorEnemy(x, this._healthBonus(cfg)));
+  }
+
+  /** A fresh random interval until the next ambient meteor spawn — see Config.enemy.meteor.spawnIntervalMin/Max. */
+  _rollMeteorSpawnInterval() {
+    const { spawnIntervalMin, spawnIntervalMax } = Config.enemy.meteor;
+    return spawnIntervalMin + Math.random() * (spawnIntervalMax - spawnIntervalMin);
   }
 
   /** 'drifter' = variety #1 (loop path), 'sweeper' = #2 (rows), 'diver' = #3 (wedge), 'weaver' = #4 (sine descent) — see DrifterEnemy.js's own create*Path docs. */

@@ -5245,86 +5245,96 @@ export const Config = Object.freeze({
 		}),
 
 		/**
-		 * Tetra — a small original square hull, "a little larger" than
-		 * Scout's (see `size`/`hitRadius` below vs. Config.enemy.scout's own
-		 * 22/16), placeable in normal mission/survival waves rather than only
-		 * as the endgame Boss #5 (Config.boss.tetra, TetraBoss.js) that shares
-		 * its name/color/silhouette — this IS that same creature, just young
-		 * (or small), the way Splitter/Shielded are still "Bouncers" despite
-		 * their own extra tricks. `type` is `'tetra'` (not `'boss'`), so it's
-		 * a real, independent WaveManager._spawnNext branch — see
-		 * TetraEnemy.js's own class doc for the full bounce/laser state
-		 * machine, a scaled-down copy of TetraBoss's own two-phase loop.
+		 * Tetra — a small original round hull with four cannons mounted evenly
+		 * around it, placeable in normal mission/survival waves rather than
+		 * only as the endgame Boss #5 (Config.boss.tetra, TetraBoss.js). Shares
+		 * that boss's name/color and its own seed→fragment scatter attack
+		 * (same TetraEnemySeedBullets.js/TetraEnemyBullets.js pools as before,
+		 * fired from these 4 cannons instead of a square hull's 4 sides), but
+		 * not its silhouette or its bounce/laser state machine — movement is
+		 * TetraEnemy's own simple move/fire loop (see that class's doc).
+		 * `type` is `'tetra'` (not `'boss'`), a real, independent
+		 * WaveManager._spawnNext branch.
 		 *
-		 * EffortScore 22.10 (hitsToKill 17 from 10 HP @ healthPerLevel 4.46,
-		 * evaluated at Survival's debut level 22, erratic-bounce mobility
-		 * ×1.3, mandatory so no engagement bonus) — lands at the exact same
-		 * tier as Splitter/Shielded (also EffortScore 22.10), fitting for the
-		 * roster's other top-end non-boss threat. See the EffortScore
-		 * methodology comment above `hitFlashDuration`.
+		 * hitsToKill 17 (10 HP @ healthPerLevel 4.46, evaluated at Survival's
+		 * debut level 22) is unchanged from the original bounce-era design, but
+		 * mobility dropped from "erratic-bounce" ×1.3 to ×1.0
+		 * "stationary-after-entry" — the same tier Scout/Rocketeer/Sniper/
+		 * Spitter/Replicator get — since it now parks fully still to fire
+		 * exactly like they do, just relocating between shots instead of
+		 * bouncing under gravity. EffortScore = 17 × 1.0 × 1.0 (mandatory, no
+		 * engagement bonus) = 17.0 → points = round(17.0 × 33.33 to nearest
+		 * 10) = 570, gold = round(17.0 × 1.667) = 28 — both down from the old
+		 * bounce-era 740/37, a direct, honest consequence of the mobility tier
+		 * change (danger-to-player from the attack pattern is a separate axis,
+		 * covered by damageGrowthPerLevel, not this score). See the
+		 * EffortScore methodology comment above `hitFlashDuration`.
 		 */
 		tetra: Object.freeze({
-			size: 20, // vp — half-extent of the square hull (TetraEnemy.js's TETRA_ENEMY_HULL_PTS), matches hitRadius same as the boss's own size/hitRadius convention
-			health: 10,
-			healthPerLevel: 4.46, // 2.7 × SHOP_HEALTH_FACTOR, see the methodology comment above `hitFlashDuration`
+			radius: 24, // vp — body hull radius, a little bigger than the original square hull's 20 half-extent
+			bodySides: 14, // vertex count for the round body — enough to read as a smooth circle, not a visible polygon, at this size
 			color: "#3DA5FF", // same electric blue as Boss Tetra — same creature, not a reskin
 			fillColor: "#081428",
 			lineWidth: 1.8,
 			glowBlur: 12,
 			hitGlowBlur: 22,
-			hitRadius: 20,
+			// Covers the body PLUS the cannons' outward reach (radius +
+			// cannon.length below) — a cannon tip is still part of the
+			// silhouette a bullet should be able to hit, same reasoning
+			// Config.enemy.reflector's own hitRadius already uses for its spikes.
+			hitRadius: 38,
 
-			// Phase-2 settle target: unlike the boss (a single instance always
-			// settling to a fixed screen-center point), several of these can be
-			// alive at once, so each instance rolls its OWN random rest point
-			// once at construction (TetraEnemy's constructor) — same
-			// restXMargin/restYMin/restYMax shape Scout/Sniper/Rocketeer/
-			// Spitter already use for their own rest points, just consumed
-			// directly by TetraEnemy itself rather than by WaveManager._spawnNext.
-			restXMargin: 70,
-			restYMin: 0.18,
-			restYMax: 0.32,
+			spinSpeed: 1.6, // rad/sec — continuous idle tumble, in every state (moving AND firing) — see class doc
 
-			// Phase 1 — real Bouncer physics (BouncerEnemy.js's exported
-			// `stepBouncePhysics`), same technique the boss's own phase 1
-			// uses, just this type's own smaller/nimbler numbers. Falls in
-			// from the top exactly like a Bouncer/Boss Tetra do — no
-			// entry-glide state, see TetraEnemy.js's constructor.
-			bounce: Object.freeze({
-				gravity: 300, // vp/sec^2 — same constant every bounce-physics type in the game shares
-				spinFactor: 0.04, // rad/sec of spin per vp/sec of horizontal speed — matches the base Bouncer's own feel
-				speedMin: 100, // vp/sec — a touch peppier than a plain Bouncer's 80-160, reads as agile
-				speedMax: 190,
-				barrierDamage: 6, // Barrier.health lost per bounce off the barrier — between a plain Bouncer's 5 and the boss's 12
+			// Four small cannon barrels mounted evenly around the body
+			// (90° apart), rotating with it — see TetraEnemy's
+			// TETRA_ENEMY_CANNON_PTS. `count` doubles as the seed volley's own
+			// fan-out below (TetraEnemy._fireAllCannons), same "N shots evenly
+			// spaced around the current rotation" pattern the boss's own
+			// _fireDirection (TetraBoss.js) uses.
+			cannon: Object.freeze({
+				count: 4,
+				length: 14, // vp — how far each barrel extends outward from the body edge (radius above)
+				halfWidth: 5, // vp — barrel half-thickness
 			}),
-			contactDamage: 9, // player HP lost per contact tick if the player touches the hull — throttled by Config.player.invulnDuration, same convention as Bouncer/Boss Tetra's own contactDamage
 
-			phase1Duration: 5, // seconds of bouncing before the next charge/laser telegraph — shorter than the boss's 8s, a faster loop for a smaller, less tanky threat
-			settleDuration: 0.5, // seconds to ease from wherever the bounce ended back to this instance's own rest point
+			health: 10,
+			healthPerLevel: 4.46, // 2.7 × SHOP_HEALTH_FACTOR, see the methodology comment above `hitFlashDuration` — unchanged by this redesign
 
-			// Phase 1's ranged attack — see class doc. Scaled-down copy of the
-			// boss's own seed/fragment scatter (TetraEnemySeedBullets.js/
-			// TetraEnemyBullets.js — separate pools from the boss's
-			// TetraSeedBullets/TetraBullets, since several of these can be
-			// alive sharing one pool at tuning this type's own, not the
-			// boss's).
+			// Random target point it glides to each time it relocates (see
+			// TetraEnemy._beginMoving) — same restXMargin/restYMin/restYMax
+			// shape Scout/Sniper/Rocketeer/Spitter use for their own rest
+			// points, just consumed directly by TetraEnemy itself. Widened
+			// vertically from the original settle-only range (0.18-0.32) since
+			// relocating is now its PRIMARY behavior, not a once-per-lap
+			// settle — it should actually roam, not hover in one small band.
+			restXMargin: 70,
+			restYMin: 0.12,
+			restYMax: 0.42,
+			moveDuration: 1.2, // seconds to ease from wherever it is to the next rolled target point (core/animation.js's easeOutCubic)
+			recoverDuration: 0.6, // seconds it holds position after firing before relocating again
+
+			// The seed→fragment scatter attack — restored from the original
+			// bounce-era design, just fired differently: ONE simultaneous
+			// 4-direction volley (see TetraEnemy._fireAllCannons) the instant
+			// it stops moving, not a repeating per-frame timer while bouncing.
+			// Each seed still bursts into a ring of `fragment.count` shrapnel
+			// pieces `scatterDelay` seconds after launch — same
+			// TetraEnemySeedBullets.js/TetraEnemyBullets.js pools as before,
+			// separate from the boss's own TetraSeedBullets/TetraBullets.
 			seed: Object.freeze({
-				fireInterval: 1.6, // seconds between 4-bullet volleys while bouncing — a touch slower than the boss's 1.4s, so multiple live clones don't stack into bullet spam
-				speed: 70, // vp/sec — same deliberately slow, clearly-telegraphed speed as the boss's own seed
+				speed: 70, // vp/sec — slow, clearly-telegraphed, matches the boss's own seed
 				scatterDelay: 1.1, // seconds alive before it bursts into shrapnel
 				color: "#3DA5FF",
 				lineWidth: 2,
 				glowBlur: 6,
 				radius: 4, // vp — base drawn radius
 				growthMult: 1.6, // radius multiplies up to this factor as scatterDelay approaches
-				poolSize: 24, // sized for a couple of simultaneous clones each mid-volley, not just one boss
+				poolSize: 24, // sized for a couple of simultaneous clones each mid-volley
 				damage: 4, // player HP lost on a direct hit, before it ever gets to burst
 			}),
-
-			// Phase 1's scatter burst — see class doc. Same plain evenly-spaced
-			// ring as the boss's own fragment burst, this type's own weaker numbers.
 			fragment: Object.freeze({
-				count: 4, // shrapnel pieces per burst, evenly spaced around a full ring — one fewer than the boss's 5
+				count: 4, // shrapnel pieces per burst, evenly spaced around a full ring
 				speed: 100, // vp/sec
 				color: "#3DA5FF",
 				lineWidth: 2,
@@ -5334,54 +5344,17 @@ export const Config = Object.freeze({
 				damage: 4,
 			}),
 
-			// Phase 2 — same 3-beam sweeping-fan laser as the boss, shorter
-			// and less damaging so a normal-wave encounter (possibly several
-			// clones at once) stays fair. See TetraBoss.js's own `laser` doc
-			// for the full mechanic (collision is a live point-to-segment
-			// test, TetraEnemy.checkLaserHit, read generically by
-			// WaveManager.checkPlayerHit the same way a regular Bouncer's
-			// `contactDamage` already is).
-			laser: Object.freeze({
-				chargeDuration: 1.1, // seconds the dashed preview fan + growing chargeOrb are visible but harmless before the beams go live
-				liveDuration: 2.6, // seconds the beams are live/damaging and swaying before looping back to phase 1 — much shorter than the boss's 4.5s
-				spreadAngle: 0.22, // rad (~13°) between each beam and the center one
-				swaySpeed: 0.7, // rad/sec — same slow, readable drift as the boss's own sway
-				swayAmplitude: 0.4, // rad (~23°) — how far the fan swings from its locked center direction, each way
-				length: 1300, // vp — same "always reaches past every edge" length as the boss's own beams, screen size doesn't change with hull size
-				halfWidth: 4, // vp — collision half-thickness (added to the player's own hitRadius) — thinner than the boss's 6
-				damage: 8, // player HP lost per overlapping hit tick — half the boss's 16
-				color: "#3DA5FF",
-				coreColor: "#ffffff",
-				lineWidth: 7,
-				coreLineWidth: 2,
-				glowBlur: 12,
-
-				warningLineWidth: 2,
-				warningLineDash: Object.freeze([8, 6]),
-				warningMarkerRadius: 6,
-				warningMarkerLineWidth: 2,
-				warningMarkerGlowBlur: 8,
-				chargePulseSpeed: 6,
-			}),
-
-			// 'charging' growing ring at the center hole — same grow-from-nothing idiom as the boss's own chargeOrb.
-			chargeOrb: Object.freeze({
-				startRadius: 3,
-				growth: 8,
-				lineWidth: 1.5,
-				glowBlur: 6,
-				alphaMin: 0.25,
-			}),
-
-			// Idle pulsing core-ring glow at the center — same reasoning as the boss's own coreRadius/coreGlow* fields.
+			// Idle pulsing core-ring glow at the body's center — stands in for
+			// an engine flame, same reasoning as the boss's own coreRadius/
+			// coreGlow* fields.
 			coreRadius: 6,
 			coreGlowLineWidth: 2,
 			coreGlowBlur: 6,
 			coreGlowPulseSpeed: 3,
 
 			sparksPerEmit: 14,
-			points: 740,
-			gold: 37,
+			points: 570,
+			gold: 28,
 			audio: Object.freeze({
 				src: "assets/audio/explosion.mp3",
 				volume: 0.55,
@@ -5495,6 +5468,110 @@ export const Config = Object.freeze({
 				volume: 0.4,
 				poolSize: 4,
 			}),
+		}),
+
+		/**
+		 * Meteor — a fast, heavy rock and the barrier's own dedicated hazard.
+		 * Structurally different from every type above it: it's never placed in
+		 * Config.waves.levels/Config.missionWaves.levels at all. WaveManager
+		 * spawns it on its own independent ambient timer (`_spawnMeteor`/
+		 * `_rollMeteorSpawnInterval`, using `spawnIntervalMin`/`spawnIntervalMax`
+		 * below), ticking alongside — not instead of — whatever the level's own
+		 * scheduled roster is doing, so it's the same "every level, occasionally,
+		 * regardless of composition" hazard everywhere rather than a scripted
+		 * beat on some levels. See MeteorEnemy.js's own class doc for the full
+		 * rationale and its one-shot barrier-impact contract (same as Diver/
+		 * Weaver's — see Config.enemy.drifter.diver's own doc — just destroyed
+		 * on contact, not bouncing like Bouncer).
+		 *
+		 * Visually it's deliberately the odd one out: every combatant in the
+		 * roster is a filled hull in its own faction color, but Meteor is
+		 * environmental debris, not a combatant, so it's drawn wireframe-only
+		 * (no fill) in a plain near-white — the same "outline + neon glow, no
+		 * fills" vector-HUD language the player ship and Bouncer's own hexagon
+		 * already use — with rough, angular, randomly-jittered edges (both
+		 * radius AND angle, see MeteorEnemy._rockVertexOffsets) so it reads as
+		 * a tumbling rock instead of a jittered circle.
+		 *
+		 * Deliberately NOT calibrated off a "debut level" the way the
+		 * EffortScore methodology comment above (near `hitFlashDuration`)
+		 * assumes — that grid evaluates a type at the wave-scheduled level it
+		 * first appears in, and Meteor has no such level, it's live from level
+		 * 1. hitsToKill is instead evaluated directly at level 1 (health ÷
+		 * Config.player.damage): ceil(14 / 1) = 14 — already above Sniper's 8
+		 * and Bouncer's 9, the highest hitsToKill anything else offers a
+		 * level-1 player, which is the actual point: "harder to kill than the
+		 * rest of the roster" has to be true from the very first level it can
+		 * appear on, not just eventually. EffortScore = 14 × 1.15 (fast
+		 * straight-line descent — same mobility tier Diver/Weaver's own
+		 * kinematic fall gets) × 1.0 (mandatory — ignoring it costs real
+		 * barrier HP, not a free pass the way outlasting a Drifter/Sweeper is)
+		 * = 16.1 → points = round(16.1 × 33.33 to nearest 10) = 540, gold =
+		 * round(16.1 × 1.667) = 27. `healthPerLevel` keeps that same ~14-hit
+		 * ratio roughly constant over a long run the same way every other
+		 * type's own healthPerLevel does — 2.2 × SHOP_HEALTH_FACTOR (1.65), see
+		 * the methodology comment's own healthPerLevel note.
+		 */
+		meteor: Object.freeze({
+			radius: 24, // vp — both collision radius and hull size; a bit bigger than Bouncer's 20, reads as a heavier object
+			sides: 8, // vertex count before jitter — fewer, longer edges read more angular/rock-like than many small ones
+			// Per-vertex jitter, rolled once per instance (see MeteorEnemy's
+			// _rockVertexOffsets) — radius AND angle both vary, not just radius,
+			// which is what keeps the silhouette reading as a chunky, irregular
+			// rock rather than a wobbly circle. No two meteors identical.
+			jitterMin: 0.5,
+			jitterMax: 1.4,
+			angleJitter: 0.35, // rad — ± half-range each vertex's angle can stray from its evenly-spaced base position
+			// Plain near-white wireframe, no fill — see class doc above for why
+			// this is deliberately the one enemy NOT in a faction color. Not
+			// literal #ffffff so a hit's flash-to-#ffffff still reads as a
+			// distinct pop (via the glow-radius jump to hitGlowBlur below) —
+			// same trick ReflectorEnemy's own near-white core already uses.
+			color: "#F2F6FF",
+			lineWidth: 2.2,
+			glowBlur: 10,
+			hitGlowBlur: 22,
+
+			spinSpeedMin: 1.5, // rad/sec tumble — randomized direction per instance
+			spinSpeedMax: 3.0,
+
+			flashDuration: 0.1, // seconds — white hit-flash overlay
+
+			health: 14,
+			healthPerLevel: 3.63, // +3.63 health per level beyond 1 — see the EffortScore comment above (2.2 × SHOP_HEALTH_FACTOR)
+
+			// vp/sec — straight-down fall. 25% slower than an earlier 380 (still
+			// a fast, constant speed from the instant it appears — unlike Diver,
+			// which starts slow and ramps up, Meteor never has a "safe" opening beat).
+			speed: 285,
+			spawnMargin: 40, // vp — horizontal spawn-x bounds off each edge
+
+			// One-shot hit to Barrier.health on contact (the meteor is destroyed
+			// the instant it lands, same as Diver/Weaver) — well above every
+			// other regular enemy's own barrier damage (Bouncer's 5, Diver/
+			// Weaver's 10, Amplifier's 12), deliberately in boss-adjacent
+			// territory so missing one actually hurts.
+			barrierDamage: 30,
+
+			// Ambient spawn cadence — WaveManager rolls a fresh random value in
+			// this range after every spawn (see _rollMeteorSpawnInterval), same
+			// "occasional, not constant" pacing the ask called for rather than a
+			// flat interval.
+			spawnIntervalMin: 5,
+			spawnIntervalMax: 9,
+
+			// Numeric HP readout at its center — same convention as Bouncer's own.
+			healthFont: '400 15px "Audiowide", "Courier New", monospace',
+			healthColor: "#ffffff",
+
+			points: 540,
+			gold: 27,
+			audio: Object.freeze({
+				src: "assets/audio/explosion.mp3",
+				volume: 0.55,
+				poolSize: 4,
+			}),
+			sparksPerEmit: 16, // more than Bouncer's 10 — a heavier, more satisfying burst befitting the tankiest thing on screen
 		}),
 	}),
 

@@ -10,7 +10,8 @@
  *
  * No image assets, and no re-derived approximation of each enemy's look
  * either: every card constructs a real instance of the actual enemy class
- * (`Enemy`/`SniperEnemy`/`DrifterEnemy`/`BouncerEnemy`/`TetraEnemy`) and calls its real
+ * (`Enemy`/`SniperEnemy`/`DrifterEnemy`/`BouncerEnemy`/`TetraEnemy`/
+ * `ReflectorEnemy`/`MeteorEnemy`) and calls its real
  * render method(s), so a card is guaranteed to match gameplay exactly —
  * same hull points, same colors, same glow — at the enemy's real in-game
  * size (see `createPreviewInstance`). These preview instances are frozen
@@ -29,6 +30,7 @@ import { DrifterEnemy, createDrifterPath, createSweeperPath, createDiverPath, cr
 import { BouncerEnemy } from './BouncerEnemy.js';
 import { TetraEnemy } from './TetraEnemy.js';
 import { ReflectorEnemy } from './ReflectorEnemy.js';
+import { MeteorEnemy } from './MeteorEnemy.js';
 import { wrapText } from '../core/textLayout.js';
 import { cornerBracketPath, questionMarkPath, xMarkPath } from '../core/shapes.js';
 import { playButtonClick } from '../core/UiSound.js';
@@ -89,6 +91,9 @@ function createPreviewInstance(type) {
       break;
     case 'reflector':
       instance = new ReflectorEnemy(PREVIEW_X);
+      break;
+    case 'meteor':
+      instance = new MeteorEnemy(PREVIEW_X, 0);
       break;
   }
   // Pin every preview to the frame center in a consistent, upright pose,
@@ -192,7 +197,7 @@ const ENTRIES = [
     color: Config.enemy.tetra.color,
     hp: Config.enemy.tetra.health, hpPerLevel: Config.enemy.tetra.healthPerLevel,
     points: Config.enemy.tetra.points, gold: Config.enemy.tetra.gold,
-    description: 'A small cousin of Boss Tetra. Bounces off walls and the barrier while lobbing a scatter volley, then settles and sweeps 3 damaging beams before bouncing again.' },
+    description: 'A round hull with four cannons, always spinning. Glides to a random spot, then fires a seed from each cannon — 4 total — that each burst into shrapnel a moment later, then moves on to relocate and fire again.' },
 
   { buildOrder: 13, type: 'fragment', name: 'Splitter Fragment', family: 'Bouncer family (spawned only)', kind: 'bouncer',
     color: Config.enemy.bouncer.color,
@@ -221,6 +226,12 @@ const ENTRIES = [
     hp: Config.enemy.bouncer.amplifier.health, hpPerLevel: Config.enemy.bouncer.amplifier.healthPerLevel,
     points: Config.enemy.bouncer.amplifier.points, gold: Config.enemy.bouncer.amplifier.gold,
     description: `Electric-violet, the family's tankiest member. Bounces like a normal Bouncer and hits the barrier harder, but every ${Config.enemy.bouncer.amplifier.pulseInterval}s it also pulses a random buff — heal, fire rate, damage, or speed — onto every other enemy on screen. Kill it first.` },
+
+  { buildOrder: 17, type: 'meteor', name: 'Meteor', family: 'Meteor', kind: 'meteor',
+    color: Config.enemy.meteor.color,
+    hp: Config.enemy.meteor.health, hpPerLevel: Config.enemy.meteor.healthPerLevel,
+    points: Config.enemy.meteor.points, gold: Config.enemy.meteor.gold,
+    description: `A plain white wireframe rock, all rough angular edges — not part of any level's roster, it falls at a random x every level regardless of what else is happening. Already moving fast the instant it appears, no ramp-up. The toughest thing you'll meet this early, and hits the barrier for ${Config.enemy.meteor.barrierDamage} heavy damage in one shot if it lands.` },
 ];
 
 // Preview instances are built once (constructing them is cheap and they
