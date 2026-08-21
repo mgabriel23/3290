@@ -36,6 +36,7 @@
  * with Enemy.js via EnemyCombat.js — see that file's header for why.
  */
 import { Config } from '../core/Config.js';
+import { rayRectExit } from '../core/vectorMath.js';
 import { SCOUT_HULL_PTS, SCOUT_S } from './Enemy.js';
 import { applyHit, tickDeathState, setState, stepEntryGlide, renderEngineFlame, renderEngineCore, renderHull } from './EnemyCombat.js';
 
@@ -90,6 +91,11 @@ export class SniperEnemy {
     // — while positive, the angle-tracking block below freezes _angle
     // instead of turning, regardless of state (see update()'s doc for why).
     this._angleFreezeRemaining = 0;
+
+    // Reused single-path array for the trajectory preview line (see
+    // renderExtras) — allocated once here rather than per-frame, same idiom
+    // as PhoenixBoss/SpiralBoss/TetraBoss's own `_beamPathArr`.
+    this._trajectoryPathArr = [{ points: [[0, 0], [0, 0]], closed: false }];
   }
 
   get type()  { return this._type;  }
@@ -252,7 +258,11 @@ export class SniperEnemy {
   }
 
   /**
-   * White ! warning indicator marking the locked firing point.
+   * Dashed trajectory line spanning the gun muzzle all the way to the
+   * screen edge along the locked firing direction, plus a "!" label at the
+   * locked target — the full line a regular ring/dot marker at just the
+   * target point couldn't show, since the bullet doesn't stop there, it
+   * keeps flying through it until it leaves the screen (or times out).
    * Optional-chained in WaveManager so Scout/Rocketeer skip it automatically.
    */
   renderExtras(renderer) {
@@ -262,24 +272,34 @@ export class SniperEnemy {
     const base  = Math.min(1, t * cfg.warningFadeInSpeed);
     const pulse = base * (0.6 + 0.4 * Math.abs(Math.sin(t * Math.PI * cfg.warningPulseSpeed)));
 
-    // Outer pulsing ring — no glow (alpha-only ring is cheap and still reads
-    // clearly against the inner dot + "!" which carry the glow)
-    renderer.strokeCircle(this._targetX, this._targetY, cfg.warningRingRadius, {
-      color:    '#ffffff',
-      lineWidth: cfg.warningRingLineWidth,
-      alpha:     pulse * cfg.warningRingAlphaMult,
-    });
+    // Muzzle world position — reuses cos/sin frozen at lock time, same math as renderCore.
+    const c     = this._cosA;
+    const s     = this._sinA;
+    const noseX = this.x + c * GUN_LX - s * GUN_LY;
+    const noseY = this.y + s * GUN_LX + c * GUN_LY;
 
-    // Inner filled dot to mark the exact hit point
-    renderer.strokeCircle(this._targetX, this._targetY, cfg.warningDotRadius, {
-      color:    '#ffffff',
-      lineWidth: cfg.warningDotLineWidth,
-      glowBlur:  cfg.warningDotGlowBlur,
-      glowColor: '#ffffff',
+    // Extend the line PAST the locked target out to the screen edge along
+    // the same ray, so it reads as the bullet's full travel path rather
+    // than stopping at the one point it happened to lock onto.
+    const { width: vW, height: vH } = Config.virtual;
+    const ddx  = this._targetX - noseX;
+    const ddy  = this._targetY - noseY;
+    const dist = Math.hypot(ddx, ddy) || 1;
+    const edge = rayRectExit(noseX, noseY, ddx / dist, ddy / dist, vW, vH);
+
+    const pts = this._trajectoryPathArr[0].points;
+    pts[0][0] = noseX; pts[0][1] = noseY;
+    pts[1][0] = edge.x; pts[1][1] = edge.y;
+    renderer.strokePaths(this._trajectoryPathArr, {
+      color:     '#ffffff',
+      lineWidth: cfg.warningLineWidth,
+      lineDash:  cfg.warningLineDash,
+      lineCap:   'round',
+      singleStroke: true,
       alpha:     pulse,
     });
 
-    // "!" label above the marker — white, larger
+    // "!" label at the locked target — white, larger
     renderer.drawText('!', this._targetX, this._targetY - cfg.warningLabelOffset, {
       font:      cfg.warningLabelFont,
       color:     '#ffffff',

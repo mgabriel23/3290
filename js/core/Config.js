@@ -4099,14 +4099,18 @@ export const Config = Object.freeze({
 			lockedOrbGlowBlur: 8,
 			lockedBlinkSpeed: 6, // × π rad/sec — rapid blink signaling imminent fire
 
-			// "!" warning marker visual tuning (see SniperEnemy.renderExtras) —
-			// still marks the exact locked firing point, same as before.
-			warningRingRadius: 20,
-			warningRingLineWidth: 2,
-			warningRingAlphaMult: 0.6, // outer ring reads dimmer than the inner dot/label
-			warningDotRadius: 4,
-			warningDotLineWidth: 3,
-			warningDotGlowBlur: 6,
+			// Trajectory preview — a dashed line spanning the gun muzzle all the
+			// way to the screen edge along the locked firing direction (see
+			// SniperEnemy.renderExtras/core/vectorMath.js's rayRectExit), so the
+			// player reads the bullet's FULL travel path, not just the one point
+			// it happened to lock onto. Same dashed-line telegraph language as
+			// the beam bosses' own charge warnings (Spiral/Tetra/PhoenixBoss's
+			// warningLineWidth/warningLineDash).
+			warningLineWidth: 2,
+			warningLineDash: Object.freeze([10, 8]),
+
+			// "!" label tuning (see SniperEnemy.renderExtras) — still marks the
+			// exact locked firing point, alongside the trajectory line above.
 			warningLabelOffset: 32, // vp above the marker
 			warningLabelFont: '400 28px "Audiowide", "Courier New", monospace',
 			warningLabelGlowBlur: 10,
@@ -7577,6 +7581,11 @@ export const Config = Object.freeze({
 				// Bumped from 1.6 for an even harder kick.
 				bulletSpeedMult: 2.2,
 
+				// Trajectory preview line — same edge-to-edge dashed treatment as
+				// Config.enemy.sniper's own warningLine* (see BossEnemy.renderExtras).
+				warningLineWidth: 2.5,
+				warningLineDash: Object.freeze([12, 9]),
+
 				orbStartRadius: 5,
 				orbGrowth: 14,
 				orbLineWidth: 2.5,
@@ -7587,12 +7596,6 @@ export const Config = Object.freeze({
 				lockedOrbGlowBlur: 12,
 				lockedBlinkSpeed: 6,
 
-				warningRingRadius: 26,
-				warningRingLineWidth: 2.5,
-				warningRingAlphaMult: 0.6,
-				warningDotRadius: 5,
-				warningDotLineWidth: 3.5,
-				warningDotGlowBlur: 8,
 				warningLabelOffset: 38,
 				warningLabelFont:
 					'400 32px "Audiowide", "Courier New", monospace',

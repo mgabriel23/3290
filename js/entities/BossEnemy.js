@@ -62,6 +62,7 @@
  */
 import { Config } from '../core/Config.js';
 import { easeOutCubic } from '../core/animation.js';
+import { rayRectExit } from '../core/vectorMath.js';
 import { applyHit, tickDeathState, setState, stepEntryGlide, renderEngineFlame, renderEngineCore, renderHull } from './EnemyCombat.js';
 
 const BS = Config.boss.scout1.size;
@@ -175,6 +176,11 @@ export class BossEnemy {
     // here just keeps the fields present from construction.
     this._repoFromX = this.x; this._repoFromY = this._restY;
     this._repoToX   = this.x; this._repoToY   = this._restY;
+
+    // Reused single-path array for the sniper phase's trajectory preview
+    // line (see renderExtras) — allocated once, same idiom as
+    // PhoenixBoss/SpiralBoss/TetraBoss's own `_beamPathArr`.
+    this._trajectoryPathArr = [{ points: [[0, 0], [0, 0]], closed: false }];
   }
 
   get type()      { return this._type; }
@@ -474,9 +480,13 @@ export class BossEnemy {
   }
 
   /**
-   * White "!" warning marker during the sniper phase's locked telegraph —
-   * WaveManager's `_renderSniperExtras` already calls `renderExtras?.()` on
-   * every enemy unconditionally each frame, so this needs no extra wiring.
+   * Dashed trajectory line spanning the gun muzzle all the way to the
+   * screen edge along the locked firing direction, plus a "!" label at the
+   * locked target — same treatment as a regular SniperEnemy's own
+   * renderExtras (see its doc); this boss's phase 2 is a direct scale-up of
+   * that same behavior. WaveManager's `_renderSniperExtras` already calls
+   * `renderExtras?.()` on every enemy unconditionally each frame, so this
+   * needs no extra wiring.
    */
   renderExtras(renderer) {
     if (this._state !== 'combat' || this._phase !== 1 || this._phaseState !== 'locked') return;
@@ -485,12 +495,30 @@ export class BossEnemy {
     const base  = Math.min(1, t * p.warningFadeInSpeed);
     const pulse = base * (0.6 + 0.4 * Math.abs(Math.sin(t * Math.PI * p.warningPulseSpeed)));
 
-    renderer.strokeCircle(this._targetX, this._targetY, p.warningRingRadius, {
-      color: '#ffffff', lineWidth: p.warningRingLineWidth, alpha: pulse * p.warningRingAlphaMult,
+    const c     = Math.cos(this._angle), s = Math.sin(this._angle);
+    const noseX = this.x + c * GUN_LX - s * GUN_LY;
+    const noseY = this.y + s * GUN_LX + c * GUN_LY;
+
+    // Extend the line PAST the locked target out to the screen edge along
+    // the same ray — see SniperEnemy.renderExtras's doc for why.
+    const { width: vW, height: vH } = Config.virtual;
+    const ddx  = this._targetX - noseX;
+    const ddy  = this._targetY - noseY;
+    const dist = Math.hypot(ddx, ddy) || 1;
+    const edge = rayRectExit(noseX, noseY, ddx / dist, ddy / dist, vW, vH);
+
+    const pts = this._trajectoryPathArr[0].points;
+    pts[0][0] = noseX; pts[0][1] = noseY;
+    pts[1][0] = edge.x; pts[1][1] = edge.y;
+    renderer.strokePaths(this._trajectoryPathArr, {
+      color:     '#ffffff',
+      lineWidth: p.warningLineWidth,
+      lineDash:  p.warningLineDash,
+      lineCap:   'round',
+      singleStroke: true,
+      alpha:     pulse,
     });
-    renderer.strokeCircle(this._targetX, this._targetY, p.warningDotRadius, {
-      color: '#ffffff', lineWidth: p.warningDotLineWidth, glowBlur: p.warningDotGlowBlur, glowColor: '#ffffff', alpha: pulse,
-    });
+
     renderer.drawText('!', this._targetX, this._targetY - p.warningLabelOffset, {
       font: p.warningLabelFont, color: '#ffffff', glowBlur: p.warningLabelGlowBlur, glowColor: '#ffffff', alpha: pulse,
     });
