@@ -3,9 +3,9 @@
  * Orchestrates spawning, separation, and owns all active entities for
  * one level's wave (enemies of any type, their projectiles, explosions).
  *
- * Hull rendering is batched by (type × flash) into at most 5 fillStrokePaths
- * calls per frame — 5 GPU shadow passes regardless of enemy count:
- *   scout-normal | rocketeer-normal | sniper-normal | spitter-normal | flash (white, shared)
+ * Hull rendering is batched by (type × flash) into at most 6 fillStrokePaths
+ * calls per frame — 6 GPU shadow passes regardless of enemy count:
+ *   scout-normal | rocketeer-normal | sniper-normal | spitter-normal | replicator-normal | flash (white, shared)
  *
  * Each enemy type routes its onFire callback differently:
  *   scout     → EnemyBullets (straight aimed capsule)
@@ -185,11 +185,12 @@ const MAX_BATCH = 20;
 const _PTS      = SCOUT_HULL_PTS.length;
 const _mkPool   = () => Array.from({ length: MAX_BATCH }, () =>
   ({ points: Array.from({ length: _PTS }, () => [0, 0]), closed: true }));
-const _scoutNormalHulls     = _mkPool();
-const _rocketeerNormalHulls = _mkPool();
-const _sniperNormalHulls    = _mkPool();
-const _spitterNormalHulls   = _mkPool();
-const _flashHulls           = _mkPool();
+const _scoutNormalHulls      = _mkPool();
+const _rocketeerNormalHulls  = _mkPool();
+const _sniperNormalHulls     = _mkPool();
+const _spitterNormalHulls    = _mkPool();
+const _replicatorNormalHulls = _mkPool();
+const _flashHulls            = _mkPool();
 
 // Pre-allocated boss-health-bar rectangles (track + fill), mutated in place
 // every frame by renderBossHealthBar instead of building fresh nested arrays
@@ -559,6 +560,9 @@ export class WaveManager {
     this._rocketeerParticles = new Particles(Config.enemy.rocketeer.color);
     this._sniperParticles    = new Particles(Config.enemy.sniper.color);
     this._spitterParticles   = new Particles(Config.enemy.spitter.color);
+    // Also reused for a split's "consumed, not killed" burst — see the
+    // dupReady branch in update() — not just a real kill's death effect.
+    this._replicatorParticles = new Particles(Config.enemy.replicator.color);
     this._tetraEnemyParticles = new Particles(Config.enemy.tetra.color, Config.enemy.tetra.sparksPerEmit);
     this._drifterParticles   = new Particles(Config.enemy.drifter.color);
     this._sweeperParticles   = new Particles(Config.enemy.drifter.sweeper.color, Config.enemy.drifter.sweeper.sparksPerEmit);
@@ -744,6 +748,7 @@ export class WaveManager {
     }
 
     // ── Update enemies ────────────────────────────────────────────────────────
+    let pendingReplicas = null; // collected below, pushed after the loop — see the dupReady branch
     for (let i = 0; i < this._enemies.length; i++) {
       const e = this._enemies[i];
       if (e.type === 'bouncer') {
@@ -776,8 +781,25 @@ export class WaveManager {
       else if (e.type === 'spitter')   cb = this._fireSpitterSeed;
       else                             cb = this._fireBullet;
       // Sniper's update() signature simply doesn't read this 5th arg — only
-      // Enemy.js (Scout/Rocketeer) uses it, for repositioning.
+      // Enemy.js (Scout/Rocketeer/Replicator) uses it, for repositioning.
       e.update(dt, playerX, playerY, cb, this._findClearRestPoint);
+
+      // Replicator's split telegraph finished — see Enemy.js's duplication
+      // doc. `dupReady` is a real getter on every Enemy instance but only
+      // ever true for a Replicator (every other type's cfg has no
+      // `duplicate` key), so this check is cheap and harmless for the rest.
+      // Collected into `pendingReplicas` rather than pushed straight into
+      // `this._enemies` mid-loop — same "drain after the loop" shape the
+      // boss-summon drain just below already uses — so a same-frame split
+      // doesn't get visited a second time by this same iteration.
+      if (e.dupReady) {
+        if (this._countType('replicator') < Config.enemy.replicator.duplicate.maxAlive) {
+          this._replicatorParticles.emit(e.x, e.y);
+          (pendingReplicas ??= []).push(...e.drainDuplicates(this._healthBonus(e._cfg)));
+        } else {
+          e.cancelDuplicate(); // at the concurrent cap — fizzle, try again after another full delay
+        }
+      }
     }
 
     this._resolveOverlaps();
@@ -791,6 +813,7 @@ export class WaveManager {
     if (this._boss?.drainSummons) {
       for (const summon of this._boss.drainSummons()) this._enemies.push(summon);
     }
+    if (pendingReplicas) this._enemies.push(...pendingReplicas);
 
     // Remove dead enemies (compact in-place, no allocation). A non-finite
     // x/y (which should never happen, but see the warning below if it ever
@@ -889,7 +912,7 @@ export class WaveManager {
 
   /** Walks live enemies, world-transforms each batchable one's hull into its (type × flash) pool, and returns how many landed in each pool. */
   _assignHullBatches() {
-    let scoutNormalCount = 0, rocketeerNormalCount = 0, sniperNormalCount = 0, spitterNormalCount = 0, flashCount = 0;
+    let scoutNormalCount = 0, rocketeerNormalCount = 0, sniperNormalCount = 0, spitterNormalCount = 0, replicatorNormalCount = 0, flashCount = 0;
     let drifterNormalCount = 0, drifterFlashCount = 0, sweeperNormalCount = 0, sweeperFlashCount = 0,
         diverNormalCount = 0, diverFlashCount = 0, weaverNormalCount = 0, weaverFlashCount = 0;
 
@@ -927,16 +950,25 @@ export class WaveManager {
       const isFlash = e._hitFlash > 0;
       let pool, idx;
       if (isFlash) {
-        pool = _flashHulls;           idx = flashCount++;
+        pool = _flashHulls;            idx = flashCount++;
       } else if (e.type === 'rocketeer') {
-        pool = _rocketeerNormalHulls; idx = rocketeerNormalCount++;
+        pool = _rocketeerNormalHulls;  idx = rocketeerNormalCount++;
       } else if (e.type === 'sniper') {
-        pool = _sniperNormalHulls;    idx = sniperNormalCount++;
+        pool = _sniperNormalHulls;     idx = sniperNormalCount++;
       } else if (e.type === 'spitter') {
-        pool = _spitterNormalHulls;   idx = spitterNormalCount++;
+        pool = _spitterNormalHulls;    idx = spitterNormalCount++;
+      } else if (e.type === 'replicator') {
+        pool = _replicatorNormalHulls; idx = replicatorNormalCount++;
       } else {
-        pool = _scoutNormalHulls;     idx = scoutNormalCount++;
+        pool = _scoutNormalHulls;      idx = scoutNormalCount++;
       }
+      // Every one of these pools is sized MAX_BATCH — guards against more
+      // concurrent enemies of one (type × flash) bucket being on screen at
+      // once than that, the same way the Drifter pools below already do.
+      // Replicator is the one type that can actually grow past a level's
+      // authored spawn count on its own (see Enemy.js's duplication doc),
+      // so this used to be reachable without it ever having been hit before.
+      if (idx >= pool.length) continue;
       const c    = Math.cos(e.angle);
       const s    = Math.sin(e.angle);
       const path = pool[idx];
@@ -949,7 +981,7 @@ export class WaveManager {
     }
 
     return {
-      scoutNormalCount, rocketeerNormalCount, sniperNormalCount, spitterNormalCount, flashCount,
+      scoutNormalCount, rocketeerNormalCount, sniperNormalCount, spitterNormalCount, replicatorNormalCount, flashCount,
       drifterNormalCount, drifterFlashCount, sweeperNormalCount, sweeperFlashCount,
       diverNormalCount, diverFlashCount, weaverNormalCount, weaverFlashCount,
     };
@@ -958,7 +990,7 @@ export class WaveManager {
   /** Issues one fillStrokePaths call per non-empty pool `_assignHullBatches` just filled. */
   _drawHullBatches(renderer, counts) {
     const {
-      scoutNormalCount, rocketeerNormalCount, sniperNormalCount, spitterNormalCount, flashCount,
+      scoutNormalCount, rocketeerNormalCount, sniperNormalCount, spitterNormalCount, replicatorNormalCount, flashCount,
       drifterNormalCount, drifterFlashCount, sweeperNormalCount, sweeperFlashCount,
       diverNormalCount, diverFlashCount, weaverNormalCount, weaverFlashCount,
     } = counts;
@@ -966,6 +998,7 @@ export class WaveManager {
     const rCfg  = Config.enemy.rocketeer;
     const snCfg = Config.enemy.sniper;
     const spCfg = Config.enemy.spitter;
+    const rpCfg = Config.enemy.replicator;
 
     if (scoutNormalCount > 0) renderer.fillStrokePaths(_scoutNormalHulls, {
       fillColor: sCfg.fillColor,  strokeColor: sCfg.color,
@@ -987,6 +1020,11 @@ export class WaveManager {
       lineWidth:  spCfg.lineWidth, glowBlur:    spCfg.glowBlur,
       glowColor:  spCfg.color,     singleStroke: true,
     }, spitterNormalCount);
+    if (replicatorNormalCount > 0) renderer.fillStrokePaths(_replicatorNormalHulls, {
+      fillColor: rpCfg.fillColor,  strokeColor: rpCfg.color,
+      lineWidth:  rpCfg.lineWidth, glowBlur:    rpCfg.glowBlur,
+      glowColor:  rpCfg.color,     singleStroke: true,
+    }, replicatorNormalCount);
     if (flashCount > 0) renderer.fillStrokePaths(_flashHulls, {
       fillColor: '#ffffff', strokeColor: '#ffffff',
       lineWidth:  sCfg.lineWidth, glowBlur:   sCfg.hitGlowBlur,
@@ -1312,6 +1350,9 @@ export class WaveManager {
       } else if (enemy.type === 'snakeSegment') {
         this._snakeSegmentParticles.emit(enemy.x, enemy.y);
         this._playExplosionSfx(Config.boss.snake.segment.audio.volume);
+      } else if (enemy.type === 'replicator') {
+        this._replicatorParticles.emit(enemy.x, enemy.y);
+        this._playExplosionSfx(Config.enemy.replicator.audio.volume);
       } else {
         this._particles.emit(enemy.x, enemy.y);
         this._playExplosionSfx(Config.enemy.scout.audio.volume);
@@ -2018,6 +2059,13 @@ export class WaveManager {
   /** Extra health added on top of `cfg.health` for the current level — see `cfg.healthPerLevel`. */
   _healthBonus(cfg) {
     return (this._level - 1) * (cfg.healthPerLevel ?? 0);
+  }
+
+  /** Live count of enemies whose `.type` matches — a fresh O(n) scan, so used sparingly (currently only Replicator's own concurrent-cap check, which only runs the instant a split telegraph finishes). */
+  _countType(type) {
+    let n = 0;
+    for (let i = 0; i < this._enemies.length; i++) if (this._enemies[i].type === type) n++;
+    return n;
   }
 
   _playExplosionSfx(volume) {

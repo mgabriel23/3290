@@ -485,10 +485,16 @@ export const Config = Object.freeze({
 	 * Config.enemy.spitter's own doc for why it's calibrated equal to
 	 * Rocketeer rather than getting a dedicated debut level) → Diver (3) →
 	 * Sniper (4) → Drifter (6) → Sweeper (7) → Weaver (8) → Bouncer (11) →
-	 * Splitter (16) → Shielded (18) — the full 11-type roster is complete
-	 * by level 18, leaving the back half of the campaign to ramp overlap
-	 * and density with everything already introduced, the same philosophy
-	 * Survival Mode's own doc comment describes. Levels 1-3 are
+	 * Splitter (16) → Shielded (18) — the original 11-type roster is complete
+	 * by level 18. Two later retrofits extend it further in: Tetra (21,
+	 * its own chapter's small cousin, foreshadowing that chapter's boss)
+	 * and Replicator (26, the Scout family's self-multiplying finale) —
+	 * each still introduced at the START of its own chapter, then riding
+	 * along with the rest of the roster for every chapter after, the same
+	 * "one new thing per chapter" cadence the original 11 already
+	 * established. Composition keeps ramping via overlap/density with
+	 * everything introduced so far, the same philosophy Survival Mode's
+	 * own doc comment describes. Levels 1-3 are
 	 * deliberately gentle (small counts, generous spawnIntervals, Scout
 	 * only on level 1) so new players get a real on-ramp before Sniper (4)
 	 * and the campaign's first boss (5). The back half's floor never drops
@@ -1639,7 +1645,12 @@ export const Config = Object.freeze({
 			}),
 
 			// ---- Chapter 6 — Overdrive (boss: Nova, L30) ----
-			// Level 26.
+			// Level 26 — {+Replicator}. The Scout family's last member: same
+			// aimed-burst attack as Scout, but tougher and gold, and left
+			// alone too long it splits into two. One light clone here, then
+			// it rides along with Tetra for the rest of the campaign, at its
+			// own (slower, lower-count) cadence — a little goes a long way
+			// once it starts multiplying on its own.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
@@ -1681,6 +1692,11 @@ export const Config = Object.freeze({
 						type: "tetra",
 						count: 1,
 						spawnInterval: 3.2,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.6,
 					}),
 				]),
 			}),
@@ -1727,6 +1743,11 @@ export const Config = Object.freeze({
 						count: 1,
 						spawnInterval: 3.1,
 					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.5,
+					}),
 				]),
 			}),
 			// Level 28.
@@ -1771,6 +1792,11 @@ export const Config = Object.freeze({
 						type: "tetra",
 						count: 1,
 						spawnInterval: 3.1,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.5,
 					}),
 				]),
 			}),
@@ -1836,6 +1862,11 @@ export const Config = Object.freeze({
 						type: "tetra",
 						count: 2,
 						spawnInterval: 2.8,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.2,
 					}),
 				]),
 			}),
@@ -1929,6 +1960,11 @@ export const Config = Object.freeze({
 						count: 2,
 						spawnInterval: 3.0,
 					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.4,
+					}),
 				]),
 			}),
 			// Level 32.
@@ -1974,6 +2010,11 @@ export const Config = Object.freeze({
 						count: 2,
 						spawnInterval: 2.9,
 					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.3,
+					}),
 				]),
 			}),
 			// Level 33.
@@ -2018,6 +2059,11 @@ export const Config = Object.freeze({
 						type: "tetra",
 						count: 2,
 						spawnInterval: 2.8,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.2,
 					}),
 				]),
 			}),
@@ -2083,6 +2129,11 @@ export const Config = Object.freeze({
 						type: "tetra",
 						count: 2,
 						spawnInterval: 2.7,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.1,
 					}),
 				]),
 			}),
@@ -2176,6 +2227,11 @@ export const Config = Object.freeze({
 						count: 2,
 						spawnInterval: 2.6,
 					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.0,
+					}),
 				]),
 			}),
 			// Level 37.
@@ -2221,6 +2277,11 @@ export const Config = Object.freeze({
 						count: 2,
 						spawnInterval: 2.5,
 					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.9,
+					}),
 				]),
 			}),
 			// Level 38.
@@ -2265,6 +2326,11 @@ export const Config = Object.freeze({
 						type: "tetra",
 						count: 3,
 						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.9,
 					}),
 				]),
 			}),
@@ -2330,6 +2396,11 @@ export const Config = Object.freeze({
 						type: "tetra",
 						count: 3,
 						spawnInterval: 2.4,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.8,
 					}),
 				]),
 			}),
@@ -2423,6 +2494,11 @@ export const Config = Object.freeze({
 						count: 3,
 						spawnInterval: 2.4,
 					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.8,
+					}),
 				]),
 			}),
 			// Level 42.
@@ -2468,6 +2544,11 @@ export const Config = Object.freeze({
 						count: 3,
 						spawnInterval: 2.3,
 					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.7,
+					}),
 				]),
 			}),
 			// Level 43.
@@ -2512,6 +2593,11 @@ export const Config = Object.freeze({
 						type: "tetra",
 						count: 3,
 						spawnInterval: 2.3,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.7,
 					}),
 				]),
 			}),
@@ -2577,6 +2663,11 @@ export const Config = Object.freeze({
 						type: "tetra",
 						count: 3,
 						spawnInterval: 2.2,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.6,
 					}),
 				]),
 			}),
@@ -2670,6 +2761,11 @@ export const Config = Object.freeze({
 						count: 3,
 						spawnInterval: 2.2,
 					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.6,
+					}),
 				]),
 			}),
 			// Level 47.
@@ -2714,6 +2810,11 @@ export const Config = Object.freeze({
 						type: "tetra",
 						count: 3,
 						spawnInterval: 2.1,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.5,
 					}),
 				]),
 			}),
@@ -2760,10 +2861,15 @@ export const Config = Object.freeze({
 						count: 3,
 						spawnInterval: 2.1,
 					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.5,
+					}),
 				]),
 			}),
 			// Level 49 — the campaign's final non-boss gauntlet: the entire
-			// 12-type roster, at its highest density, one step before Electron.
+			// 13-type roster, at its highest density, one step before Electron.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
@@ -2825,6 +2931,11 @@ export const Config = Object.freeze({
 						type: "tetra",
 						count: 3,
 						spawnInterval: 2.0,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.4,
 					}),
 				]),
 			}),
@@ -4279,6 +4390,70 @@ export const Config = Object.freeze({
 				halfLen: 5,
 				poolSize: 24,
 				damage: 5,
+			}),
+		}),
+
+		/**
+		 * Replicator — Scout-family successor. Same hull, same enter → park →
+		 * aim → fire behavior as Scout (identical combat tuning below, copied
+		 * from `scout`), just tougher and gold instead of magenta. Its one
+		 * extra trait: left alive for `duplicate.delay` seconds after
+		 * spawning, it strobes/shakes through a short `duplicate.
+		 * telegraphDuration` charge-up (Enemy.js's `_updateDuplicate`) and
+		 * then splits — the original is consumed (no kill reward, just a
+		 * particle burst) and TWO fresh Replicators appear beside where it
+		 * was (Enemy.js's `drainDuplicates`, drained by WaveManager the same
+		 * way a Bouncer Primal's on-hit summons are). Each child is a brand
+		 * new instance with its own full health and its own duplicate timer
+		 * starting fresh, so an ignored one keeps dividing every `delay`
+		 * seconds — `duplicate.maxAlive` is WaveManager's own concurrent cap
+		 * (checked before honoring a split, see WaveManager's replicator
+		 * handling) so an entirely-ignored cluster can't grow without bound;
+		 * a split that would exceed it just fizzles and its timer resets
+		 * instead of spawning.
+		 */
+		replicator: Object.freeze({
+			size: 22,
+			health: 5,
+			healthPerLevel: 1.65, // same per-level growth as Scout/Rocketeer/Spitter — only the base is higher, see the methodology comment above
+			color: "#FFD700", // gold — distinct from Rocketeer's amber
+			fillColor: "#221a00",
+			lineWidth: 1.5,
+			glowBlur: 12,
+			hitGlowBlur: 22,
+			engineCoreColor: "#FF8C00",
+			flameColor: "#FFD700",
+			flameHalfWidth: 3,
+			entrySpeed: 320,
+			restXMargin: 80,
+			restYMin: 0.08,
+			restYMax: 0.35,
+			aimPause: 0.5,
+			reloadTime: 2.7,
+			burstCount: 3,
+			burstInterval: 0.12,
+			hitRadius: 16,
+			minSeparation: 60,
+			repositionChance: 0.5,
+			repositionDuration: 0.9,
+			leadTime: 0.3,
+			// EffortScore 5.00 (hitsToKill 5, stationary, mandatory) — see the
+			// methodology comment above `hitFlashDuration`.
+			points: 170,
+			gold: 8,
+			audio: Object.freeze({
+				src: "assets/audio/explosion.mp3",
+				volume: 0.42,
+				poolSize: 4,
+			}),
+			duplicate: Object.freeze({
+				delay: 3.5, // seconds after spawning (or after its last split) before it charges up to split again
+				telegraphDuration: 0.6, // seconds of strobe/shake charge-up before the split actually happens
+				spawnOffset: 26, // vp — how far each fresh clone appears from where the parent was; _resolveOverlaps pushes them the rest of the way apart over the following frames
+				maxAlive: 16, // WaveManager-wide concurrent cap on live Replicators — a split that would exceed it fizzles (see WaveManager's replicator handling) instead of spawning
+				flickerInterval: 0.12, // seconds between each strobe blink during the telegraph
+				flickerFlashDuration: 0.08, // seconds each strobe blink's white flash lasts
+				shakeAmount: 4, // vp — position jitter amplitude during the telegraph
 			}),
 		}),
 
@@ -6294,6 +6469,11 @@ export const Config = Object.freeze({
 			}),
 			// Level 26 — "Overwhelm" — the highest single-type counts yet across
 			// Shielded, Splitter, Sniper, Rocketeer, and Scout at once.
+			// {+Replicator} — the Scout family's last member debuts here too:
+			// same aimed-burst attack as Scout, but tougher and gold, and left
+			// alone too long it splits into two. One light clone for now, then
+			// it rides along with Tetra for the rest of the campaign at its
+			// own (slower, lower-count) cadence.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
@@ -6330,6 +6510,11 @@ export const Config = Object.freeze({
 						type: "tetra",
 						count: 1,
 						spawnInterval: 3.0,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.6,
 					}),
 				]),
 			}),
@@ -6377,6 +6562,11 @@ export const Config = Object.freeze({
 						count: 2,
 						spawnInterval: 2.9,
 					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.5,
+					}),
 				]),
 			}),
 			// Level 28 — {Scout, Sniper, Rocketeer, Shielded}. {+Tetra}. This
@@ -6412,6 +6602,11 @@ export const Config = Object.freeze({
 						type: "tetra",
 						count: 2,
 						spawnInterval: 2.8,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.5,
 					}),
 				]),
 			}),
@@ -6478,6 +6673,11 @@ export const Config = Object.freeze({
 						type: "tetra",
 						count: 2,
 						spawnInterval: 2.8,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.2,
 					}),
 				]),
 			}),
@@ -6597,6 +6797,11 @@ export const Config = Object.freeze({
 						count: 2,
 						spawnInterval: 2.9,
 					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.4,
+					}),
 				]),
 			}),
 			// Level 32 — alien-heavy, all four Drifter-family variants again.
@@ -6637,6 +6842,11 @@ export const Config = Object.freeze({
 						count: 2,
 						spawnInterval: 2.8,
 					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.3,
+					}),
 				]),
 			}),
 			// Level 33 — ship-family gauntlet, tightened intervals.
@@ -6671,6 +6881,11 @@ export const Config = Object.freeze({
 						type: "tetra",
 						count: 2,
 						spawnInterval: 2.7,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.2,
 					}),
 				]),
 			}),
@@ -6737,6 +6952,11 @@ export const Config = Object.freeze({
 						type: "tetra",
 						count: 3,
 						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.1,
 					}),
 				]),
 			}),
@@ -6811,6 +7031,11 @@ export const Config = Object.freeze({
 						count: 2,
 						spawnInterval: 2.7,
 					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.0,
+					}),
 				]),
 			}),
 			// Level 37 — alien-heavy, Diver/Weaver leaning on the barrier.
@@ -6846,6 +7071,11 @@ export const Config = Object.freeze({
 						count: 3,
 						spawnInterval: 2.6,
 					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.0,
+					}),
 				]),
 			}),
 			// Level 38 — ship-family and Tetra pressure, tightest intervals yet.
@@ -6875,6 +7105,11 @@ export const Config = Object.freeze({
 						type: "tetra",
 						count: 3,
 						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.9,
 					}),
 				]),
 			}),
@@ -6940,6 +7175,11 @@ export const Config = Object.freeze({
 						type: "tetra",
 						count: 3,
 						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.9,
 					}),
 				]),
 			}),
@@ -7008,6 +7248,11 @@ export const Config = Object.freeze({
 						count: 3,
 						spawnInterval: 2.6,
 					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.8,
+					}),
 				]),
 			}),
 			// Level 42 — alien-heavy, all four Drifter-family variants at
@@ -7044,6 +7289,11 @@ export const Config = Object.freeze({
 						count: 3,
 						spawnInterval: 2.5,
 					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.8,
+					}),
 				]),
 			}),
 			// Level 43 — ship-family/Tetra pressure.
@@ -7073,6 +7323,11 @@ export const Config = Object.freeze({
 						type: "tetra",
 						count: 3,
 						spawnInterval: 2.4,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.7,
 					}),
 				]),
 			}),
@@ -7138,6 +7393,11 @@ export const Config = Object.freeze({
 						type: "tetra",
 						count: 3,
 						spawnInterval: 2.4,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.7,
 					}),
 				]),
 			}),
@@ -7208,6 +7468,11 @@ export const Config = Object.freeze({
 						count: 3,
 						spawnInterval: 2.5,
 					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.6,
+					}),
 				]),
 			}),
 			// Level 47 — alien-heavy.
@@ -7243,6 +7508,11 @@ export const Config = Object.freeze({
 						count: 3,
 						spawnInterval: 2.4,
 					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.5,
+					}),
 				]),
 			}),
 			// Level 48 — mechanical/Tetra heavy, the tankiest non-boss lineup
@@ -7273,6 +7543,11 @@ export const Config = Object.freeze({
 						type: "tetra",
 						count: 3,
 						spawnInterval: 2.3,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.4,
 					}),
 				]),
 			}),
@@ -7341,6 +7616,11 @@ export const Config = Object.freeze({
 						type: "tetra",
 						count: 3,
 						spawnInterval: 2.2,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.3,
 					}),
 				]),
 			}),

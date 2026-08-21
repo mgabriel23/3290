@@ -44,6 +44,26 @@
  * (and, partially, DrifterEnemy/BouncerEnemy) via EnemyCombat.js — see that
  * file's header for why those are plain shared functions rather than a base
  * class.
+ *
+ * Replicator-only duplication: when `Config.enemy[type].duplicate` is set
+ * (currently only 'replicator'), `_updateDuplicate` runs a second, fully
+ * independent timer alongside the aim/fire state machine above — every
+ * other type's cfg has no `duplicate` key, so `_dupCfg` is null and this is
+ * a no-op for them. Left alone for `duplicate.delay` seconds since spawning,
+ * it enters a 'telegraph' sub-state that freezes the aim/fire/reposition
+ * branch below (so it doesn't fire mid-split) and strobes/shakes in place
+ * for `duplicate.telegraphDuration` seconds, then sets `_dupPending` for
+ * WaveManager to notice. WaveManager drains that flag via `drainDuplicates`
+ * the same frame — same "class exposes drainX(), WaveManager pulls it every
+ * frame" shape BouncerPrimalBoss's on-hit summons already use — which
+ * consumes this instance (`alive = false`, no kill reward) and returns two
+ * brand-new Enemy instances of the same type, each with a fresh
+ * `duplicate.delay` timer of its own, so an ignored one keeps dividing
+ * indefinitely unless WaveManager's own concurrent-count cap intervenes
+ * (see Config.enemy.replicator.duplicate's own doc). A bullet hit is
+ * unaffected by any of this — `applyHit`/`tickDeathState` don't read
+ * `_dupState`, so killing a mid-telegraph Replicator cancels its split same
+ * as it would any other in-progress action.
  */
 import { Config } from '../core/Config.js';
 import { easeOutCubic } from '../core/animation.js';
@@ -112,6 +132,17 @@ export class Enemy {
     // Mid-fight repositioning target — see the 'repositioning' branch.
     this._repoStartX = restX;
     this._repoStartY = restY;
+
+    // Replicator-only duplication timer — see class doc. `_dupCfg` is null
+    // for every other type, so `_updateDuplicate` is simply never invoked
+    // for them (see `update`'s guard) and every field below stays unused.
+    this._dupCfg      = this._cfg.duplicate ?? null;
+    this._dupAge      = 0;
+    this._dupState    = 'idle'; // 'idle' | 'telegraph'
+    this._dupStateAge = 0;
+    this._dupPending  = false;
+    this._dupAnchorX  = this.x;
+    this._dupAnchorY  = this.y;
   }
 
   /** Enemy variant — used by WaveManager to route rendering and projectile creation. */
@@ -131,6 +162,7 @@ export class Enemy {
     this._stateAge    += dt;
     this._enginePhase += dt * 9;
     if (tickDeathState(this, dt)) return;
+    if (this._dupCfg) this._updateDuplicate(dt);
 
     // Track the player's recent velocity continuously, every frame in every
     // state — see class doc for why this replaced the old "displacement
@@ -159,7 +191,13 @@ export class Enemy {
     const dy = playerY - this.y;
     this._angle = Math.atan2(-dx, dy);
 
-    if (this._state === 'entering') {
+    if (this._dupState === 'telegraph') {
+      // Frozen mid-charge — see class doc. WaveManager notices `_dupPending`
+      // (set once the telegraph finishes, inside `_updateDuplicate`) and
+      // calls `drainDuplicates` this same frame, which marks this instance
+      // dead — so there's nothing to resume into once this branch stops
+      // being taken.
+    } else if (this._state === 'entering') {
       stepEntryGlide(this, cfg, dt, 'aiming');
 
     } else if (this._state === 'aiming') {
@@ -223,6 +261,77 @@ export class Enemy {
       this.y = this._repoStartY + (this._restY - this._repoStartY) * eased;
       if (t >= 1) setState(this, 'aiming');
     }
+  }
+
+  /**
+   * Replicator-only: advances the duplication timer/telegraph — see class
+   * doc. Only ever called when `_dupCfg` is set (guarded in `update`).
+   * @param {number} dt
+   */
+  _updateDuplicate(dt) {
+    const dupCfg = this._dupCfg;
+    this._dupAge += dt;
+    if (this._dupState === 'idle') {
+      if (this._dupAge >= dupCfg.delay) {
+        this._dupState    = 'telegraph';
+        this._dupStateAge = 0;
+        this._dupAnchorX  = this.x;
+        this._dupAnchorY  = this.y;
+      }
+      return;
+    }
+    // 'telegraph': strobe the shared white hit-flash on/off at
+    // flickerInterval and jitter around the anchor point captured above,
+    // until telegraphDuration elapses and `drainDuplicates` takes over.
+    this._dupStateAge += dt;
+    const prevPhase = Math.floor((this._dupStateAge - dt) / dupCfg.flickerInterval);
+    const phase     = Math.floor(this._dupStateAge / dupCfg.flickerInterval);
+    if (phase !== prevPhase) this._hitFlash = dupCfg.flickerFlashDuration;
+    this.x = this._dupAnchorX + (Math.random() - 0.5) * dupCfg.shakeAmount;
+    this.y = this._dupAnchorY + (Math.random() - 0.5) * dupCfg.shakeAmount;
+    if (this._dupStateAge >= dupCfg.telegraphDuration) this._dupPending = true;
+  }
+
+  /** True once a Replicator's telegraph has finished and it's waiting for WaveManager to drain the split — see `drainDuplicates`. Always false for every other type. */
+  get dupReady() { return this._dupPending; }
+
+  /**
+   * Consumes this instance (`alive = false`, no kill reward — WaveManager
+   * only calls this once, right after checking `dupReady`) and returns two
+   * brand-new same-type Enemy instances positioned just off to either side
+   * of where it was, each starting straight in the 'aiming' state (no entry
+   * glide — they're appearing mid-air, not entering from the top) with
+   * their own fresh duplication timer. WaveManager's `_resolveOverlaps`
+   * finishes separating the pair from each other (and from anything else
+   * nearby) over the following frames, the same way it settles any other
+   * spawn-time overlap.
+   * @param {number} [healthBonus]  same per-level bonus WaveManager passes to a fresh spawn — see WaveManager._healthBonus
+   * @returns {Enemy[]}
+   */
+  drainDuplicates(healthBonus = 0) {
+    if (!this._dupPending) return [];
+    this._dupPending = false;
+    this.alive = false;
+    const offset = this._dupCfg.spawnOffset;
+    const clones = [];
+    for (let i = 0; i < 2; i++) {
+      const cx = this.x + (i === 0 ? -offset : offset);
+      const clone = new Enemy(cx, cx, this.y, this._type, healthBonus);
+      clone.x = cx;
+      clone.y = this.y;
+      setState(clone, 'aiming');
+      clones.push(clone);
+    }
+    return clones;
+  }
+
+  /** Cancels a finished telegraph (WaveManager's concurrent-Replicator cap was reached) — resets the timer to try again after another full `duplicate.delay` rather than staying stuck mid-telegraph forever. */
+  cancelDuplicate() {
+    this._dupPending  = false;
+    this._dupState    = 'idle';
+    this._dupAge      = 0;
+    this.x = this._dupAnchorX;
+    this.y = this._dupAnchorY;
   }
 
   /**

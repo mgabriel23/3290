@@ -46,6 +46,7 @@ function createPreviewInstance(type) {
     case 'scout':
     case 'rocketeer':
     case 'spitter':
+    case 'replicator':
       instance = new Enemy(PREVIEW_X, PREVIEW_X, PREVIEW_Y, type, 0);
       break;
     case 'sniper':
@@ -191,6 +192,12 @@ const ENTRIES = [
     hp: Config.enemy.bouncer.splitter.fragmentHealth, hpPerLevel: Config.enemy.bouncer.splitter.fragmentHealthPerLevel,
     points: Config.enemy.bouncer.splitter.fragmentPoints, gold: Config.enemy.bouncer.splitter.fragmentGold,
     description: 'A small, low-health shard spawned only when a Splitter dies — not something you can place in a level directly.' },
+
+  { buildOrder: 14, type: 'replicator', name: 'Replicator', family: 'Scout / Rocketeer family', kind: 'ship',
+    color: Config.enemy.replicator.color,
+    hp: Config.enemy.replicator.health, hpPerLevel: Config.enemy.replicator.healthPerLevel,
+    points: Config.enemy.replicator.points, gold: Config.enemy.replicator.gold,
+    description: 'Same hull and attack as Scout, but tougher and gold. Left alive too long, it charges up and splits into two fresh copies of itself — kill it before it multiplies.' },
 ];
 
 // Preview instances are built once (constructing them is cheap and they

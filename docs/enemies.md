@@ -11,6 +11,7 @@ Same hull silhouette (a 10-point wireframe fighter), entrance glide → park →
 | 1 | **Scout** | `scout` | Magenta `#ff3ec9` | 3 (+1) | Parks, then fires a 3-round burst of aimed bullets (each round re-aimed at the player's current position) on a 2.7s reload. |
 | 2 | **Rocketeer** | `rocketeer` | Amber `#FFB020` | 2 (+1) | Slower reload (3.8s) but fires a homing rocket that tracks and detonates on proximity — harder to dodge than Scout's straight bullets. |
 | 3 | **Spitter** | `spitter` | Toxic green `#39FF6A` | 3 (+1) | Same hull as Scout. Fires one unguided round glob per 3.0s reload cycle (aimed once at launch, no burst) that grows in flight and, 0.85s later, bursts into 3 shrapnel bullets fanned across ~52° around its own heading. |
+| 14 | **Replicator** | `replicator` | Gold `#FFD700` | 5 (+1.65) | Same hull and combat tuning as Scout (identical burst/reload/lead-aim), just tankier. Left alive for 3.5s since spawning (or since its last split), it strobes/shakes through a 0.6s telegraph, then splits: the original is consumed (no kill reward) and two fresh Replicators appear beside where it was, each with full health and its own fresh 3.5s timer — so an ignored one keeps dividing. `Config.enemy.replicator.duplicate.maxAlive` caps concurrent Replicators; a split past that cap just fizzles instead of spawning. |
 
 ## Sniper — `js/entities/SniperEnemy.js`
 
@@ -50,4 +51,4 @@ A small, placeable-in-any-wave cousin of Boss #5 "Tetra" (`js/entities/TetraBoss
 
 ## Shared combat plumbing
 
-Hit-flash, death-flash-then-remove, entry-glide, and engine-flame/core rendering are shared across Scout/Rocketeer/Spitter/Sniper/Drifter (and partially Bouncer/Tetra) via `js/entities/EnemyCombat.js` rather than duplicated per file — see that file if you're adding a 13th enemy type and want to reuse the same building blocks.
+Hit-flash, death-flash-then-remove, entry-glide, and engine-flame/core rendering are shared across Scout/Rocketeer/Spitter/Replicator/Sniper/Drifter (and partially Bouncer/Tetra) via `js/entities/EnemyCombat.js` rather than duplicated per file — see that file if you're adding another enemy type and want to reuse the same building blocks.
