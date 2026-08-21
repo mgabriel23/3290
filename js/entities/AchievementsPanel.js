@@ -157,8 +157,11 @@ export class AchievementsPanel {
     this._renderArrow(renderer, -1, alpha);
     this._renderArrow(renderer, 1, alpha);
 
+    // 0.8, not 0.6 — matches thresholdsText's own multiplier just above.
+    // footerColor (#aab4d4) at 0.6 only clears ~4:1 against Config.colors.void,
+    // under WCAG AA's 4.5:1 for this 11px text; 0.8 clears ~6.4:1.
     renderer.drawText(cfg.footerText, vW / 2, cfg.footerY, {
-      font: cfg.footerFont, color: cfg.footerColor, alpha: alpha * 0.6,
+      font: cfg.footerFont, color: cfg.footerColor, alpha: alpha * 0.8,
     });
   }
 
@@ -182,6 +185,7 @@ export class AchievementsPanel {
 
       let color = cfg.lockedColor;
       let pipAlpha = alpha;
+      let labelAlpha = alpha;
       let glowBlur = 0;
       if (state === 'unlocked') {
         color = cfg.unlockedColor;
@@ -190,8 +194,13 @@ export class AchievementsPanel {
         glowBlur = 6;
         const pulse = 1 - cfg.currentPulseDepth * (0.5 + 0.5 * Math.sin(this._age * cfg.currentPulseSpeed));
         pipAlpha = alpha * pulse;
+        labelAlpha = pipAlpha;
       } else {
-        pipAlpha = alpha * 0.6;
+        // Frame vs label split — see Config.achievements.pip.lockedFrameAlpha/
+        // lockedLabelAlpha's own doc (same contrast reasoning as
+        // DailyRewardPanel's streakStrip future-day pips).
+        pipAlpha = alpha * cfg.lockedFrameAlpha;
+        labelAlpha = alpha * cfg.lockedLabelAlpha;
       }
 
       renderer.strokePaths(this._pipFramePaths, {
@@ -204,7 +213,7 @@ export class AchievementsPanel {
         });
       } else {
         renderer.drawText(Config.achievements.tierLabels[i], cx, cfg.y, {
-          font: cfg.labelFont, color, alpha: pipAlpha,
+          font: cfg.labelFont, color, alpha: labelAlpha,
         });
       }
     }

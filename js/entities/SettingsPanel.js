@@ -231,8 +231,11 @@ export class SettingsPanel {
     this._renderToggleRow(renderer, ROW_COLORBLIND, 'COLORBLIND MODE', getColorblindEnabled(), alpha);
     this._renderSegmentedRow(renderer, ROW_TEXT_SIZE, 'TEXT SIZE', getTextSize(), alpha);
 
+    // 0.8, not 0.6 — footerColor (#aab4d4) at 0.6 only clears ~4:1 against
+    // Config.colors.void, under WCAG AA's 4.5:1 for this 11px text; 0.8
+    // clears ~6.4:1 (same fix as AchievementsPanel's identical footer line).
     renderer.drawText(cfg.footerText, vW / 2, cfg.footerY, {
-      font: cfg.footerFont, color: cfg.footerColor, alpha: alpha * 0.6,
+      font: cfg.footerFont, color: cfg.footerColor, alpha: alpha * 0.8,
     });
   }
 

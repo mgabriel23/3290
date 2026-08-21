@@ -9831,10 +9831,14 @@ export const Config = Object.freeze({
 			trackTitleGlowBlur: 8,
 			trackTitleY: 240,
 
-			descFont: '400 15px "Courier New", monospace',
+			// 16px/24 line-height — matches Config.codex.overlay's own descFont/
+			// descLineHeight, which were themselves "bumped from 15px for
+			// legibility at real device scale"; this panel had never picked up
+			// that same fix.
+			descFont: '400 16px "Courier New", monospace',
 			descColor: "#e8ecff",
 			descY: 285,
-			descLineHeight: 22,
+			descLineHeight: 24,
 			descMaxWidth: 420,
 
 			arrowColor: "#4DEFFF",
@@ -9860,7 +9864,20 @@ export const Config = Object.freeze({
 			labelFont: '400 20px "Audiowide", "Courier New", monospace',
 			unlockedColor: "#4DFF8A",
 			currentColor: "#4DEFFF",
-			lockedColor: "#6b7899",
+			// Brightened from the plain #6b7899 Shop/MissionSelect lockedColor —
+			// same fix, same reason, and the same replacement hex as
+			// Config.dailyReward.streakStrip.futureColor: #6b7899 only clears
+			// ~4.6:1 at full alpha, so any further dimming (this pip's old flat
+			// *0.6 multiplier) drops it to ~2.3:1, well under WCAG AA's 4.5:1.
+			// #8894b8 verifies to ~6.7:1 against Config.colors.void, leaving
+			// room for lockedFrameAlpha/lockedLabelAlpha below to still pass.
+			lockedColor: "#8894b8",
+			// Same split as the streakStrip's futureIconAlpha/futureTextAlpha:
+			// the frame is decorative (WCAG 1.4.11's 3:1 floor for graphical UI
+			// objects — 0.75 clears ~4.1:1), the tier numeral is informational
+			// text (needs the stricter 4.5:1 — 0.95 clears ~6.1:1).
+			lockedFrameAlpha: 0.75,
+			lockedLabelAlpha: 0.95,
 			currentPulseSpeed: 2.4,
 			currentPulseDepth: 0.25,
 			checkLineWidth: 3,
@@ -10032,18 +10049,35 @@ export const Config = Object.freeze({
 			knobColor: "#4DEFFF",
 			knobLineWidth: 2,
 			glowBlur: 6,
-			hitPaddingY: 18, // extra vertical hit-test margin around the thin track, for a real touch target
+			// 29, not the old 18 — the old value gave a 42vp-tall hit band
+			// (trackHeight 6 + 2*18), which at this game's real device scale
+			// (~0.69-0.80x) lands at only ~29-33 CSS px, well under the WCAG
+			// 2.5.5 / Material 44 CSS px floor a slider drag really needs. 29
+			// yields a 64vp-tall band — the same hit-diameter Config.settings.
+			// button's hitRadius*2 already proves lands in the ~44-50 CSS px
+			// range across common phone widths.
+			hitPaddingY: 29,
 		}),
 		toggle: Object.freeze({
 			width: 52,
 			height: 26,
 			onColor: "#4DFF8A",
-			offColor: "#6b7899",
+			// Brightened from the plain #6b7899 Shop/MissionSelect lockedColor —
+			// same fix, same reason, and the same replacement hex as
+			// Config.dailyReward.streakStrip.futureColor / Config.achievements.
+			// pip.lockedColor: #6b7899 only clears ~4.6:1 at full alpha (the
+			// "OFF" label renders at full alpha, so it was passing, but only by
+			// a hair — any rendering/gamma variance risks dropping it under
+			// WCAG AA's 4.5:1). #8894b8 verifies to ~6.7:1 against
+			// Config.colors.void, same margin the other two fixes already rely on.
+			offColor: "#8894b8",
 			knobColor: "#e8ecff",
 			labelOnText: "ON",
 			labelOffText: "OFF",
 			font: '400 11px "Audiowide", "Courier New", monospace',
-			hitPaddingY: 18, // extra vertical hit-test margin, same convention/value as slider.hitPaddingY — the drawn 26vp height alone renders under the WCAG 24x24 CSS px touch-target floor at this game's real device scale
+			// 19, not 18 — lands the hit band at exactly 64vp (height 26 +
+			// 2*19), matching slider.hitPaddingY's own target diameter above.
+			hitPaddingY: 19,
 		}),
 		segmented: Object.freeze({
 			options: Object.freeze(["SMALL", "NORMAL", "LARGE"]),
@@ -10052,9 +10086,16 @@ export const Config = Object.freeze({
 			gap: 6,
 			legSize: 8,
 			activeColor: "#4DEFFF",
-			inactiveColor: "#6b7899",
+			// Same brightening as toggle.offColor above, same reason — this
+			// dim color renders as real text ("SMALL"/"LARGE" on the two
+			// inactive options) at full alpha, and the old #6b7899 only
+			// cleared WCAG AA by a hair.
+			inactiveColor: "#8894b8",
 			font: '400 11px "Audiowide", "Courier New", monospace',
-			hitPaddingY: 12, // see toggle.hitPaddingY's own note — same touch-target floor concern, smaller pad needed since the drawn height (30vp) starts closer to it
+			// 17, not 12 — lands the hit band at 64vp (height 30 + 2*17),
+			// matching slider/toggle's own hitPaddingY target above; the old
+			// 12 gave only ~54vp (~37-43 CSS px), still under the 44 CSS px floor.
+			hitPaddingY: 17,
 		}),
 		// Vibration durations (ms) for the two haptics hooks — Player.takeDamage
 		// (a real hit landed) and WaveManager.handleBulletHit (an enemy died).
