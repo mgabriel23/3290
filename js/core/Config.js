@@ -9866,7 +9866,7 @@ export const Config = Object.freeze({
 			progressColor: "#aab4d4",
 			progressY: 130,
 
-			// The overall "N / 33 tiers unlocked" headline — distinct from
+			// The overall "N / totalTierCount() tiers unlocked" headline — distinct from
 			// progressY's per-card page index just above it, and the whole
 			// reason this screen exists: a persistent, always-visible measure
 			// of lifetime progress, not just this one card's.

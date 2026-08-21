@@ -93,6 +93,14 @@ export const TRACKS = [
     getValue: (s) => s.bestCombo,
   },
   {
+    id: 'skillBombKills',
+    title: 'BOMBARDIER',
+    description: 'Destroy enemies using your special skill.',
+    color: Config.playerSkill.color,
+    thresholds: [30, 300, 3000],
+    getValue: (s) => s.skillBombKills,
+  },
+  {
     id: 'runsPlayed',
     title: 'VETERAN',
     description: 'Complete runs, in either mode.',
@@ -147,8 +155,8 @@ export function getTrackProgress(track, stats) {
 }
 
 /**
- * Total tiers unlocked across every track right now — the "N / 33" headline
- * count. @param {ReturnType<typeof getStats>} [stats]  reuse an already-loaded
+ * Total tiers unlocked across every track right now — the "N / totalTierCount()"
+ * headline count. @param {ReturnType<typeof getStats>} [stats]  reuse an already-loaded
  * snapshot instead of a fresh Stats read, if the caller has one handy.
  */
 export function totalUnlockedTiers(stats = getStats()) {

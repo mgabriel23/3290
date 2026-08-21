@@ -14,7 +14,11 @@
  * bucket each since the live entity's own `.type` doesn't distinguish them
  * either). `bossKills` is separate rather than a fifth family — rare,
  * high-value kills worth their own headline stat rather than folded into
- * one of the four regular families.
+ * one of the four regular families. `skillBombKills` double-counts against
+ * `totalKills`/`killsByFamily` rather than being mutually exclusive with them
+ * — a bomb kill is still a real kill (see WaveManager.triggerSkillBomb's own
+ * doc), just one Achievements.js also wants to credit toward a separate
+ * "killed via special skill" track.
  */
 import { loadJSON, saveJSON } from './Storage.js';
 
@@ -24,6 +28,7 @@ const DEFAULTS = Object.freeze({
   bossKills: 0,
   goldCollected: 0,
   powerUpsCollected: 0,
+  skillBombKills: 0,
   bestCombo: 0,
   runsPlayed: 0,
   playtimeSeconds: 0,
@@ -118,6 +123,14 @@ export function recordPowerUpsCollected(count) {
   if (count <= 0) return;
   const stats = getStats();
   stats.powerUpsCollected += count;
+  save(stats);
+}
+
+/** @param {number} count  enemies killed by a single triggerSkillBomb() call (see WaveManager.triggerSkillBomb) — never called with a fractional or per-projectile count, just the bomb's own killCount. */
+export function recordSkillBombKills(count) {
+  if (count <= 0) return;
+  const stats = getStats();
+  stats.skillBombKills += count;
   save(stats);
 }
 

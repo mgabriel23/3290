@@ -148,7 +148,7 @@ import { DrifterProjectiles } from './DrifterProjectiles.js';
 import { Particles } from './Particles.js';
 import { AudioPool } from '../core/AudioPool.js';
 import { vibrate } from '../core/Settings.js';
-import { recordKill } from '../core/Stats.js';
+import { recordKill, recordSkillBombKills } from '../core/Stats.js';
 
 // Arbitrarily large multiplier on _playerDamage used by triggerSkillBomb to
 // guarantee a one-shot kill regardless of level scaling, without needing to
@@ -1569,6 +1569,7 @@ export class WaveManager {
       this._clearEnemyProjectiles();
       this._emitSkillBombBursts();
     }
+    recordSkillBombKills(killCount); // lifetime stat for Achievements.js's skillBombKills track — see core/Stats.js
     return { killCount, hitBoss };
   }
 
