@@ -38,6 +38,15 @@
  * both routed through the same `_onBarrierHit(x, damage)` closure below,
  * with each attack source supplying its own damage value.
  *
+ * The Drifter family (drifter/sweeper/diver/weaver — FORMATION_TYPES) also
+ * gets its own spawn-side UX: reaching one of these types in the level's
+ * schedule doesn't spawn the formation immediately — `_groupWarning` first
+ * holds it for `Config.enemy.drifter.groupWarning.duration` while a pinpoint
+ * reticle (`_renderGroupWarning`) marks exactly where the WHOLE formation is
+ * about to enter (`DrifterEnemy.warningEntryPoint`), one marker per group
+ * rather than per clone, before `_spawnFormation` spawns it onto that same
+ * pre-built path. See `update()`'s spawn section and `_buildGroupWarning`.
+ *
  * A flat chance on every real kill also drops a PowerUps pickup (health
  * restore, shield restore, a temporary fire-power/fire-rate boost, or a
  * temporary full damage immunity — see Config.powerUps, PowerUps.js,
@@ -109,7 +118,7 @@
 import { Config } from '../core/Config.js';
 import { Enemy, SCOUT_HULL_PTS } from './Enemy.js';
 import { SniperEnemy } from './SniperEnemy.js';
-import { DrifterEnemy, createDrifterPath, createSweeperPath, createDiverPath, createWeaverPath, BODY_PTS as DRIFTER_BODY_PTS, TENTACLE_BASES as DRIFTER_TENTACLE_BASES } from './DrifterEnemy.js';
+import { DrifterEnemy, createDrifterPath, createSweeperPath, createDiverPath, createWeaverPath, warningEntryPoint, BODY_PTS as DRIFTER_BODY_PTS, TENTACLE_BASES as DRIFTER_TENTACLE_BASES } from './DrifterEnemy.js';
 import { BouncerEnemy } from './BouncerEnemy.js';
 import { BossEnemy } from './BossEnemy.js';
 import { SpiralBoss } from './SpiralBoss.js';
@@ -146,6 +155,7 @@ import { ElectronArcBolt } from './ElectronArcBolt.js';
 import { ElectronChains } from './ElectronChains.js';
 import { DrifterProjectiles } from './DrifterProjectiles.js';
 import { Particles } from './Particles.js';
+import { cornerBracketPath } from '../core/shapes.js';
 import { AudioPool } from '../core/AudioPool.js';
 import { vibrate } from '../core/Settings.js';
 import { recordKill, recordSkillBombKills } from '../core/Stats.js';
@@ -160,6 +170,15 @@ const SKILL_LETHAL_MULTIPLIER = 9999;
 // Which boss CLASS to construct for a given Config.bossSchedule[mode].roster
 // key — see the constructor's boss-selection lookup and _spawnNext's 'boss' branch.
 const BOSS_CLASSES = { scout1: BossEnemy, spiral: SpiralBoss, bouncerPrimal: BouncerPrimalBoss, snake: SnakeBoss, tetra: TetraBoss, nova: NovaBoss, pulsor: PulsorBoss, zigzag: ZigzagBoss, phoenix: PhoenixBoss, electron: ElectronBoss };
+
+// The "tentacle family" — DrifterEnemy.js's four path variants, spawned as a
+// whole formation in one shot (see _spawnFormation). Reaching one of these
+// types in the spawn schedule doesn't spawn immediately: it first spends
+// `Config.enemy.drifter.groupWarning.duration` on a `_groupWarning` pinpoint
+// reticle at WHERE the formation is about to enter (see update()'s spawn
+// section and _buildGroupWarning/_renderGroupWarning) — one marker for the
+// whole group, not per clone. Every other spawn type is unaffected.
+const FORMATION_TYPES = new Set(['drifter', 'sweeper', 'diver', 'weaver']);
 
 // Pre-allocated world-space hull pools — reused every frame, zero heap allocations.
 const MAX_BATCH = 20;
@@ -293,6 +312,7 @@ export class WaveManager {
 
     this._enemies = [];
     this._boss    = null; // set by _spawnNext on a boss level — see renderBossHealthBar
+    this._groupWarning = null; // pending tentacle-family formation entry marker — see _buildGroupWarning
 
     this._buildProjectilePools();
     this._buildParticlePools();
@@ -686,20 +706,39 @@ export class WaveManager {
     // When `simultaneous` is false, a new group can't start spawning until
     // every enemy from the previous group has been cleared from the screen —
     // only one enemy type is ever active at a time.
+    //
+    // A FORMATION_TYPES group (the tentacle family) doesn't spawn the instant
+    // its turn comes up: `_groupWarning` holds it for one warning beat first
+    // (see _buildGroupWarning/_renderGroupWarning) so the player sees WHERE
+    // the whole formation is about to enter before it does.
     if (!this._allSpawned) {
-      this._spawnTimer -= dt;
-      if (this._spawnTimer <= 0 && this._spawnIdx < this._totalToSpawn) {
-        const group = this._groupForIdx(this._spawnIdx);
-        const groupChanged = this._spawnIdx > 0 && group !== this._groupForIdx(this._spawnIdx - 1);
-        const simultaneous = this._waveCfg.simultaneous ?? this._wavesCfg.simultaneous ?? true;
-        const blocked = simultaneous === false && groupChanged && this._enemies.length > 0;
-
-        if (!blocked) {
-          this._spawnNext();
+      if (this._groupWarning) {
+        this._groupWarning.age += dt;
+        if (this._groupWarning.age >= this._groupWarning.duration) {
+          this._spawnFormation(this._groupWarning.type, this._groupWarning.path);
+          this._groupWarning = null;
           const nextGroup = this._groupForIdx(this._spawnIdx);
           this._spawnTimer = nextGroup ? nextGroup.spawnInterval : 1;
-        } else {
-          this._spawnTimer = 0.25; // recheck shortly until the screen clears
+        }
+      } else {
+        this._spawnTimer -= dt;
+        if (this._spawnTimer <= 0 && this._spawnIdx < this._totalToSpawn) {
+          const group = this._groupForIdx(this._spawnIdx);
+          const groupChanged = this._spawnIdx > 0 && group !== this._groupForIdx(this._spawnIdx - 1);
+          const simultaneous = this._waveCfg.simultaneous ?? this._wavesCfg.simultaneous ?? true;
+          const blocked = simultaneous === false && groupChanged && this._enemies.length > 0;
+
+          if (!blocked) {
+            if (FORMATION_TYPES.has(group?.type)) {
+              this._groupWarning = this._buildGroupWarning(group.type);
+            } else {
+              this._spawnNext();
+              const nextGroup = this._groupForIdx(this._spawnIdx);
+              this._spawnTimer = nextGroup ? nextGroup.spawnInterval : 1;
+            }
+          } else {
+            this._spawnTimer = 0.25; // recheck shortly until the screen clears
+          }
         }
       }
     }
@@ -793,6 +832,7 @@ export class WaveManager {
     this._renderEngineCores(renderer);
     this._renderSniperExtras(renderer);
     this._renderIndividualEnemies(renderer);
+    this._renderGroupWarning(renderer);
     this._renderExplosions(renderer);
   }
 
@@ -1854,30 +1894,13 @@ export class WaveManager {
       return;
     }
 
-    if (type === 'drifter' || type === 'sweeper' || type === 'diver' || type === 'weaver') {
-      const cfg = Config.enemy.drifter;
-      // 'drifter' = variety #1 (loop path), 'sweeper' = #2 (rows),
-      // 'diver' = #3 (wedge), 'weaver' = #4 (sine descent) — each config
-      // type spawns only that variety.
-      let variant;
-      if (type === 'sweeper') variant = 2;
-      else if (type === 'diver') variant = 3;
-      else if (type === 'weaver') variant = 4;
-      else variant = 1;
-
-      const path = variant === 2 ? createSweeperPath()
-                  : variant === 3 ? createDiverPath()
-                  : variant === 4 ? createWeaverPath()
-                  : createDrifterPath();
-      const formationSize = variant === 2 ? cfg.sweeper.formationSize
-                           : variant === 3 ? cfg.diver.formationSize
-                           : variant === 4 ? cfg.weaver.formationSize
-                           : cfg.formationSize;
-      const healthBonus = this._healthBonus(cfg);
-      for (let lane = 0; lane < formationSize; lane++) {
-        this._enemies.push(new DrifterEnemy(path, lane, healthBonus));
-      }
-      this._advanceSpawnIndex();
+    if (FORMATION_TYPES.has(type)) {
+      // Real gameplay never reaches this branch — WaveManager.update always
+      // routes a FORMATION_TYPES group through a _groupWarning first (see its
+      // own doc), which spawns via _spawnFormation directly using the SAME
+      // path the warning pointed at. Kept here as a direct fallback so
+      // _spawnNext stays correct on its own for any other caller.
+      this._spawnFormation(type, this._createFormationPath(type));
       return;
     }
 
@@ -1893,6 +1916,88 @@ export class WaveManager {
       : new Enemy(spawnX, restX, restY, type, healthBonus);
     this._enemies.push(enemy);
     this._advanceSpawnIndex();
+  }
+
+  /** 'drifter' = variety #1 (loop path), 'sweeper' = #2 (rows), 'diver' = #3 (wedge), 'weaver' = #4 (sine descent) — see DrifterEnemy.js's own create*Path docs. */
+  _createFormationPath(type) {
+    if (type === 'sweeper') return createSweeperPath();
+    if (type === 'diver')   return createDiverPath();
+    if (type === 'weaver')  return createWeaverPath();
+    return createDrifterPath();
+  }
+
+  /**
+   * Spawns every clone of one tentacle-family formation along the given
+   * (already-built) shared `path`. Split out from `_spawnNext` so
+   * `_buildGroupWarning` can build the path — and therefore know exactly
+   * where the formation will enter — a full `groupWarning.duration` before
+   * any clone actually exists, and this method spawns onto that SAME path
+   * once the warning elapses (see update()'s spawn section).
+   */
+  _spawnFormation(type, path) {
+    const cfg = Config.enemy.drifter;
+    const formationSize = type === 'sweeper' ? cfg.sweeper.formationSize
+                         : type === 'diver'   ? cfg.diver.formationSize
+                         : type === 'weaver'  ? cfg.weaver.formationSize
+                         : cfg.formationSize;
+    const healthBonus = this._healthBonus(cfg);
+    for (let lane = 0; lane < formationSize; lane++) {
+      this._enemies.push(new DrifterEnemy(path, lane, healthBonus));
+    }
+    this._advanceSpawnIndex();
+  }
+
+  /**
+   * Builds the shared path for a tentacle-family group UP FRONT (before any
+   * clone exists) so the warning reticle and the formation it precedes point
+   * at and then appear at the exact same place — plus the on-screen pinpoint
+   * (DrifterEnemy.warningEntryPoint) and this variety's own hull color (so
+   * the reticle itself hints which of the four is inbound) for
+   * `_renderGroupWarning`.
+   */
+  _buildGroupWarning(type) {
+    const cfg  = Config.enemy.drifter;
+    const path = this._createFormationPath(type);
+    const { x, y } = warningEntryPoint(path);
+    const color = type === 'sweeper' ? cfg.sweeper.color
+                : type === 'diver'   ? cfg.diver.color
+                : type === 'weaver'  ? cfg.weaver.color
+                : cfg.color;
+    return { type, path, x, y, color, age: 0, duration: cfg.groupWarning.duration };
+  }
+
+  /**
+   * `_groupWarning`'s reticle — four corner brackets (the same
+   * `cornerBracketPath` motif TutorialScene's hint highlight uses to point
+   * at a UI element) growing then shrinking back fully closed
+   * `groupWarning.pulseCount` times (each peak a little tighter than the
+   * last — the `envelope` term) before the formation actually spawns, so the
+   * marker reads as a deliberate, repeating "locking on" telegraph instead
+   * of a single quick flash. One reticle for the whole formation, never per
+   * clone. A fast alpha flicker (`flickerSpeed`/`flickerDepth`) is layered on
+   * top, independent of this slower size pulsing.
+   */
+  _renderGroupWarning(renderer) {
+    const w = this._groupWarning;
+    if (!w) return;
+    const cfg      = Config.enemy.drifter.groupWarning;
+    const t        = Math.min(1, w.age / w.duration);
+    const fadeIn   = Math.min(1, w.age * cfg.fadeInSpeed);
+    const flicker  = 1 - cfg.flickerDepth * (0.5 + 0.5 * Math.sin(w.age * cfg.flickerSpeed));
+    const envelope  = 1 - t; // shrinks each pulse's peak over time, reaching 0 (fully closed) exactly as the formation spawns
+    const oscillate = 0.5 + 0.5 * Math.cos(t * cfg.pulseCount * Math.PI * 2); // 1 (big) at the start of each pulse, 0 (small) at its trough
+    const spread   = cfg.spread * envelope * oscillate;
+    const half     = cfg.size + spread;
+
+    renderer.strokePaths([
+      cornerBracketPath(w.x - half, w.y - half,  1,  1, cfg.legSize),
+      cornerBracketPath(w.x + half, w.y - half, -1,  1, cfg.legSize),
+      cornerBracketPath(w.x + half, w.y + half, -1, -1, cfg.legSize),
+      cornerBracketPath(w.x - half, w.y + half,  1, -1, cfg.legSize),
+    ], {
+      color: w.color, lineWidth: cfg.lineWidth, glowBlur: cfg.glowBlur, glowColor: w.color,
+      alpha: fadeIn * flicker, singleStroke: true,
+    });
   }
 
   /** Bump the spawn cursor and flip `_allSpawned` once every group has been spawned. */

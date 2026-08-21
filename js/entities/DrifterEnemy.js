@@ -245,6 +245,25 @@ function sampleWeaverPath(p, dist) {
   return { x, y, heading: Math.atan2(dx / len, -dy / len) };
 }
 
+/**
+ * The on-screen point where an about-to-spawn formation will first become
+ * visible — used by WaveManager to place a pre-spawn warning reticle
+ * (Config.enemy.drifter.groupWarning) that pinpoints where the WHOLE
+ * formation is about to enter, not any one clone's eventual position. Each
+ * variant's `create*Path` above already picks a fixed entry edge/corner/
+ * column for the whole formation to share, so this just reads that same
+ * value back out of `path` and clamps it `edgeMargin` inside the screen so
+ * the reticle itself isn't clipped by the edge it's pointing at.
+ */
+export function warningEntryPoint(path) {
+  const { width: vW } = Config.virtual;
+  const m = Config.enemy.drifter.groupWarning.edgeMargin;
+  if (path.variant === 2) return { x: m, y: path.startY };  // sweeper — enters at the left edge, row startY
+  if (path.variant === 3) return { x: path.x, y: m };       // diver — fixed column, falls from above
+  if (path.variant === 4) return { x: path.baseX, y: m };   // weaver — sways around baseX, descends from above
+  return { x: path.dir.x > 0 ? m : vW - m, y: m };           // drifter — diagonal entry from a top corner
+}
+
 export class DrifterEnemy {
   /**
    * @param {ReturnType<typeof createDrifterPath>} path  shared by the whole formation

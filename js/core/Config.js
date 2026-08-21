@@ -4306,6 +4306,33 @@ export const Config = Object.freeze({
 			tentacleGlowBlur: 6,
 			lashGlowBlur: 10,
 
+			// One pinpoint reticle marking WHERE a whole formation (this variety
+			// or sweeper/diver/weaver) is about to enter, shown for `duration`
+			// seconds before that formation actually spawns — one marker per
+			// GROUP, not per clone. See DrifterEnemy.warningEntryPoint (the
+			// on-screen point each variant's path enters from) and
+			// WaveManager._buildGroupWarning/_renderGroupWarning. Shared by all
+			// four varieties — only the reticle's color varies (each variety's
+			// own `color` field above/below).
+			groupWarning: Object.freeze({
+				// Long enough to read as a deliberate telegraph rather than a
+				// sudden flash — `pulseCount` full grow-then-shrink beats play
+				// out across this whole window before the formation spawns, so
+				// this needs real room (unlike Config.enemy.sniper.warningDuration's
+				// single 0.7s beat, which only has to cover one flash).
+				duration: 2.0,
+				pulseCount: 2, // how many times the reticle visibly grows then shrinks back closed before the formation actually spawns — see _renderGroupWarning's envelope × oscillation math; each successive peak is a little tighter than the last, reading as "closing in," not a flat repeat
+				edgeMargin: 30, // vp inset from the raw entry point so the reticle itself is never clipped by the edge it's pointing at
+				size: 14, // vp — resting half-size of the square reticle at each pulse's fully-closed trough (and its final state, right as the formation spawns)
+				spread: 40, // vp — extra outward offset at each pulse's peak, shrinking toward 0 over `duration` (see `envelope` in _renderGroupWarning) so the peaks themselves visibly tighten pulse over pulse
+				legSize: 12, // vp — corner-bracket leg length, same motif as Config.tutorial's highlightCornerSize
+				lineWidth: 2.5,
+				glowBlur: 10,
+				fadeInSpeed: 6, // × age — matches Config.enemy.sniper.warningFadeInSpeed
+				flickerSpeed: 5, // rad/sec — fast alpha flicker layered on top of the (slower) size pulsing above, faster than Config.tutorial's calm 2.6, reads as urgent/energized
+				flickerDepth: 0.35,
+			}),
+
 			// Path-following formation
 			formationSize: 8, // clones per formation, conga-line
 			spacing: 50, // vp along the path between trailing clones
