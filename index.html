@@ -71,6 +71,19 @@
     <div id="sr-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
   </div>
 
+  <!-- "Rotate your device" overlay — always in the DOM, shown only via the
+       CSS media query in components/_orientation-lock.css (touch device +
+       landscape). Sibling of #game-stage, not inside it, so it covers the
+       full viewport rather than being capped by .app's letterboxed width. -->
+  <div class="orientation-lock" role="alert">
+    <svg class="orientation-lock__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <rect x="6" y="2" width="12" height="20" rx="2" />
+      <line x1="10" y1="19" x2="14" y2="19" />
+    </svg>
+    <p class="orientation-lock__title">Rotate Your Device</p>
+    <p class="orientation-lock__subtitle">Space Shooter is best played in portrait mode. Please rotate your device to continue.</p>
+  </div>
+
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

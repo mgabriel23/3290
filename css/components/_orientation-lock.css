@@ -1,0 +1,63 @@
+/* components/_orientation-lock.css — "rotate your device" overlay.
+   This game is authored against a fixed 9:16 portrait virtual resolution
+   (Config.virtual) and has no landscape layout at all, so rather than
+   letterboxing into something unplayably small/wide, we block play outright
+   and ask for portrait back. There's no reliable cross-browser orientation
+   *lock* API (Screen Orientation API's `lock()` needs Fullscreen and isn't
+   implemented in Safari/iOS at all), so this is a CSS-only overlay instead:
+   always present in the DOM, invisible until the media query below matches. */
+.orientation-lock {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 32px;
+  text-align: center;
+  background: var(--void);
+}
+
+.orientation-lock__icon {
+  width: 72px;
+  height: 72px;
+  color: #4defff; /* Config.player.color's electric-cyan neon, kept in sync by hand like --void */
+  filter: drop-shadow(0 0 8px rgba(77, 239, 255, 0.6));
+  animation: orientation-lock-rotate 1.8s ease-in-out infinite;
+}
+
+.orientation-lock__title {
+  margin: 0;
+  font-family: 'Audiowide', sans-serif;
+  font-size: 20px;
+  letter-spacing: 0.04em;
+  color: #4defff;
+  text-shadow: 0 0 10px rgba(77, 239, 255, 0.5);
+}
+
+.orientation-lock__subtitle {
+  margin: 0;
+  max-width: 32ch;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #a9c7cf;
+}
+
+@keyframes orientation-lock-rotate {
+  0%, 15% { transform: rotate(0deg); }
+  45%, 65% { transform: rotate(-90deg); }
+  85%, 100% { transform: rotate(0deg); }
+}
+
+/* Only mobile/touch devices actually held in landscape: `hover: none` +
+   `pointer: coarse` excludes desktop browser windows (which have no
+   orientation to "rotate"), so resizing a desktop window wide never
+   triggers this — only a real touch device tipped sideways does. */
+@media (orientation: landscape) and (hover: none) and (pointer: coarse) {
+  .orientation-lock {
+    display: flex;
+  }
+}
