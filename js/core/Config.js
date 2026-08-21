@@ -9441,6 +9441,13 @@ export const Config = Object.freeze({
 		margin: 20, // virtual px from screen edges to the panel anchor corner
 		labelFont: '400 12px "Audiowide", "Courier New", monospace', // bumped from 10px for legibility at real device scale
 		labelColor: "#aab4d4",
+		// Small, cheap glow so SCORE/GOLD/BEST/SHOP hold a crisp edge against a
+		// busy starfield or a bright explosion behind them — previously these
+		// labels had NO glow at all (only the big value line did), which read
+		// as flat/washed-out next to everything else in the game's neon
+		// language. Deliberately much smaller than valueGlowBlur so the value
+		// line still reads as the visually louder, primary number.
+		labelGlowBlur: 3,
 		valueFont: '400 20px "Audiowide", "Courier New", monospace',
 		valueColor: "#4DEFFF",
 		valueGlowBlur: 6, // reduced from 8 — 44% cheaper shadow pass (blur cost ∝ radius²)
@@ -9457,6 +9464,7 @@ export const Config = Object.freeze({
 		combo: Object.freeze({
 			font: '400 12px "Audiowide", "Courier New", monospace',
 			color: "#FF7A45", // warm "hot streak" orange — distinct from every other HUD/pickup color in the game
+			glowBlur: 6, // matches valueGlowBlur's weight — a live streak deserves the same visual pop as the score/gold numbers, not flat text
 			offsetY: 80, // vp below the panel's margin anchor — 18vp under the BEST line (margin+62)
 		}),
 
@@ -9468,6 +9476,13 @@ export const Config = Object.freeze({
 		 * edge-anchored. Low health reuses Config.player.lowHealth's
 		 * color/threshold so the bar and the ship's own hull pulse read as
 		 * one consistent warning cue.
+		 *
+		 * The fill renders as `segmentCount` discrete blocks (a chunky
+		 * "shield gauge" look, same idea as the segmented health/ammo bars in
+		 * most sci-fi HUDs) instead of one continuous rectangle, plus a small
+		 * glow and two short chrome end-caps (see HUD._initGeometry) tying it
+		 * into the SCORE/GOLD panels' own L-bracket chrome — a deliberately
+		 * modest upgrade from the old flat, glow-less bar, not a full redesign.
 		 */
 		health: Object.freeze({
 			x: 270, // vp — screen-center, matches the button row above it
@@ -9482,12 +9497,30 @@ export const Config = Object.freeze({
 			// pulse also kicks in. A graduated warning instead of a sudden binary
 			// flip, since health is the single most important stat on screen.
 			cautionThresholdRatio: 0.5,
+
+			// Fill segmentation — 10 blocks read as an intuitive "roughly N/10
+			// health" gauge at a glance, same legibility idea as a 10-pip meter.
+			// At least 1 segment always stays lit while health > 0 (see
+			// HUD._renderHealthBar) so a sliver of health never reads as an
+			// all-dark, "already dead" bar.
+			segmentCount: 10,
+			segmentGap: 2, // vp between segments
+			glowBlur: 5, // the old fill had none at all — this is what mainly read as "plain"
+
+			// Short vertical chrome end-caps at the bar's left/right edges (see
+			// HUD._initGeometry) — drawn in the HUD's own chromeColor, folded into
+			// the same strokePaths call as the SCORE/GOLD L-brackets so this costs
+			// zero extra shadow passes. Purely a framing accent, independent of
+			// the fill's own health-ramp color.
+			endCapExtend: 4, // vp the cap extends beyond the bar's top/bottom edge
+
 			// Bumped from 9px — this renders the actual "N / max" numeric readout,
 			// not a small caption, so it needs to be legible at real device scale
 			// (Config.playbackControls' own comment has the CSS-px math this was
 			// checked against).
 			labelFont: '400 13px "Audiowide", "Courier New", monospace',
 			labelColor: "#aab4d4",
+			labelGlowBlur: 4, // the most important number on screen had no glow at all before — brought in line with valueGlowBlur's treatment of SCORE/GOLD
 
 			// Small pulsing "!" beside the bar, only while low — same glowing-
 			// glyph language SniperEnemy's own warning marker already uses
@@ -9588,7 +9621,8 @@ export const Config = Object.freeze({
 			color: "#4DEFFF",
 			lineWidth: 2,
 			glowBlur: 7,
-			font: '400 22px "Audiowide", "Courier New", monospace', // bumped from 18px to match the larger circle
+			// Vector "X" glyph (see shapes.js's xMarkPath) replacing the old "✕" text glyph.
+			closeIconSize: 9,
 		}),
 
 		// The ship renders at its real in-game silhouette, centered in the
@@ -9677,7 +9711,11 @@ export const Config = Object.freeze({
 			color: "#4DEFFF",
 			lineWidth: 2,
 			glowBlur: 7,
-			font: '400 23px "Audiowide", "Courier New", monospace',
+			// Vector "?"/"X" glyph (see shapes.js's questionMarkPath/xMarkPath)
+			// replacing the old "?"/"✕" text glyphs — see
+			// EnemyCodex._renderButton's own doc.
+			questionSize: 13,
+			closeIconSize: 9,
 			pulseSpeed: 2.0, // rad/sec — same breathing shape as the title screen's PLAY button
 			pulseDepth: 0.3,
 		}),
@@ -9731,6 +9769,11 @@ export const Config = Object.freeze({
 			descY: 452,
 			descLineHeight: 24,
 			descMaxWidth: 420,
+			// statY (548) - descY (452) = 96 = 4 lines' worth of descLineHeight —
+			// the number of wrapped lines the static gap between them was tuned
+			// to fit before EnemyCodex._renderOverlay started pushing statY/
+			// rewardY down dynamically past this many lines (see that call site).
+			descBaselineLines: 4,
 
 			statFont: '400 14px "Audiowide", "Courier New", monospace',
 			statColor: "#4DEFFF",
@@ -9753,7 +9796,11 @@ export const Config = Object.freeze({
 			footerFont: '400 11px "Audiowide", "Courier New", monospace',
 			footerColor: "#aab4d4",
 			footerY: 780,
-			footerText: "TAP ARROWS TO BROWSE · TAP ? TO CLOSE",
+			// "TAP X TO CLOSE", not "TAP ? TO CLOSE" — while this overlay is open,
+			// the toggle button itself is showing the X-mark icon (see
+			// EnemyCodex._renderButton), not the "?" glyph, so the hint needs to
+			// name the icon actually on screen.
+			footerText: "TAP ARROWS TO BROWSE · TAP X TO CLOSE",
 		}),
 	}),
 
@@ -9952,7 +9999,10 @@ export const Config = Object.freeze({
 			color: "#4DEFFF",
 			lineWidth: 2,
 			glowBlur: 7,
-			font: '400 20px "Audiowide", "Courier New", monospace',
+			// Vector speaker glyph (see shapes.js's speakerPath/speakerMutedPath)
+			// replacing the old "🔊"/"🔇" text glyphs — see
+			// PlaybackControls._renderButton's own doc.
+			iconSize: 13,
 			pulseSpeed: 2.0,
 			pulseDepth: 0.3,
 		}),
@@ -9963,7 +10013,9 @@ export const Config = Object.freeze({
 			color: "#4DEFFF",
 			lineWidth: 2,
 			glowBlur: 7,
-			font: '400 20px "Audiowide", "Courier New", monospace',
+			// Vector play/pause glyph (see shapes.js's playPath/pausePath)
+			// replacing the old "▶"/"II" text glyphs.
+			iconSize: 13,
 			pulseSpeed: 2.0,
 			pulseDepth: 0.3,
 		}),
@@ -10154,8 +10206,10 @@ export const Config = Object.freeze({
 		x: 490,
 		y: 860,
 		radius: 26,
-		glyph: "💥",
-		font: '400 24px "Audiowide", "Courier New", monospace',
+		// Vector burst glyph (see shapes.js's burstPath) replacing the old "💥"
+		// text glyph — see PlayerSkill.render's own doc.
+		iconOuterR: 14,
+		iconInnerR: 6,
 		// Warm red-orange — reads as "offensive/dangerous action", distinct
 		// from every other UI accent (cyan HUD chrome, gold fireBoost,
 		// ice-white invincible).

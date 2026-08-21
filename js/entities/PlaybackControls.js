@@ -16,6 +16,7 @@
  */
 import { Config } from '../core/Config.js';
 import { isMuted, toggleMuted } from '../core/AudioSettings.js';
+import { speakerPath, speakerMutedPath, playPath, pausePath } from '../core/shapes.js';
 
 export class PlaybackControls {
   constructor() {
@@ -58,17 +59,31 @@ export class PlaybackControls {
 
   render(renderer) {
     if (this._paused) this._renderOverlay(renderer);
-    this._renderButton(renderer, Config.playbackControls.muteButton, isMuted() ? '🔇' : '🔊');
-    this._renderButton(renderer, Config.playbackControls.pauseButton, this._paused ? '▶' : 'II');
+    const muteCfg = Config.playbackControls.muteButton;
+    const pauseCfg = Config.playbackControls.pauseButton;
+    this._renderButton(renderer, muteCfg, isMuted()
+      ? speakerMutedPath(muteCfg.x, muteCfg.y, muteCfg.iconSize)
+      : speakerPath(muteCfg.x, muteCfg.y, muteCfg.iconSize));
+    this._renderButton(renderer, pauseCfg, this._paused
+      ? [playPath(pauseCfg.x, pauseCfg.y, pauseCfg.iconSize)]
+      : pausePath(pauseCfg.x, pauseCfg.y, pauseCfg.iconSize));
   }
 
-  _renderButton(renderer, cfg, glyph) {
+  /**
+   * Vector icon (see shapes.js's speakerPath/speakerMutedPath/playPath/
+   * pausePath) instead of the old "🔊"/"🔇"/"▶"/"II" glyphs — "🔊"/"🔇" in
+   * particular are full-color platform emoji that can't be recolored or
+   * glowed, so they always clashed with the game's stroke-only neon icon
+   * language (same reasoning as AchievementsPanel/SettingsPanel's own
+   * trophy/gear icon swap — see shapes.js's trophyPath doc).
+   */
+  _renderButton(renderer, cfg, iconPaths) {
     const pulse = 1 - cfg.pulseDepth * (0.5 + 0.5 * Math.sin(this._age * cfg.pulseSpeed));
     renderer.strokeCircle(cfg.x, cfg.y, cfg.radius, {
       color: cfg.color, lineWidth: cfg.lineWidth, glowBlur: cfg.glowBlur, glowColor: cfg.color, alpha: pulse,
     });
-    renderer.drawText(glyph, cfg.x, cfg.y, {
-      font: cfg.font, color: cfg.color, alpha: pulse,
+    renderer.strokePaths(iconPaths, {
+      color: cfg.color, lineWidth: cfg.lineWidth, glowBlur: cfg.glowBlur, glowColor: cfg.color, alpha: pulse, lineCap: 'round',
     });
   }
 
@@ -81,7 +96,7 @@ export class PlaybackControls {
     renderer.drawText('PAUSED', cx, cy, {
       font: cfg.titleFont, color: cfg.titleColor, glowBlur: cfg.titleGlowBlur, glowColor: cfg.titleColor,
     });
-    renderer.drawText('TAP ⏸ TO RESUME', cx, cy + cfg.hintOffsetY, {
+    renderer.drawText('TAP PAUSE TO RESUME', cx, cy + cfg.hintOffsetY, {
       font: cfg.hintFont, color: cfg.hintColor,
     });
   }

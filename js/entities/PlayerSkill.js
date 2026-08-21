@@ -30,6 +30,7 @@
  * same as it always has.
  */
 import { Config } from '../core/Config.js';
+import { burstPath } from '../core/shapes.js';
 
 export class PlayerSkill {
   /**
@@ -69,7 +70,12 @@ export class PlayerSkill {
     return dx * dx + dy * dy <= cfg.radius * cfg.radius;
   }
 
-  /** @param {import('../core/Renderer.js').Renderer} renderer */
+  /**
+   * @param {import('../core/Renderer.js').Renderer} renderer
+   *
+   * The ready-state icon is a vector burst (see shapes.js's burstPath)
+   * instead of the old "💥" text glyph — see that function's own doc.
+   */
   render(renderer) {
     const cfg = Config.playerSkill;
     if (this.ready) {
@@ -77,8 +83,8 @@ export class PlayerSkill {
       renderer.strokeCircle(cfg.x, cfg.y, cfg.radius, {
         color: cfg.color, lineWidth: cfg.lineWidth, glowBlur: cfg.glowBlur, glowColor: cfg.color, alpha: pulse,
       });
-      renderer.drawText(cfg.glyph, cfg.x, cfg.y, {
-        font: cfg.font, color: cfg.color, alpha: pulse,
+      renderer.strokePaths([burstPath(cfg.x, cfg.y, cfg.iconOuterR, cfg.iconInnerR)], {
+        color: cfg.color, lineWidth: cfg.lineWidth, glowBlur: cfg.glowBlur, glowColor: cfg.color, alpha: pulse, lineCap: 'round',
       });
     } else {
       renderer.strokeCircle(cfg.x, cfg.y, cfg.radius, {

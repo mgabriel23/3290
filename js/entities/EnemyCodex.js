@@ -29,7 +29,7 @@ import { DrifterEnemy, createDrifterPath, createSweeperPath, createDiverPath, cr
 import { BouncerEnemy } from './BouncerEnemy.js';
 import { TetraEnemy } from './TetraEnemy.js';
 import { wrapText } from '../core/textLayout.js';
-import { cornerBracketPath } from '../core/shapes.js';
+import { cornerBracketPath, questionMarkPath, xMarkPath } from '../core/shapes.js';
 import { playButtonClick } from '../core/UiSound.js';
 
 // --- Preview instances --------------------------------------------------
@@ -254,15 +254,26 @@ export class EnemyCodex {
     this._renderButton(renderer);
   }
 
-  /** Always drawn, on top of everything (including the overlay) — the same button toggles both open and closed. */
+  /**
+   * Always drawn, on top of everything (including the overlay) — the same
+   * button toggles both open and closed. Vector "?"/"X" glyph (see
+   * shapes.js's questionMarkPath/xMarkPath) instead of the old "?"/"✕" text
+   * glyphs, so it renders through the same stroke/glow pipeline as every
+   * other button icon in the game (same reasoning as AchievementsPanel/
+   * SettingsPanel's own trophy/gear icon swap — see shapes.js's trophyPath
+   * doc).
+   */
   _renderButton(renderer) {
     const cfg = Config.codex.button;
     const pulse = 1 - cfg.pulseDepth * (0.5 + 0.5 * Math.sin(this._age * cfg.pulseSpeed));
     renderer.strokeCircle(cfg.x, cfg.y, cfg.radius, {
       color: cfg.color, lineWidth: cfg.lineWidth, glowBlur: cfg.glowBlur, glowColor: cfg.color, alpha: pulse,
     });
-    renderer.drawText(this._open ? '✕' : '?', cfg.x, cfg.y, {
-      font: cfg.font, color: cfg.color, alpha: pulse,
+    const iconPaths = this._open
+      ? xMarkPath(cfg.x, cfg.y, cfg.closeIconSize)
+      : questionMarkPath(cfg.x, cfg.y, cfg.questionSize);
+    renderer.strokePaths(iconPaths, {
+      color: cfg.color, lineWidth: cfg.lineWidth, glowBlur: cfg.glowBlur, glowColor: cfg.color, alpha: pulse, lineCap: 'round',
     });
   }
 
@@ -298,19 +309,32 @@ export class EnemyCodex {
       });
     }
 
+    // statY/rewardY assume a description up to `descBaselineLines` lines
+    // tall; entries whose wrapped text runs longer (e.g. Tetra's, the
+    // longest in the roster) push both rows down by the overflow so the
+    // description's last line can never collide with the HP/reward text
+    // underneath it, regardless of how long a future entry's copy gets.
+    const descOverflow = Math.max(0, lines.length - cfg.descBaselineLines) * cfg.descLineHeight;
+    const statY = cfg.statY + descOverflow;
+    const rewardY = cfg.rewardY + descOverflow;
+
     const hpText = item.hpPerLevel > 0 ? `HP ${item.hp} (+${item.hpPerLevel}/level)` : `HP ${item.hp}`;
-    renderer.drawText(hpText, vW / 2, cfg.statY, {
+    renderer.drawText(hpText, vW / 2, statY, {
       font: cfg.statFont, color: cfg.statColor, alpha,
     });
-    renderer.drawText(`${item.points} PTS  ·  ${item.gold} GOLD`, vW / 2, cfg.rewardY, {
+    renderer.drawText(`${item.points} PTS  ·  ${item.gold} GOLD`, vW / 2, rewardY, {
       font: cfg.rewardFont, color: cfg.rewardColor, alpha: alpha * 0.85,
     });
 
     this._renderArrow(renderer, -1, alpha);
     this._renderArrow(renderer, 1, alpha);
 
+    // footerAlpha (0.7, not the 0.85 tag/reward text use) keeps this hint
+    // visually secondary while still clearing WCAG AA's 4.5:1 contrast
+    // minimum for small text against the void background — the old 0.6
+    // landed at ~4.0:1, just under it.
     renderer.drawText(cfg.footerText, vW / 2, cfg.footerY, {
-      font: cfg.footerFont, color: cfg.footerColor, alpha: alpha * 0.6,
+      font: cfg.footerFont, color: cfg.footerColor, alpha: alpha * 0.7,
     });
   }
 

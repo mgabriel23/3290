@@ -81,6 +81,27 @@ export function starPath(cx, cy, outerR, innerR) {
 }
 
 /**
+ * An 8-spike jagged burst centered at (cx, cy), alternating `outerR`/`innerR`
+ * radii per vertex — same alternating-radius construction as `starPath` but
+ * with more spikes and deeper valleys for a denser, more explosive
+ * silhouette that reads as "blast" rather than "star." Used by PlayerSkill's
+ * bomb button in its ready state, replacing the old "💥" text glyph (a
+ * full-color platform emoji that can't be recolored or glowed, same problem
+ * as every other emoji glyph this file's helpers have replaced — see
+ * `trophyPath`'s own doc).
+ */
+export function burstPath(cx, cy, outerR, innerR) {
+  const spikes = 8;
+  const points = [];
+  for (let i = 0; i < spikes * 2; i++) {
+    const r = i % 2 === 0 ? outerR : innerR;
+    const a = (Math.PI / spikes) * i - Math.PI / 2;
+    points.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
+  }
+  return { points, closed: true };
+}
+
+/**
  * A small heartbeat/ECG pulse trace centered at (cx, cy), spanning roughly
  * ±d — reads as "life restored," distinct from every other HUD/PowerUps
  * icon glyph. Used by GameplayScene's REVIVE button medallion.
@@ -183,11 +204,129 @@ export function giftPath(cx, cy, d) {
  * line paths. Used by SettingsPanel/AchievementsPanel's toggle buttons in
  * their open state, replacing the old "✕" text glyph so the close icon
  * renders through the same stroke/glow pipeline as the gear/trophy it
- * replaces, at a consistent visual weight.
+ * replaces, at a consistent visual weight. Also used by EnemyCodex's own
+ * toggle button (open state) and Shop's close button, for the same reason.
  */
 export function xMarkPath(cx, cy, d) {
   return [
     { points: [[cx - d, cy - d], [cx + d, cy + d]], closed: false },
     { points: [[cx - d, cy + d], [cx + d, cy - d]], closed: false },
   ];
+}
+
+/**
+ * A speaker glyph (box + horn, one closed hexagon path) plus two open
+ * "waves" arcing off its mouth, centered at (cx, cy) spanning roughly ±1.05d
+ * horizontally / ±0.85d vertically — the universal "sound is on" icon.
+ * Replaces PlaybackControls' old "🔊" text glyph (a full-color platform
+ * emoji, same problem as the old "⚙"/"🏆" glyphs `gearPath`/`trophyPath`
+ * replaced — see their own docs) so mute/unmute renders through the same
+ * stroke-only neon pipeline as every other button icon in the game. Waves
+ * are straight-line 3-point polylines (this renderer has no arc-stroke
+ * primitive for arbitrary paths — see Renderer.strokePaths) rather than true
+ * curves, same "polyline approximates a curve" approach as `heartbeatPath`.
+ * See `speakerMutedPath` for the muted counterpart sharing the same body.
+ */
+export function speakerPath(cx, cy, d) {
+  const body = {
+    points: [
+      [cx - d, cy - d * 0.28],
+      [cx - d * 0.32, cy - d * 0.28],
+      [cx + d * 0.32, cy - d * 0.85],
+      [cx + d * 0.32, cy + d * 0.85],
+      [cx - d * 0.32, cy + d * 0.28],
+      [cx - d, cy + d * 0.28],
+    ],
+    closed: true,
+  };
+  const waveNear = {
+    points: [[cx + d * 0.55, cy - d * 0.35], [cx + d * 0.72, cy], [cx + d * 0.55, cy + d * 0.35]],
+    closed: false,
+  };
+  const waveFar = {
+    points: [[cx + d * 0.78, cy - d * 0.62], [cx + d * 1.05, cy], [cx + d * 0.78, cy + d * 0.62]],
+    closed: false,
+  };
+  return [body, waveNear, waveFar];
+}
+
+/**
+ * Same speaker body as `speakerPath`, with the sound waves swapped for a
+ * small "X" over the horn's mouth — the muted counterpart, replacing
+ * PlaybackControls' old "🔇" text glyph. Deliberately reuses the exact body
+ * shape so toggling mute reads as "the waves became an X," not two
+ * unrelated icons.
+ */
+export function speakerMutedPath(cx, cy, d) {
+  const body = {
+    points: [
+      [cx - d, cy - d * 0.28],
+      [cx - d * 0.32, cy - d * 0.28],
+      [cx + d * 0.32, cy - d * 0.85],
+      [cx + d * 0.32, cy + d * 0.85],
+      [cx - d * 0.32, cy + d * 0.28],
+      [cx - d, cy + d * 0.28],
+    ],
+    closed: true,
+  };
+  const x1 = { points: [[cx + d * 0.5, cy - d * 0.32], [cx + d * 0.95, cy + d * 0.32]], closed: false };
+  const x2 = { points: [[cx + d * 0.5, cy + d * 0.32], [cx + d * 0.95, cy - d * 0.32]], closed: false };
+  return [body, x1, x2];
+}
+
+/**
+ * A right-pointing "play" triangle centered at (cx, cy), spanning roughly
+ * ±0.85d horizontally / ±0.8d vertically. Used by PlaybackControls' pause
+ * button in its paused state, replacing the old "▶" text glyph.
+ */
+export function playPath(cx, cy, d) {
+  return {
+    points: [[cx - d * 0.5, cy - d * 0.8], [cx + d * 0.85, cy], [cx - d * 0.5, cy + d * 0.8]],
+  };
+}
+
+/**
+ * Two vertical "pause" bars centered at (cx, cy), each spanning ±0.75d
+ * vertically — returns an array of two closed rectangle paths, same
+ * multi-path shape as `trophyPath`/`xMarkPath`. Used by PlaybackControls'
+ * pause button in its running state, replacing the old "II" text glyph.
+ */
+export function pausePath(cx, cy, d) {
+  const barTop = cy - d * 0.75, barBottom = cy + d * 0.75;
+  const bar = (centerX) => ({
+    points: [
+      [centerX - d * 0.16, barTop], [centerX + d * 0.16, barTop],
+      [centerX + d * 0.16, barBottom], [centerX - d * 0.16, barBottom],
+    ],
+    closed: true,
+  });
+  return [bar(cx - d * 0.28), bar(cx + d * 0.28)];
+}
+
+/**
+ * A stepped/blocky "?" glyph centered at (cx, cy) — an open-polyline hook
+ * (straight segments standing in for the usual curve, same reasoning as
+ * `speakerPath`'s waves) plus a small diamond dot underneath (reusing
+ * `diamondPath`). Used by EnemyCodex's own toggle button in its closed
+ * state, replacing the old "?" text glyph so it renders through the same
+ * stroke/glow pipeline as every other button icon in the game rather than
+ * as plain filled text.
+ */
+export function questionMarkPath(cx, cy, d) {
+  // Hook's own horizontal extent runs -0.35d..+0.4d (its curve naturally
+  // bulges right), and the stem/dot both sit at cx — balancing the overall
+  // glyph's visual center-of-mass on cx rather than letting the hook's
+  // rightward bulge read as "shifted right" inside its button circle.
+  const hook = {
+    points: [
+      [cx - d * 0.375, cy - d * 0.5],
+      [cx + d * 0.05, cy - d * 0.65],
+      [cx + d * 0.375, cy - d * 0.35],
+      [cx + d * 0.25, cy],
+      [cx, cy + 0.15 * d],
+      [cx, cy + d * 0.4],
+    ],
+    closed: false,
+  };
+  return [hook, diamondPath(cx, cy + d * 0.75, d * 0.13)];
 }

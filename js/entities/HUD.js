@@ -146,6 +146,7 @@ export class HUD {
       margin,
       labelFont,
       labelColor,
+      labelGlowBlur,
       valueFont,
       valueColor,
       valueGlowBlur,
@@ -173,7 +174,8 @@ export class HUD {
       font: labelFont,
       color: labelColor,
       align: "left",
-      alpha: 0.65,
+      alpha: 0.7,
+      glowBlur: labelGlowBlur,
       scale,
     });
     renderer.drawText(String(this.score), this._scoreTX, margin + 44, {
@@ -191,7 +193,8 @@ export class HUD {
         font: bestFont,
         color: labelColor,
         align: "left",
-        alpha: 0.6,
+        alpha: 0.65,
+        glowBlur: labelGlowBlur,
         scale,
       },
     );
@@ -204,6 +207,7 @@ export class HUD {
           font: combo.font,
           color: combo.color,
           align: "left",
+          glowBlur: combo.glowBlur,
           scale,
         },
       );
@@ -214,7 +218,8 @@ export class HUD {
       font: labelFont,
       color: labelColor,
       align: "right",
-      alpha: 0.65,
+      alpha: 0.7,
+      glowBlur: labelGlowBlur,
       scale,
     });
     renderer.drawText(String(this.gold), this._goldTX, margin + 44, {
@@ -236,7 +241,8 @@ export class HUD {
         font: bestFont,
         color: labelColor,
         align: "right",
-        alpha: 0.6,
+        alpha: 0.65,
+        glowBlur: labelGlowBlur,
         scale,
       },
     );
@@ -251,13 +257,15 @@ export class HUD {
   // ---------------------------------------------------------------------------
 
   /**
-   * Player health bar. Below `Config.player.lowHealth.threshold` the fill
-   * switches to the same warning red/pulse Player.js's own hull uses —
-   * see that config's own doc for why the two are meant to read as one cue
-   * — and a pulsing "!" appears beside the bar (same glowing-glyph
-   * language as SniperEnemy's own warning marker). The icon stays up for
-   * as long as the danger persists; only the danger *sound* is capped
-   * (see Player.js's `_updateLowHealthWarning`).
+   * Player health bar — a segmented gauge (see Config.hud.health.segmentCount
+   * and _initGeometry) rather than one continuous rect, framed by the two
+   * chrome end-caps folded into HUD.render's own `_allBrackets` call. Below
+   * `Config.player.lowHealth.threshold` the fill switches to the same
+   * warning red/pulse Player.js's own hull uses — see that config's own doc
+   * for why the two are meant to read as one cue — and a pulsing "!" appears
+   * beside the bar (same glowing-glyph language as SniperEnemy's own warning
+   * marker). The icon stays up for as long as the danger persists; only the
+   * danger *sound* is capped (see Player.js's `_updateLowHealthWarning`).
    */
   _renderHealthBar(renderer, health, maxHealth) {
     const cfg = Config.hud.health;
@@ -298,17 +306,18 @@ export class HUD {
       lineWidth: 1,
     });
 
-    if (frac > 0) {
-      const right = this._healthLeft + cfg.width * frac;
-      const pts = this._healthFillPath.points;
-      pts[1][0] = right;
-      pts[2][0] = right;
-      renderer.fillStrokePaths(this._healthFillPathArr, {
-        fillColor: color,
-        strokeColor: color,
-        lineWidth: 1,
-        alpha,
-      });
+    // Fill renders as discrete lit segments (a pre-allocated pool, see
+    // _initGeometry) rather than one continuous rect — `count` draws only
+    // the leading N of them in a single batched call, zero allocation. At
+    // least 1 stays lit whenever any health remains, so a sliver of health
+    // never reads as a fully-dark "already dead" bar.
+    const litCount = frac > 0 ? Math.max(1, Math.round(frac * cfg.segmentCount)) : 0;
+    if (litCount > 0) {
+      renderer.fillStrokePaths(
+        this._healthSegmentPaths,
+        { fillColor: color, strokeColor: color, lineWidth: 1, alpha, glowBlur: cfg.glowBlur, glowColor: color },
+        litCount,
+      );
     }
 
     // Tracks the same graduated color as the bar (rather than a flat dim
@@ -322,6 +331,8 @@ export class HUD {
         font: cfg.labelFont,
         color,
         alpha: low ? alpha : 0.9,
+        glowBlur: cfg.labelGlowBlur,
+        glowColor: color,
         scale: textSizeScale(),
       },
     );
@@ -429,22 +440,43 @@ export class HUD {
     const { width: vW } = Config.virtual;
     const rx = vW - margin; // right-side x anchor
 
-    // Both L-brackets in one array — shared strokePaths call halves chrome shadow passes.
+    // Health bar's chrome end-caps — short vertical ticks just past the
+    // bar's left/right edges, folded into the SAME bracket array as the
+    // SCORE/GOLD corner accents below so all four still cost one shared
+    // strokePaths call (one shadow-blur GPU pass total, same reasoning as
+    // the comment on that call already states). Computed here since
+    // `_healthLeft`/`right`/top/bottom are defined further down — see the
+    // `_allBrackets` assignment after the health geometry block.
+    const hLeft = hCfg.x - hCfg.width / 2;
+    const hRight = hLeft + hCfg.width;
+    const hTop = hCfg.y - hCfg.endCapExtend;
+    const hBottom = hCfg.y + hCfg.height + hCfg.endCapExtend;
+    const healthEndCaps = [
+      { points: [[hLeft, hTop], [hLeft, hBottom]], closed: false },
+      { points: [[hRight, hTop], [hRight, hBottom]], closed: false },
+    ];
+
+    // All chrome accents (SCORE/GOLD L-brackets + health bar end-caps) in one
+    // array — a single shared strokePaths call halves/thirds the chrome
+    // shadow passes regardless of how many pieces of chrome exist.
     this._allBrackets = [
       cornerBracketPath(margin, margin, 1, 1, leg),
       cornerBracketPath(rx, margin, -1, 1, leg),
+      ...healthEndCaps,
     ];
 
     // Text x anchors — inset a few virtual px from each bracket edge
     this._scoreTX = margin + 8;
     this._goldTX = vW - margin - 8;
 
-    // Health bar — pre-allocated track (fixed) + fill (right edge mutated
-    // each frame by _renderHealthBar) rects, zero per-frame allocation.
-    this._healthLeft = hCfg.x - hCfg.width / 2;
+    // Health bar — pre-allocated track (fixed) + a pool of segment rects
+    // (see _renderHealthBar, which draws only the leading N of them via
+    // fillStrokePaths' own `count` param), zero per-frame allocation either
+    // way.
+    this._healthLeft = hLeft;
     const top = hCfg.y;
     const bottom = hCfg.y + hCfg.height;
-    const right = this._healthLeft + hCfg.width;
+    const right = hRight;
     this._healthTrackPath = {
       points: [
         [this._healthLeft, top],
@@ -454,19 +486,25 @@ export class HUD {
       ],
       closed: true,
     };
-    this._healthFillPath = {
-      points: [
-        [this._healthLeft, top],
-        [this._healthLeft, top],
-        [this._healthLeft, bottom],
-        [this._healthLeft, bottom],
-      ],
-      closed: true,
-    };
-    // Wrapper arrays reused every frame by _renderHealthBar instead of
+    // Wrapper array reused every frame by _renderHealthBar instead of
     // allocating a fresh single-element array each call.
     this._healthTrackPathArr = [this._healthTrackPath];
-    this._healthFillPathArr = [this._healthFillPath];
+
+    // `segmentCount` evenly-spaced blocks spanning the bar's width, each
+    // `segmentGap` apart — same "pre-allocated pool, draw a leading slice"
+    // shape WaveManager already uses for batched hull rendering.
+    this._healthSegmentPaths = [];
+    const { segmentCount, segmentGap } = hCfg;
+    const totalGap = segmentGap * (segmentCount - 1);
+    const segW = (hCfg.width - totalGap) / segmentCount;
+    for (let i = 0; i < segmentCount; i++) {
+      const segLeft = this._healthLeft + i * (segW + segmentGap);
+      const segRight = segLeft + segW;
+      this._healthSegmentPaths.push({
+        points: [[segLeft, top], [segRight, top], [segRight, bottom], [segLeft, bottom]],
+        closed: true,
+      });
+    }
     this._healthLabelY = bottom + 12;
 
     // Low-health warning icon — sits just left of the bar, vertically centered on it.

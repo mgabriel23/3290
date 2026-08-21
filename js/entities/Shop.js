@@ -49,7 +49,7 @@
  */
 import { Config } from '../core/Config.js';
 import { getPartLevel } from '../core/PlayerUpgrades.js';
-import { cornerBracketPath } from '../core/shapes.js';
+import { cornerBracketPath, xMarkPath } from '../core/shapes.js';
 import { playButtonClick } from '../core/UiSound.js';
 import { AudioPool } from '../core/AudioPool.js';
 import { Player } from './Player.js';
@@ -262,13 +262,14 @@ export class Shop {
     });
   }
 
+  /** Vector "X" glyph (see shapes.js's xMarkPath) instead of the old "✕" text glyph — see EnemyCodex._renderButton's own doc for why. */
   _renderCloseButton(renderer, alpha) {
     const cfg = Config.shop.closeButton;
     renderer.strokeCircle(cfg.x, cfg.y, cfg.radius, {
       color: cfg.color, lineWidth: cfg.lineWidth, glowBlur: cfg.glowBlur, alpha,
     });
-    renderer.drawText('✕', cfg.x, cfg.y, {
-      font: cfg.font, color: cfg.color, alpha,
+    renderer.strokePaths(xMarkPath(cfg.x, cfg.y, cfg.closeIconSize), {
+      color: cfg.color, lineWidth: cfg.lineWidth, glowBlur: cfg.glowBlur, alpha, lineCap: 'round',
     });
   }
 }
