@@ -129,7 +129,7 @@
  * calls, guarded on `_waveManager` rather than `_levelState`, so a pickup
  * still uncollected when a wave clears stays grabbable (the player can
  * still steer freely too — see handlePointerDown/Move) straight through the
- * "LEVEL N" intro instead of only becoming collectible again once the next
+ * "WAVE N" intro instead of only becoming collectible again once the next
  * wave's enemies start spawning. A health pickup's total is
  * applied here via `player.heal()` (mirroring `takeDamage`), a shield
  * pickup heals the barrier directly inside WaveManager itself, a fireBoost
@@ -382,7 +382,7 @@ export class GameplayScene {
     // collected or expired) — see the isDone handling in update() and
     // _triggerMissionComplete's own doc for why this waits before firing.
     this._missionClearPending = false;
-    // Plays once per "LEVEL N" indicator — right here for level 1 (the scene
+    // Plays once per "WAVE N" indicator — right here for level 1 (the scene
     // always starts in 'intro'), and again at the wave-cleared transition in
     // update() for every level after that. Two separate pools since normal
     // and boss levels use different stingers — see _isBossLevel.
@@ -450,21 +450,21 @@ export class GameplayScene {
     if (this._levelState === 'intro' && this._levelAge >= Config.level.introDuration) {
       this._levelState  = 'active';
       this._waveManager = new WaveManager(this._mode, this._level, this.barrier, this.hud, this._screenShake, this._powerUps, this._goldPickups, this._dropChanceMultiplier);
-      this._announce(`Level ${this._level}.`);
+      this._announce(`Wave ${this._displayWave(this._mode, this._level)}.`);
     }
 
     this.barrier.update(effectiveDt);
     this.player.update(effectiveDt);
     // Updated unconditionally (not gated on _levelState/_waveManager like the
     // rest of wave gameplay below) so a pickup still falling when a level
-    // ends keeps animating/magnet-pulling straight through the "LEVEL N"
+    // ends keeps animating/magnet-pulling straight through the "WAVE N"
     // intro instead of freezing mid-air — see also the matching render()
     // calls, and _waveManager's own doc for why these pools outlive it.
     this._powerUps.update(effectiveDt, this.player.x, this.player.y, this.player.magnetRadius, this.player.magnetPullAccel);
     this._goldPickups.update(effectiveDt, this.player.x, this.player.y, this.player.magnetRadius, this.player.magnetPullAccel);
     // Collected unconditionally too (not gated on 'active'), so a pickup
     // still uncollected when the wave cleared can be scooped up during the
-    // "LEVEL N" intro instead of sitting there untouchable — guarded on
+    // "WAVE N" intro instead of sitting there untouchable — guarded on
     // `_waveManager` rather than `_levelState` since it's only ever null
     // during the very first level-1 intro at the start of a run, before
     // anything could possibly have dropped a pickup yet (every survival
@@ -502,7 +502,7 @@ export class GameplayScene {
     this._playerSkill.update(effectiveDt);
     this._updateMusicDuck(effectiveDt);
 
-    // The auto-fire cannon keeps firing through the "LEVEL N" intro too, same
+    // The auto-fire cannon keeps firing through the "WAVE N" intro too, same
     // as the ship staying freely steerable there (see handlePointerDown/Move)
     // — pausing bullets while the player can still fly around read as broken.
     // There's nothing for them to hit yet regardless, since enemies stay
@@ -609,7 +609,7 @@ export class GameplayScene {
     this._missileParticles.render(this.renderer); // no-op when inactive — same convention as _playerParticles above
     this._waveManager?.render(this.renderer);
     // Rendered unconditionally, not just while a WaveManager exists — an
-    // uncollected pickup must stay visible through the "LEVEL N" intro too,
+    // uncollected pickup must stay visible through the "WAVE N" intro too,
     // see the matching update() calls above.
     this._powerUps.render(this.renderer);
     this._goldPickups.render(this.renderer);
@@ -1115,6 +1115,21 @@ export class GameplayScene {
     return this._level % Config.bossSchedule[this._mode].everyNLevels === 0;
   }
 
+  /**
+   * Player-facing wave number. Mission Mode's `level` runs 1-50 straight
+   * across the whole campaign (see Config.mission's doc), but the player
+   * never sees a chapter as anything but 5 fresh waves — so this wraps it
+   * back to 1 at each chapter boundary (`Config.mission.levelsPerChapter`)
+   * instead of showing the raw campaign-wide number. Survival Mode has no
+   * chapters, so its `level` already IS the wave number. Takes `mode`/
+   * `level` as params rather than reading `this._mode`/`this._level`
+   * directly so `_renderRunHistory` can reuse it for a past run's stored
+   * values too.
+   */
+  _displayWave(mode, level) {
+    return mode === 'mission' ? ((level - 1) % Config.mission.levelsPerChapter) + 1 : level;
+  }
+
   /** Plays the normal or boss level-indicator stinger, whichever fits the current `_level` — see `_isBossLevel`. Each repeats a different number of times (Config.level.normalRepeatCount/bossRepeatCount). */
   _playLevelAudio() {
     if (this._isBossLevel()) {
@@ -1125,7 +1140,7 @@ export class GameplayScene {
   }
 
   /**
-   * Full-screen "LEVEL N" announcement at the start of each wave.
+   * Full-screen "WAVE N" announcement at the start of each wave.
    *
    * Three phases driven by a single `_levelAge` timer:
    *   fade-in  — clean linear rise so the text materialises crisply
@@ -1166,7 +1181,7 @@ export class GameplayScene {
       ? Math.sin(t * 71.3) * 1.5
       : 0;
 
-    this.renderer.drawText(`LEVEL ${this._level}`, vW / 2, vH / 2 + jitter, {
+    this.renderer.drawText(`WAVE ${this._displayWave(this._mode, this._level)}`, vW / 2, vH / 2 + jitter, {
       font, color, alpha, glowBlur,
     });
 
@@ -1248,7 +1263,7 @@ export class GameplayScene {
     });
 
     history.forEach((run, i) => {
-      const modeLabel = run.mode === 'mission' ? `MISSION L${run.level}` : 'SURVIVAL';
+      const modeLabel = run.mode === 'mission' ? `MISSION W${this._displayWave(run.mode, run.level)}` : 'SURVIVAL';
       this.renderer.drawText(`${run.score} PTS  ·  ${modeLabel}`, vW / 2, cfg.startY + i * cfg.lineHeight, {
         font: cfg.entryFont, color: i === 0 ? cfg.currentColor : cfg.entryColor, alpha: alpha * (i === 0 ? 1 : 0.75),
       });

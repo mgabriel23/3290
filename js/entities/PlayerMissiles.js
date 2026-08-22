@@ -109,7 +109,7 @@ export class PlayerMissiles {
    * missile's homing/movement/detonation.
    * @param {number} dt
    * @param {import('./Player.js').Player} player
-   * @param {import('./WaveManager.js').WaveManager} [waveManager]  undefined during the very first "LEVEL 1" intro, before any WaveManager exists yet — see GameplayScene.update
+   * @param {import('./WaveManager.js').WaveManager} [waveManager]  undefined during the very first "WAVE 1" intro, before any WaveManager exists yet — see GameplayScene.update
    */
   update(dt, player, waveManager) {
     if (player.ready && player.missilesUnlocked) {

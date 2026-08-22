@@ -407,7 +407,7 @@ export const Config = Object.freeze({
 
 	/**
 	 * Level / wave system. Each level begins with a full-screen indicator —
-	 * a large cyan "LEVEL N" that fades in, holds with an unstable flicker,
+	 * a large cyan "WAVE N" that fades in, holds with an unstable flicker,
 	 * then fades out before gameplay (enemies, bullets) is unblocked.
 	 * LocalStorage progress persistence is deferred — see project notes.
 	 */
@@ -415,11 +415,11 @@ export const Config = Object.freeze({
 		introDuration: 2.8, // total seconds the indicator occupies the screen
 		fadeInDuration: 0.35, // initial fade-in phase
 		fadeOutDuration: 0.55, // closing fade-out phase
-		// Large enough to dominate the screen; Audiowide at 72 vp ≈ 360 px wide for "LEVEL 1" — fits within 540
+		// Large enough to dominate the screen; Audiowide at 72 vp ≈ 360 px wide for "WAVE 1" — fits within 540
 		font: '400 72px "Audiowide", "Courier New", monospace',
 		color: "#4DEFFF",
 		glowBlur: 16, // wider halo than normal UI — makes the text feel heavy and threatening; kept at 16 (47% cheaper than 22 per blur cost ∝ radius²)
-		// Plays once each time a "LEVEL N" indicator appears — see
+		// Plays once each time a "WAVE N" indicator appears — see
 		// GameplayScene's constructor (level 1) and its wave-cleared
 		// transition (every level after that). Which of the two fires depends
 		// on whether the entered level is a boss level (Config.bossSchedule) —
@@ -11776,7 +11776,7 @@ export const Config = Object.freeze({
 			invulnerablePulseMin: 0.35, // alpha floor so the outline/text never fully vanish mid-pulse
 		}),
 
-		// Extra subtitle shown under the "LEVEL N" indicator on a boss level,
+		// Extra subtitle shown under the "WAVE N" indicator on a boss level,
 		// so the escalation reads clearly before the fight starts — see
 		// GameplayScene._renderLevelIntro.
 		intro: Object.freeze({
@@ -11784,7 +11784,7 @@ export const Config = Object.freeze({
 			font: '400 20px "Audiowide", "Courier New", monospace',
 			color: "#ff3b3b",
 			glowBlur: 10,
-			offsetY: 56, // vp below the "LEVEL N" line
+			offsetY: 56, // vp below the "WAVE N" line
 		}),
 	}),
 
