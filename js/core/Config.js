@@ -6532,11 +6532,16 @@ export const Config = Object.freeze({
 		// (unlike the other three, deliberately left unfilled — see
 		// iconFillColor's own comment above), echoing the bubble shape the
 		// effect actually draws around the ship (see
-		// Player._renderInvincibleBubble). Temporary, not an instant
-		// effect: while `Player._invincibleTimer` is running, takeDamage
-		// ignores every hit outright (see Player.activateInvincibility) — a
-		// repeat pickup REFRESHES that timer back to the full duration, same
-		// no-stacking rule as fireBoost.
+		// Player._renderInvincibleBubble). Temporary AND capacity-limited,
+		// not a free pass: while `Player._invincibleTimer` is running,
+		// takeDamage redirects incoming damage into `shieldHealth` below
+		// instead of the player's own health (see Player.activateInvincibility)
+		// — but enough cumulative damage drains that pool to 0 and breaks the
+		// shield outright, ending the immunity early even if time remains on
+		// the duration timer. This keeps the buff from being "stand still and
+		// tank everything" for its whole window; the player still has to
+		// evade under heavy fire. A repeat pickup REFRESHES both the timer
+		// and the pool back to full, same no-stacking rule as fireBoost.
 		invincible: Object.freeze({
 			color: "#E8F6FF",
 			// Solid saturated blue body, same near-black-wash fix as health's
@@ -6544,12 +6549,20 @@ export const Config = Object.freeze({
 			// stroke-only (not filled with iconFillColor, see class doc), so
 			// what matters here is `color` read against THIS fill: ~5.0:1.
 			fillColor: "#2A6DA3",
-			duration: 15, // seconds of full damage immunity
+			duration: 15, // seconds of damage-limited immunity
+			// Cumulative damage the shield can absorb before it breaks outright
+			// (~4-10 hits, depending on enemy type — see Config.enemyBullet/
+			// Config.enemy.*.bullet damage values). Sized well above a single
+			// hit so the buff still reads as strong, but low enough that
+			// standing in sustained crossfire for the full duration will pop
+			// it — see Player.takeDamage.
+			shieldHealth: 60,
 			bubbleRadius: 30, // vp — encases the ship's ~32x40vp silhouette (Config.player width/height at scale 0.5)
 			bubbleLineWidth: 2,
 			bubbleGlowBlur: 14,
 			bubblePulseSpeed: 2.5, // rad/sec — gentle "protective" breathing, slower/shallower than the low-health warning pulse
 			bubblePulseDepth: 0.3,
+			shieldHitFlashDuration: 0.15, // seconds the bubble flashes white when it absorbs a hit — same idea as Config.player.hitFlashDuration, scoped to the bubble instead of the whole hull
 		}),
 	}),
 
@@ -12164,6 +12177,20 @@ export const Config = Object.freeze({
 			glowBlur: 10,
 			labelFont: '400 9px "Audiowide", "Courier New", monospace',
 			valueFont: '400 15px "Audiowide", "Courier New", monospace',
+
+			// Shield-health mini gauge, drawn between the badge ring and the
+			// countdown text — same segmented-fill convention as Config.hud.
+			// health's own bar (see HUD._renderHealthBar/_renderInvincibleIndicator),
+			// just scaled down to badge size, so how much punishment the shield
+			// can still absorb before it breaks (Config.powerUps.invincible.
+			// shieldHealth) reads as clearly as the player's own health does —
+			// not just an opaque seconds-remaining countdown.
+			shieldBarWidth: 44,
+			shieldBarHeight: 5,
+			shieldBarSegmentCount: 6,
+			shieldBarSegmentGap: 1.5,
+			shieldBarOffsetY: 10, // vp gap between the ring's bottom edge and the bar
+			shieldBarTrackColor: "#1a2f38",
 		}),
 
 		/**

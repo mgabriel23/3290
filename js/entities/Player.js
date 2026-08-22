@@ -42,13 +42,20 @@
  * A separate, much longer immunity window comes from an 'invincible'
  * PowerUp pickup (see Config.powerUps.invincible and
  * WaveManager.checkPowerUpPickup): `activateInvincibility` sets
- * `_invincibleTimer`, which `takeDamage` checks alongside the brief
- * post-hit `_invulnTimer` — either one blocks a hit outright. While it's
- * running, a pulsing ring bubble is drawn around the whole ship (see
- * `_renderInvincibleBubble`) so the immunity reads as an obvious, deliberate
- * state rather than the same quick post-hit blink. A repeat pickup
- * refreshes `_invincibleTimer` back to the full duration rather than
- * stacking with whatever's left of a previous one.
+ * `_invincibleTimer` AND fills `_shieldHealth` to
+ * Config.powerUps.invincible.shieldHealth. While the timer is running,
+ * `takeDamage` (checked alongside the brief post-hit `_invulnTimer`)
+ * redirects incoming damage into `_shieldHealth` instead of the player's
+ * own health — but enough cumulative damage drains that pool to 0 and
+ * breaks the shield outright, ending the immunity early even if time
+ * remains on the timer. This is deliberate: the buff is strong but
+ * capacity-limited, not a free pass to stop evading. While it's running, a
+ * pulsing ring bubble is drawn around the whole ship (see
+ * `_renderInvincibleBubble`), flashing white on each absorbed hit (same
+ * idea as `_hitFlash`, scoped to the bubble) so the shield's damage state
+ * reads as clearly as the player's own health does. A repeat pickup
+ * refreshes both `_invincibleTimer` and `_shieldHealth` back to full rather
+ * than stacking with whatever's left of a previous one.
  *
  * Magnet: `magnetRadius`/`magnetPullAccel` read off `Config.player.magnet
  * .levels[_magnetLevel - 1]` and are handed to WaveManager.update each
@@ -236,7 +243,9 @@ export class Player {
     this.health = this.maxHealth;
     this._hitFlash    = 0; // seconds remaining in the white hit-flash
     this._invulnTimer = 0; // seconds remaining of post-hit grace, during which takeDamage is a no-op
-    this._invincibleTimer = 0; // seconds remaining of PowerUp-driven full damage immunity — see activateInvincibility
+    this._invincibleTimer = 0; // seconds remaining of PowerUp-driven damage-limited shield — see activateInvincibility
+    this._shieldHealth = 0; // damage the active shield can still absorb before it breaks outright — see activateInvincibility/takeDamage
+    this._shieldFlash = 0; // seconds remaining in the bubble's white absorb-hit flash — mirrors _hitFlash, scoped to the bubble only
 
     // Low-health danger blip — see class doc.
     const { warningAudioSrc, warningVolume } = Config.player.lowHealth;
@@ -254,6 +263,9 @@ export class Player {
 
   /** Seconds remaining on an active 'invincible' PowerUp, 0 if inactive — read by GameplayScene to feed HUD's indicator badge. */
   get invincibleTimer() { return this._invincibleTimer; }
+
+  /** Remaining absorbable damage on the active 'invincible' PowerUp shield, 0 if inactive — read by GameplayScene to feed HUD's shield-health mini gauge. */
+  get shieldHealth() { return Math.max(0, this._shieldHealth); }
 
   /** vp — current magnet pull radius, read by WaveManager.update and forwarded into GoldPickups/PowerUps. See class doc. */
   get magnetRadius() { return Config.player.magnet.levels[this._magnetLevel - 1].radius; }
@@ -338,13 +350,22 @@ export class Player {
   }
 
   /**
-   * Apply `amount` damage unless still within the post-hit grace window or
-   * an active 'invincible' PowerUp's immunity window (see class doc).
+   * Apply `amount` damage unless still within the post-hit grace window.
+   * While an 'invincible' PowerUp shield is active, the damage is instead
+   * drained from `_shieldHealth` — enough cumulative damage breaks the
+   * shield outright (ending the immunity early) rather than letting the
+   * player tank unlimited fire risk-free. See class doc.
    * @param {number} amount
-   * @returns {boolean} true if the damage actually applied (false while invulnerable/invincible)
+   * @returns {boolean} true if the damage actually applied to the player's own health (false while invulnerable, or while the shield absorbed the hit)
    */
   takeDamage(amount) {
-    if (this._invulnTimer > 0 || this._invincibleTimer > 0) return false;
+    if (this._invulnTimer > 0) return false;
+    if (this._invincibleTimer > 0) {
+      this._shieldHealth -= amount;
+      this._shieldFlash = Config.powerUps.invincible.shieldHitFlashDuration;
+      if (this._shieldHealth <= 0) this._invincibleTimer = 0; // shield destroyed by cumulative damage — breaks early even mid-duration
+      return false;
+    }
     this.health = Math.max(0, this.health - amount);
     this._hitFlash    = Config.player.hitFlashDuration;
     this._invulnTimer = Config.player.invulnDuration;
@@ -353,13 +374,16 @@ export class Player {
   }
 
   /**
-   * (Re)start a full damage-immunity window from an 'invincible' PowerUp
-   * pickup — a flat reset, so a repeat pickup refreshes the timer rather
-   * than stacking with whatever's left of a previous one. See class doc.
+   * (Re)start a damage-limited immunity shield from an 'invincible' PowerUp
+   * pickup — a flat reset of both the duration timer and the shield's
+   * absorbable-damage pool (Config.powerUps.invincible.shieldHealth), so a
+   * repeat pickup fully restores it rather than stacking with whatever's
+   * left of a previous one. See class doc.
    * @param {number} duration
    */
   activateInvincibility(duration) {
     this._invincibleTimer = duration;
+    this._shieldHealth = Config.powerUps.invincible.shieldHealth;
   }
 
   /**
@@ -388,6 +412,7 @@ export class Player {
     if (this._hitFlash > 0) this._hitFlash -= dt;
     if (this._invulnTimer > 0) this._invulnTimer -= dt;
     if (this._invincibleTimer > 0) this._invincibleTimer = Math.max(0, this._invincibleTimer - dt);
+    if (this._shieldFlash > 0) this._shieldFlash -= dt;
     this._updateLowHealthWarning(dt);
 
     const { entryDuration } = Config.player;
@@ -480,16 +505,24 @@ export class Player {
   }
 
   /**
-   * Pulsing ring encasing the whole ship while an 'invincible' PowerUp is
-   * active — see class doc and Config.powerUps.invincible. Same breathing-
-   * alpha formula as the low-health pulse/PowerUps.js's own pickup icons,
-   * just slower/shallower so it reads as "protective," not "urgent."
+   * Pulsing ring encasing the whole ship while an 'invincible' PowerUp
+   * shield is active — see class doc and Config.powerUps.invincible. Same
+   * breathing-alpha formula as the low-health pulse/PowerUps.js's own
+   * pickup icons, just slower/shallower so it reads as "protective," not
+   * "urgent." Flashes white for `shieldHitFlashDuration` on every absorbed
+   * hit (same convention as `_hitFlash`) so the shield's own damage state
+   * is legible, not a silent unlimited block.
    */
   _renderInvincibleBubble(renderer) {
     const cfg = Config.powerUps.invincible;
-    const alpha = 1 - cfg.bubblePulseDepth * (0.5 + 0.5 * Math.sin(this._age * cfg.bubblePulseSpeed));
+    const flashing = this._shieldFlash > 0;
+    const alpha = flashing ? 1 : 1 - cfg.bubblePulseDepth * (0.5 + 0.5 * Math.sin(this._age * cfg.bubblePulseSpeed));
     renderer.strokeCircle(this.x, this.y, cfg.bubbleRadius, {
-      color: cfg.color, lineWidth: cfg.bubbleLineWidth, glowBlur: cfg.bubbleGlowBlur, alpha,
+      color: flashing ? '#ffffff' : cfg.color,
+      lineWidth: cfg.bubbleLineWidth,
+      glowBlur: cfg.bubbleGlowBlur,
+      glowColor: flashing ? '#ffffff' : cfg.color,
+      alpha,
     });
   }
 

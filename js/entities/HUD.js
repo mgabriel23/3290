@@ -39,7 +39,12 @@
  * fourth parameter, `invincibleTimer` (Player's own `invincibleTimer`
  * getter), drives a matching badge mirrored onto the LEFT-middle edge (see
  * `_renderInvincibleIndicator`) so the two never overlap even when both
- * buffs are active together.
+ * buffs are active together. A fifth parameter, `shieldHealth` (Player's
+ * own `shieldHealth` getter), feeds that same badge a small segmented mini
+ * gauge (see Config.hud.invincible's shieldBar* fields) showing how much
+ * cumulative damage the shield can still absorb before it breaks outright —
+ * the countdown alone can't show that, since the shield can pop early under
+ * heavy fire well before its timer runs out (see Player.takeDamage).
  *
  * All bracket/bar geometry is pre-allocated once in the constructor so
  * `render` produces zero per-frame allocations regardless of update rate.
@@ -129,6 +134,9 @@ export class HUD {
    *   PowerUp (0 or omitted = inactive, badge is skipped entirely) — see class doc
    * @param {number} [invincibleTimer]  seconds remaining on an active invincible
    *   PowerUp (0 or omitted = inactive, badge is skipped entirely) — see class doc
+   * @param {number} [shieldHealth]  remaining absorbable damage on that same
+   *   invincible PowerUp's shield (Player.shieldHealth) — feeds the badge's
+   *   mini gauge, see class doc
    * @param {number} [comboMultiplier]  current score-combo multiplier (see
    *   Config.combo, GameplayScene._comboMultiplier) — 1 or omitted = no
    *   streak yet, the readout is skipped entirely, same "only show while it
@@ -140,6 +148,7 @@ export class HUD {
     maxHealth = Config.player.engine.levels[0].maxHealth,
     fireBoostTimer = 0,
     invincibleTimer = 0,
+    shieldHealth = 0,
     comboMultiplier = 1,
   ) {
     const {
@@ -251,7 +260,7 @@ export class HUD {
     if (fireBoostTimer > 0)
       this._renderFireBoostIndicator(renderer, fireBoostTimer);
     if (invincibleTimer > 0)
-      this._renderInvincibleIndicator(renderer, invincibleTimer);
+      this._renderInvincibleIndicator(renderer, invincibleTimer, shieldHealth);
   }
 
   // ---------------------------------------------------------------------------
@@ -397,11 +406,13 @@ export class HUD {
    * Left-middle badge shown only while an 'invincible' PowerUp is running —
    * mirrors `_renderFireBoostIndicator`'s shape exactly, reusing the same
    * hexagon-ring icon language PowerUps.js and Player's own shield-bubble
-   * draw for this pickup, plus an "INVULN" label and a whole-seconds
-   * countdown. Named "INVULN" rather than "SHIELD" so it can't be confused
-   * with Barrier's own permanent SHIELD (health) readout at top-center.
+   * draw for this pickup, plus an "INVULN" label, a small segmented
+   * shield-health mini gauge (see class doc/Config.hud.invincible's
+   * shieldBar* fields), and a whole-seconds countdown below that. Named
+   * "INVULN" rather than "SHIELD" so it can't be confused with Barrier's
+   * own permanent SHIELD (health) readout at top-center.
    */
-  _renderInvincibleIndicator(renderer, timer) {
+  _renderInvincibleIndicator(renderer, timer, shieldHealth) {
     const cfg = Config.hud.invincible;
     const pCfg = Config.powerUps.invincible;
     const { x, y, radius, lineWidth, glowBlur, labelFont, valueFont } = cfg;
@@ -428,7 +439,28 @@ export class HUD {
       color: pCfg.color,
       alpha: 0.7,
     });
-    renderer.drawText(`${Math.ceil(timer)}s`, x, y + radius + 16, {
+
+    // Shield-health mini gauge — same segmented-fill convention as HUD's
+    // own player health bar (see _renderHealthBar): a dim track plus only
+    // the leading N of a pre-allocated segment pool, so how much
+    // cumulative damage the shield can still take before it breaks reads
+    // at a glance instead of being a silent surprise.
+    renderer.fillStrokePaths(this._shieldBarTrackPathArr, {
+      fillColor: cfg.shieldBarTrackColor,
+      strokeColor: cfg.shieldBarTrackColor,
+      lineWidth: 1,
+    });
+    const frac = Math.max(0, Math.min(1, shieldHealth / pCfg.shieldHealth));
+    const litCount = frac > 0 ? Math.max(1, Math.round(frac * cfg.shieldBarSegmentCount)) : 0;
+    if (litCount > 0) {
+      renderer.fillStrokePaths(
+        this._shieldBarSegmentPaths,
+        { fillColor: pCfg.color, strokeColor: pCfg.color, lineWidth: 1, glowBlur: 4, glowColor: pCfg.color },
+        litCount,
+      );
+    }
+
+    renderer.drawText(`${Math.ceil(timer)}s`, x, this._shieldBarLabelY, {
       font: valueFont,
       color: pCfg.color,
       glowBlur: 4,
@@ -540,5 +572,37 @@ export class HUD {
     this._hexIconPath = { points: hexPts, closed: true };
     // Wrapper array reused every frame by _renderInvincibleIndicator.
     this._hexIconPathArr = [this._hexIconPath];
+
+    // Invincibility badge's shield-health mini gauge — pre-allocated track
+    // (fixed) + a pool of segment rects, same "pre-allocated pool, draw a
+    // leading slice" shape as the player health bar above, just scaled down
+    // and positioned between the badge ring and its countdown text.
+    {
+      const sCfg = Config.hud.invincible;
+      const barTop = sCfg.y + sCfg.radius + sCfg.shieldBarOffsetY;
+      const barBottom = barTop + sCfg.shieldBarHeight;
+      const barLeft = sCfg.x - sCfg.shieldBarWidth / 2;
+      const barRight = barLeft + sCfg.shieldBarWidth;
+      this._shieldBarTrackPathArr = [{
+        points: [[barLeft, barTop], [barRight, barTop], [barRight, barBottom], [barLeft, barBottom]],
+        closed: true,
+      }];
+
+      this._shieldBarSegmentPaths = [];
+      const { shieldBarSegmentCount: segCount, shieldBarSegmentGap: segGap } = sCfg;
+      const totalGap = segGap * (segCount - 1);
+      const segW = (sCfg.shieldBarWidth - totalGap) / segCount;
+      for (let i = 0; i < segCount; i++) {
+        const segLeft = barLeft + i * (segW + segGap);
+        const segRight = segLeft + segW;
+        this._shieldBarSegmentPaths.push({
+          points: [[segLeft, barTop], [segRight, barTop], [segRight, barBottom], [segLeft, barBottom]],
+          closed: true,
+        });
+      }
+      // Countdown text now sits below the gauge instead of directly below
+      // the ring (replaces the old fixed `y + radius + 16` offset).
+      this._shieldBarLabelY = barBottom + 12;
+    }
   }
 }

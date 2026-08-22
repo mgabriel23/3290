@@ -617,7 +617,7 @@ export class GameplayScene {
 
     this.renderer.setCameraOffset(0, 0);
     this._renderDamageFlash();
-    this.hud.render(this.renderer, this.player.health, this.player.maxHealth, this._fireBoostTimer, this.player.invincibleTimer, this._comboMultiplier());
+    this.hud.render(this.renderer, this.player.health, this.player.maxHealth, this._fireBoostTimer, this.player.invincibleTimer, this.player.shieldHealth, this._comboMultiplier());
     this._waveManager?.renderBossHealthBar(this.renderer);
     this._playerSkill.render(this.renderer);
     this._comboBanner.render(this.renderer); // no-op when inactive — cheap to always call, same as _floatingText above
