@@ -123,6 +123,12 @@ function renderPreview(renderer, kind, instance) {
 // Config itself.
 
 const ENTRIES = [
+  { buildOrder: 17, type: 'meteor', name: 'Meteor', family: 'Meteor', kind: 'meteor',
+    color: Config.enemy.meteor.color,
+    hp: Config.enemy.meteor.health, hpPerLevel: Config.enemy.meteor.healthPerLevel,
+    points: Config.enemy.meteor.points, gold: Config.enemy.meteor.gold,
+    description: `A plain white wireframe rock, all rough angular edges — not part of any level's roster, it falls at a random x every level regardless of what else is happening. Already moving fast the instant it appears, no ramp-up. The toughest thing you'll meet this early, and hits the barrier for ${Config.enemy.meteor.barrierDamage} heavy damage in one shot if it lands.` },
+
   { buildOrder: 1, type: 'scout', name: 'Scout', family: 'Scout / Rocketeer family', kind: 'ship',
     color: Config.enemy.scout.color,
     hp: Config.enemy.scout.health, hpPerLevel: Config.enemy.scout.healthPerLevel,
@@ -140,6 +146,12 @@ const ENTRIES = [
     hp: Config.enemy.spitter.health, hpPerLevel: Config.enemy.spitter.healthPerLevel,
     points: Config.enemy.spitter.points, gold: Config.enemy.spitter.gold,
     description: 'Same hull as Scout. Fires a single slow glob that bursts into a spread of shrapnel shortly after launch — dodge the burst, not just the glob.' },
+
+  { buildOrder: 14, type: 'replicator', name: 'Replicator', family: 'Scout / Rocketeer family', kind: 'ship',
+    color: Config.enemy.replicator.color,
+    hp: Config.enemy.replicator.health, hpPerLevel: Config.enemy.replicator.healthPerLevel,
+    points: Config.enemy.replicator.points, gold: Config.enemy.replicator.gold,
+    description: 'Same hull and attack as Scout, but tougher and turquoise-cyan. Left alive too long, it charges up and splits into two fresh copies of itself — kill it before it multiplies.' },
 
   { buildOrder: 4, type: 'sniper', name: 'Sniper', family: 'Sniper', kind: 'ship',
     color: Config.enemy.sniper.color,
@@ -193,6 +205,12 @@ const ENTRIES = [
     points: Config.enemy.bouncer.shielded.points, gold: Config.enemy.bouncer.shielded.gold,
     description: `A normal Bouncer core wrapped in a shield ring that absorbs ${Config.enemy.bouncer.shielded.shieldHits} hits before the core takes any damage.` },
 
+  { buildOrder: 16, type: 'amplifier', name: 'Amplifier', family: 'Bouncer family', kind: 'bouncer',
+    color: Config.enemy.bouncer.amplifier.color,
+    hp: Config.enemy.bouncer.amplifier.health, hpPerLevel: Config.enemy.bouncer.amplifier.healthPerLevel,
+    points: Config.enemy.bouncer.amplifier.points, gold: Config.enemy.bouncer.amplifier.gold,
+    description: `Electric-violet, the family's tankiest member. Bounces like a normal Bouncer and hits the barrier harder, but every ${Config.enemy.bouncer.amplifier.pulseInterval}s it also pulses a random buff — heal, fire rate, damage, or speed — onto every other enemy on screen. Kill it first.` },
+
   { buildOrder: 12, type: 'tetra', name: 'Tetra', family: 'Tetra', kind: 'tetra',
     color: Config.enemy.tetra.color,
     hp: Config.enemy.tetra.health, hpPerLevel: Config.enemy.tetra.healthPerLevel,
@@ -205,12 +223,6 @@ const ENTRIES = [
     points: Config.enemy.bouncer.splitter.fragmentPoints, gold: Config.enemy.bouncer.splitter.fragmentGold,
     description: 'A small, low-health shard spawned only when a Splitter dies — not something you can place in a level directly.' },
 
-  { buildOrder: 14, type: 'replicator', name: 'Replicator', family: 'Scout / Rocketeer family', kind: 'ship',
-    color: Config.enemy.replicator.color,
-    hp: Config.enemy.replicator.health, hpPerLevel: Config.enemy.replicator.healthPerLevel,
-    points: Config.enemy.replicator.points, gold: Config.enemy.replicator.gold,
-    description: 'Same hull and attack as Scout, but tougher and turquoise-cyan. Left alive too long, it charges up and splits into two fresh copies of itself — kill it before it multiplies.' },
-
   { buildOrder: 15, type: 'reflector', name: 'Reflector', family: 'Reflector', kind: 'reflector',
     color: Config.enemy.reflector.color,
     // Unkillable — there's no health value to read live from Config here
@@ -220,18 +232,6 @@ const ENTRIES = [
     hp: 'UNKILLABLE', hpPerLevel: 0,
     points: Config.enemy.reflector.points, gold: Config.enemy.reflector.gold,
     description: `A spiked mirror-mine that drifts slowly straight down and never fires back — but it can't be destroyed. Shooting it (any way at all) reflects ${Config.enemy.reflector.reflectDamage} damage straight back at you. Dodge sideways to let it pass instead of wasting shots on it.` },
-
-  { buildOrder: 16, type: 'amplifier', name: 'Amplifier', family: 'Bouncer family', kind: 'bouncer',
-    color: Config.enemy.bouncer.amplifier.color,
-    hp: Config.enemy.bouncer.amplifier.health, hpPerLevel: Config.enemy.bouncer.amplifier.healthPerLevel,
-    points: Config.enemy.bouncer.amplifier.points, gold: Config.enemy.bouncer.amplifier.gold,
-    description: `Electric-violet, the family's tankiest member. Bounces like a normal Bouncer and hits the barrier harder, but every ${Config.enemy.bouncer.amplifier.pulseInterval}s it also pulses a random buff — heal, fire rate, damage, or speed — onto every other enemy on screen. Kill it first.` },
-
-  { buildOrder: 17, type: 'meteor', name: 'Meteor', family: 'Meteor', kind: 'meteor',
-    color: Config.enemy.meteor.color,
-    hp: Config.enemy.meteor.health, hpPerLevel: Config.enemy.meteor.healthPerLevel,
-    points: Config.enemy.meteor.points, gold: Config.enemy.meteor.gold,
-    description: `A plain white wireframe rock, all rough angular edges — not part of any level's roster, it falls at a random x every level regardless of what else is happening. Already moving fast the instant it appears, no ramp-up. The toughest thing you'll meet this early, and hits the barrier for ${Config.enemy.meteor.barrierDamage} heavy damage in one shot if it lands.` },
 ];
 
 // Preview instances are built once (constructing them is cheap and they
