@@ -215,6 +215,18 @@ export function xMarkPath(cx, cy, d) {
 }
 
 /**
+ * A left-pointing chevron ("<") centered at (cx, cy), spanning ±d — the
+ * "go back" glyph, same stroke-only vector-icon language as `xMarkPath`
+ * above. Used by MissionSelectScene's back button so it renders through the
+ * same circular icon-button chrome (strokeCircle + one glyph) every other
+ * dismiss/back control in the game already uses, instead of a plain text
+ * link.
+ */
+export function chevronLeftPath(cx, cy, d) {
+  return { points: [[cx + d * 0.5, cy - d], [cx - d * 0.5, cy], [cx + d * 0.5, cy + d]], closed: false };
+}
+
+/**
  * A speaker glyph (box + horn, one closed hexagon path) plus two open
  * "waves" arcing off its mouth, centered at (cx, cy) spanning roughly ±1.05d
  * horizontally / ±0.85d vertically — the universal "sound is on" icon.

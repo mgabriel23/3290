@@ -1466,23 +1466,30 @@ export class WaveManager {
     }
   }
 
-  /** Explosion particle pools — one per enemy family/variant palette. */
+  /**
+   * Explosion particle pools — one per enemy family/variant palette. Each
+   * call is guarded by that pool's own `active` flag (same flag `isDone`
+   * above already checks) — most of these ~15 pools sit empty most frames
+   * (only the family actually dying right now has anything in it), so
+   * skipping the call entirely there avoids paying even the empty-loop/
+   * function-call overhead for every idle pool, every frame.
+   */
   _renderExplosions(renderer) {
-    this._particles.render(renderer);
-    this._rocketeerParticles.render(renderer);
-    this._sniperParticles.render(renderer);
-    this._spitterParticles.render(renderer);
-    this._tetraEnemyParticles.render(renderer);
-    this._drifterParticles.render(renderer);
-    this._sweeperParticles.render(renderer);
-    this._diverParticles.render(renderer);
-    this._bouncerParticles.render(renderer);
-    this._reflectorParticles.render(renderer);
-    this._meteorParticles.render(renderer);
-    this._weaverParticles.render(renderer);
-    this._bossParticles.render(renderer);
-    this._snakeSegmentParticles.render(renderer);
-    this._skillBombParticles.render(renderer);
+    if (this._particles.active) this._particles.render(renderer);
+    if (this._rocketeerParticles.active) this._rocketeerParticles.render(renderer);
+    if (this._sniperParticles.active) this._sniperParticles.render(renderer);
+    if (this._spitterParticles.active) this._spitterParticles.render(renderer);
+    if (this._tetraEnemyParticles.active) this._tetraEnemyParticles.render(renderer);
+    if (this._drifterParticles.active) this._drifterParticles.render(renderer);
+    if (this._sweeperParticles.active) this._sweeperParticles.render(renderer);
+    if (this._diverParticles.active) this._diverParticles.render(renderer);
+    if (this._bouncerParticles.active) this._bouncerParticles.render(renderer);
+    if (this._reflectorParticles.active) this._reflectorParticles.render(renderer);
+    if (this._meteorParticles.active) this._meteorParticles.render(renderer);
+    if (this._weaverParticles.active) this._weaverParticles.render(renderer);
+    if (this._bossParticles.active) this._bossParticles.render(renderer);
+    if (this._snakeSegmentParticles.active) this._snakeSegmentParticles.render(renderer);
+    if (this._skillBombParticles.active) this._skillBombParticles.render(renderer);
   }
 
   /**

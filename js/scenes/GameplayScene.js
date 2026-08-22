@@ -1442,7 +1442,13 @@ export class GameplayScene {
     for (let i = 0; i < maxRevives; i++) {
       const x = startX + i * pipSpacing;
       if (i < usedCount) {
-        this.renderer.strokeCircle(x, y, pipRadius, { color: unaffordableColor, lineWidth: 1.5, alpha: alpha * 0.6 });
+        // No extra alpha dimming beyond the shared fade-in `alpha` — the
+        // previous `alpha * 0.6` combined with the old unaffordableColor
+        // composited to ~2.3:1, under WCAG's 3:1 floor for UI components;
+        // `unaffordableColor` itself is now the already-legible #8894b8, so
+        // the color alone reads as "spent" (hollow stroke, no fill) without
+        // needing to fight contrast too.
+        this.renderer.strokeCircle(x, y, pipRadius, { color: unaffordableColor, lineWidth: 1.5, alpha });
       } else {
         this.renderer.fillEllipse(0, 0, pipRadius, pipRadius, { x, y, fillColor: color, alpha });
         this.renderer.strokeCircle(x, y, pipRadius, { color, lineWidth: 1.5, alpha });

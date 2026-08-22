@@ -1,7 +1,5 @@
 /* base/_reset.css — minimal modern reset + root theme tokens */
 :root {
-  --backdrop: #0a0c14;
-  --backdrop-2: #11141f;
   /* Must match Config.colors.void in js/core/Config.js — this is the color
      the canvas itself clears to every frame. There's no build step to share
      the value between CSS and JS, so keep the two in sync by hand if either
@@ -41,7 +39,11 @@ body {
 }
 
 body {
-  background: radial-gradient(circle at 50% 30%, var(--backdrop-2), var(--backdrop));
+  /* Solid --void, matching the canvas's own clear color and `.app`'s
+     background — a lighter body background here would show as a visible
+     seam outside the letterboxed stage on wide/desktop viewports where
+     `.app`'s max-width cap engages. */
+  background: var(--void);
 }
 
 /* Visually hidden but still reachable by screen readers — standard

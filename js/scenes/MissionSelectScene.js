@@ -41,7 +41,7 @@ import { Config } from '../core/Config.js';
 import { isChapterUnlocked, isChapterCompleted } from '../core/MissionProgress.js';
 import { playButtonClick } from '../core/UiSound.js';
 import { dangerColor } from '../core/Settings.js';
-import { diamondPath } from '../core/shapes.js';
+import { diamondPath, chevronLeftPath } from '../core/shapes.js';
 import { Starfield } from '../entities/Starfield.js';
 
 export class MissionSelectScene {
@@ -160,16 +160,29 @@ export class MissionSelectScene {
     return dx * dx + dy * dy <= radius * radius;
   }
 
+  /**
+   * Hit-tests against `hitRadius` (bigger than the drawn `radius`) rather
+   * than the visible circle itself — same mobile accessibility reasoning as
+   * SettingsPanel.isInsideButton's own doc.
+   */
   _isInsideBack(x, y) {
-    const cfg = Config.missionSelect;
-    return x >= cfg.backX && x <= cfg.backX + cfg.backHitWidth
-        && y >= cfg.backY - cfg.backHitHeight / 2 && y <= cfg.backY + cfg.backHitHeight / 2;
+    const { x: bx, y: by, hitRadius } = Config.missionSelect.backButton;
+    const dx = x - bx, dy = y - by;
+    return dx * dx + dy * dy <= hitRadius * hitRadius;
   }
 
+  /**
+   * Same circular strokeCircle + glyph chrome as every other dismiss/toggle
+   * button in the game (see Config.missionSelect.backButton's own doc) —
+   * a left-pointing chevron instead of the old plain "◀ BACK" text link.
+   */
   _renderBack(alpha) {
-    const cfg = Config.missionSelect;
-    this.renderer.drawText(cfg.backLabel, cfg.backX, cfg.backY, {
-      font: cfg.backFont, color: cfg.backColor, align: 'left', alpha: alpha * 0.85,
+    const cfg = Config.missionSelect.backButton;
+    this.renderer.strokeCircle(cfg.x, cfg.y, cfg.radius, {
+      color: cfg.color, lineWidth: cfg.lineWidth, glowBlur: cfg.glowBlur, alpha,
+    });
+    this.renderer.strokePaths([chevronLeftPath(cfg.x, cfg.y, cfg.iconSize)], {
+      color: cfg.color, lineWidth: cfg.lineWidth, glowBlur: cfg.glowBlur, alpha, lineCap: 'round',
     });
   }
 

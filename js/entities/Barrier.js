@@ -218,7 +218,7 @@ export class Barrier {
     const low   = this._isLowHealth();
     const color = low ? dangerColor(Config.barrier.lowHealth.color) : healthColor;
     renderer.drawText('SHIELD', vW / 2, peakY + 26, {
-      font: healthLabelFont, color, alpha: 0.5,
+      font: healthLabelFont, color, alpha: 0.7,
     });
     renderer.drawText(String(this.health), vW / 2, peakY + 52, {
       font: healthValueFont, color, glowBlur: healthGlowBlur,
@@ -246,7 +246,7 @@ export class Barrier {
     const x = vW * powerXRatio;
     const y = this._arcY(x);
     renderer.drawText('PWR', x, y + 26, {
-      font: healthLabelFont, color: powerColor, alpha: 0.5,
+      font: healthLabelFont, color: powerColor, alpha: 0.7,
     });
     renderer.drawText(power.toFixed(2), x, y + 52, {
       font: healthValueFont, color: powerColor, glowBlur: healthGlowBlur,
@@ -265,7 +265,7 @@ export class Barrier {
     const x = vW * levelXRatio;
     const y = this._arcY(x);
     renderer.drawText('LVL', x, y + 26, {
-      font: healthLabelFont, color: levelColor, alpha: 0.5,
+      font: healthLabelFont, color: levelColor, alpha: 0.7,
     });
     renderer.drawText(String(level), x, y + 52, {
       font: healthValueFont, color: levelColor, glowBlur: healthGlowBlur,

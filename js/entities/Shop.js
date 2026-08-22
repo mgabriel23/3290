@@ -177,10 +177,15 @@ export class Shop {
     return { x: ship.x + Math.cos(angle) * cardRadiusX, y: ship.y + Math.sin(angle) * cardRadiusY };
   }
 
+  /**
+   * Hit-tests against `hitRadius` (bigger than the drawn `radius`) rather
+   * than the visible circle itself — same mobile accessibility reasoning as
+   * SettingsPanel.isInsideButton's own doc.
+   */
   _isInsideCloseButton(x, y) {
-    const { x: bx, y: by, radius } = Config.shop.closeButton;
+    const { x: bx, y: by, hitRadius } = Config.shop.closeButton;
     const dx = x - bx, dy = y - by;
-    return dx * dx + dy * dy <= radius * radius;
+    return dx * dx + dy * dy <= hitRadius * hitRadius;
   }
 
   _isInsideCard(x, y, i) {

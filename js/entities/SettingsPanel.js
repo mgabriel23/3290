@@ -7,11 +7,12 @@
  * inert" convention as Shop — every tap while open is either consumed by a
  * control or swallowed, never falls through to the mode buttons underneath.
  *
- * Five fixed rows (not a data-driven list — each row is a genuinely
+ * Six fixed rows (not a data-driven list — each row is a genuinely
  * different control type, so a shared list abstraction would buy nothing):
- * VOLUME and SHIP RESPONSE (sliders, reading/writing core/AudioSettings.js's
- * volume and core/Settings.js's sensitivity), HAPTICS and COLORBLIND MODE
- * (toggle switches), TEXT SIZE (a 3-way segmented control). All five persist
+ * MUSIC, SFX, and SHIP RESPONSE (sliders — MUSIC/SFX read/write
+ * core/AudioSettings.js's two independent volume levels, SHIP RESPONSE
+ * reads/writes core/Settings.js's sensitivity), HAPTICS and COLORBLIND MODE
+ * (toggle switches), TEXT SIZE (a 3-way segmented control). All six persist
  * immediately on every change via their own module, so there's nothing to
  * save/cancel here — this panel only reads current values to render and
  * writes new ones on interaction.
@@ -33,7 +34,7 @@
  */
 import { Config } from '../core/Config.js';
 import { cornerBracketPath, gearPath, xMarkPath } from '../core/shapes.js';
-import { getVolume, setVolume } from '../core/AudioSettings.js';
+import { getMusicVolume, setMusicVolume, getSfxVolume, setSfxVolume } from '../core/AudioSettings.js';
 import { playButtonClick } from '../core/UiSound.js';
 import {
   getSensitivity, setSensitivity,
@@ -42,18 +43,20 @@ import {
   getTextSize, setTextSize,
 } from '../core/Settings.js';
 
-const ROW_VOLUME = 0;
-const ROW_SENSITIVITY = 1;
-const ROW_HAPTICS = 2;
-const ROW_COLORBLIND = 3;
-const ROW_TEXT_SIZE = 4;
+const ROW_MUSIC = 0;
+const ROW_SFX = 1;
+const ROW_SENSITIVITY = 2;
+const ROW_HAPTICS = 3;
+const ROW_COLORBLIND = 4;
+const ROW_TEXT_SIZE = 5;
 
 export class SettingsPanel {
   constructor() {
     this._open = false;
     this._age = 0; // seconds — drives the ⚙ button's idle pulse
     this._overlayAge = 0; // seconds since opened — drives the overlay fade-in
-    this._draggingVolume = false;
+    this._draggingMusic = false;
+    this._draggingSfx = false;
     this._draggingSensitivity = false;
   }
 
@@ -95,17 +98,20 @@ export class SettingsPanel {
 
   handlePointerDown(x, y) {
     if (!this._open) return;
-    if (this._isInsideSliderTrack(x, y, ROW_VOLUME)) { this._draggingVolume = true; this._setVolumeFromX(x); return; }
+    if (this._isInsideSliderTrack(x, y, ROW_MUSIC)) { this._draggingMusic = true; this._setMusicVolumeFromX(x); return; }
+    if (this._isInsideSliderTrack(x, y, ROW_SFX)) { this._draggingSfx = true; this._setSfxVolumeFromX(x); return; }
     if (this._isInsideSliderTrack(x, y, ROW_SENSITIVITY)) { this._draggingSensitivity = true; this._setSensitivityFromX(x); }
   }
 
   handlePointerMove(x, y) {
-    if (this._draggingVolume) this._setVolumeFromX(x);
+    if (this._draggingMusic) this._setMusicVolumeFromX(x);
+    else if (this._draggingSfx) this._setSfxVolumeFromX(x);
     else if (this._draggingSensitivity) this._setSensitivityFromX(x);
   }
 
   handlePointerUp() {
-    this._draggingVolume = false;
+    this._draggingMusic = false;
+    this._draggingSfx = false;
     this._draggingSensitivity = false;
   }
 
@@ -133,9 +139,14 @@ export class SettingsPanel {
     return x >= left && x <= right && Math.abs(y - cy) <= trackHeight / 2 + hitPaddingY;
   }
 
-  _setVolumeFromX(x) {
-    const { left, right } = this._sliderBounds(ROW_VOLUME);
-    setVolume((x - left) / (right - left));
+  _setMusicVolumeFromX(x) {
+    const { left, right } = this._sliderBounds(ROW_MUSIC);
+    setMusicVolume((x - left) / (right - left));
+  }
+
+  _setSfxVolumeFromX(x) {
+    const { left, right } = this._sliderBounds(ROW_SFX);
+    setSfxVolume((x - left) / (right - left));
   }
 
   _setSensitivityFromX(x) {
@@ -224,7 +235,8 @@ export class SettingsPanel {
     });
 
     const sensitivity = getSensitivity();
-    this._renderSliderRow(renderer, ROW_VOLUME, 'VOLUME', `${Math.round(getVolume() * 100)}%`, getVolume(), alpha);
+    this._renderSliderRow(renderer, ROW_MUSIC, 'MUSIC', `${Math.round(getMusicVolume() * 100)}%`, getMusicVolume(), alpha);
+    this._renderSliderRow(renderer, ROW_SFX, 'SFX', `${Math.round(getSfxVolume() * 100)}%`, getSfxVolume(), alpha);
     this._renderSliderRow(renderer, ROW_SENSITIVITY, 'SHIP RESPONSE',
       sensitivity <= 0 ? 'INSTANT' : `${Math.round(sensitivity * 100)}%`, sensitivity, alpha);
     this._renderToggleRow(renderer, ROW_HAPTICS, 'HAPTICS', getHapticsEnabled(), alpha);

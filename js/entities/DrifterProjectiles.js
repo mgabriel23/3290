@@ -36,13 +36,22 @@ export class DrifterProjectiles {
     this._dmgMult = new Float32Array(MAX); // per-orb damage multiplier — see fire()'s doc
     this._count = 0;
 
-    // Per-orb stroke style — varies by the firing clone's palette (variety
-    // #1 amber vs variety #2 magenta). Cached by color so repeated fires
-    // from the same variant reuse the same style object (no per-shot
-    // allocation).
+    // Per-orb stroke style — varies by the firing clone's palette (one
+    // color per Drifter-family variety: drifter/sweeper/diver/weaver).
+    // Cached by color so repeated fires from the same variant reuse the
+    // same style object (no per-shot allocation).
     this._glowBlur = Config.enemy.drifter.glowBlur;
     this._styleCache = new Map();
     this._color = new Array(MAX);
+
+    // Render-time buckets, one per distinct color seen so far — every
+    // Drifter-family orb shares the SAME projectileRadius (only its color
+    // varies by variety), so all same-color orbs in a frame can be stroked
+    // in a single Renderer.strokeCircles call (one shadow-blur GPU pass per
+    // color instead of one per orb — see render()). Lazily created per
+    // color the first time it's seen (a handful of varieties, not per-orb),
+    // same one-time-allocation convention `_styleCache` above already uses.
+    this._buckets = new Map();
   }
 
   _styleFor(color) {
@@ -52,6 +61,15 @@ export class DrifterProjectiles {
       this._styleCache.set(color, style);
     }
     return style;
+  }
+
+  _bucketFor(color) {
+    let bucket = this._buckets.get(color);
+    if (!bucket) {
+      bucket = { centers: Array.from({ length: MAX }, () => [0, 0]), count: 0 };
+      this._buckets.set(color, bucket);
+    }
+    return bucket;
   }
 
   /**
@@ -124,9 +142,22 @@ export class DrifterProjectiles {
 
   /** @param {import('../core/Renderer.js').Renderer} renderer */
   render(renderer) {
+    if (this._count === 0) return;
     const { projectileRadius } = Config.enemy.drifter;
+
+    // Bucket every active orb by color (see _bucketFor's doc), then issue
+    // one batched strokeCircles call per color — one shadow-blur GPU pass
+    // per Drifter-family variety on screen this frame, not one per orb.
+    for (const bucket of this._buckets.values()) bucket.count = 0;
     for (let i = 0; i < this._count; i++) {
-      renderer.strokeCircle(this._x[i], this._y[i], projectileRadius, this._styleFor(this._color[i]));
+      const bucket = this._bucketFor(this._color[i]);
+      const c = bucket.centers[bucket.count++];
+      c[0] = this._x[i];
+      c[1] = this._y[i];
+    }
+    for (const [color, bucket] of this._buckets) {
+      if (bucket.count === 0) continue;
+      renderer.strokeCircles(bucket.centers, projectileRadius, this._styleFor(color), bucket.count);
     }
   }
 

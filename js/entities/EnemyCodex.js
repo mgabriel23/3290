@@ -253,11 +253,15 @@ export class EnemyCodex {
     if (this._open) this._cardAge += dt;
   }
 
-  /** @returns {boolean} true if (x, y) is inside the toggle button's circular hit area. */
+  /**
+   * @returns {boolean} true if (x, y) is inside the toggle button's hit
+   *   area — `hitRadius` (bigger than the drawn `radius`), same mobile
+   *   accessibility reasoning as SettingsPanel.isInsideButton's own doc.
+   */
   isInsideButton(x, y) {
-    const { x: bx, y: by, radius } = Config.codex.button;
+    const { x: bx, y: by, hitRadius } = Config.codex.button;
     const dx = x - bx, dy = y - by;
-    return dx * dx + dy * dy <= radius * radius;
+    return dx * dx + dy * dy <= hitRadius * hitRadius;
   }
 
   /** Routes a tap: the button always wins first; while open, the arrows are next; any other tap while open is swallowed so it can never reach ship-steering. */

@@ -43,7 +43,26 @@ function announce(text) {
 document.fonts.load(Config.intro.font).finally(() => {
   const game = new Game(canvas, stage, { announce });
 
-  window.addEventListener('resize', () => game.resize());
+  // `game.resize()` re-fits the virtual aspect ratio and reallocates the
+  // canvas backing store — one of the more expensive DOM operations
+  // available, so both listeners below are coalesced into at most one call
+  // per animation frame rather than calling it directly per event. Mobile
+  // browsers commonly fire a burst of resize-adjacent events for a single
+  // visual change (address-bar/toolbar show-hide animation, orientation
+  // change), and `window.resize`/`visualViewport.resize` can both fire for
+  // that same change — without this, that's two-plus full reallocations for
+  // one visual event, exactly when a toolbar animation is already the
+  // moment a stutter would be most visible.
+  let resizeScheduled = false;
+  function scheduleResize() {
+    if (resizeScheduled) return;
+    resizeScheduled = true;
+    requestAnimationFrame(() => {
+      resizeScheduled = false;
+      game.resize();
+    });
+  }
+  window.addEventListener('resize', scheduleResize);
   // `window.resize` alone isn't reliable on mobile: the address bar/toolbar
   // showing or hiding changes the actual visible viewport (which is exactly
   // what the CSS `dvh` unit tracks live), but doesn't always fire a plain
@@ -51,7 +70,7 @@ document.fonts.load(Config.intro.font).finally(() => {
   // relative to a `.app` box that's already resized itself via CSS.
   // `visualViewport`'s own `resize` event is the modern, purpose-built
   // signal for this exact case; feature-detected since older browsers lack it.
-  window.visualViewport?.addEventListener('resize', () => game.resize());
+  window.visualViewport?.addEventListener('resize', scheduleResize);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) game.resumeFromBackground();
   });

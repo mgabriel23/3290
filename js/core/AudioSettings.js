@@ -8,18 +8,28 @@
  * classes; each just imports this module and reads/subscribes independently.
  * Persisted via Storage.js so the preference survives a reload.
  *
- * Also owns a separate `volume` level (0–1, independent of `muted`) — the
- * SettingsPanel's volume slider, read the same way by the same two
- * consumers (`AudioPool.play`, `Game._updateAudioFades`). Kept in this same
- * module rather than core/Settings.js since both are "how loud is the
- * game," not the newer accessibility/control settings.
+ * Also owns two separate volume levels (0–1 each, independent of `muted`
+ * and of each other) — the SettingsPanel's MUSIC and SFX sliders. Split
+ * into two (rather than one shared `volume`, the original shape) so a
+ * player can duck one without the other — e.g. music down for a podcast
+ * playing alongside, gunfire SFX left at full punch. `musicVolume` is read
+ * by `Game._updateAudioFades` (the persistent background/prologue theme
+ * elements); `sfxVolume` by every `AudioPool.play()` call (every one-shot
+ * sound effect in the game). Kept in this same module rather than
+ * core/Settings.js since both are "how loud is the game," not the newer
+ * accessibility/control settings.
  */
 import { loadBool, saveBool, loadNumber, saveNumber } from './Storage.js';
 
 let muted = loadBool('muted', false);
-// Clamped the same way setVolume clamps on write — see Settings.js's
-// analogous sensitivity clamp for why the initial load needs its own guard.
-let volume = Math.max(0, Math.min(1, loadNumber('volume', 1)));
+// Clamped the same way setMusicVolume/setSfxVolume clamp on write — see
+// Settings.js's analogous sensitivity clamp for why the initial load needs
+// its own guard. `sfxVolume` falls back to the legacy shared `volume` key
+// on first read after this split so an existing player's prior single
+// volume preference still applies to SFX (the more noticeable of the two)
+// instead of silently resetting to full.
+let musicVolume = Math.max(0, Math.min(1, loadNumber('musicVolume', loadNumber('volume', 1))));
+let sfxVolume   = Math.max(0, Math.min(1, loadNumber('sfxVolume', loadNumber('volume', 1))));
 const listeners = new Set();
 
 export function isMuted() {
@@ -54,18 +64,33 @@ export function onMutedChange(listener) {
 }
 
 /** @returns {number} 0–1 */
-export function getVolume() {
-  return volume;
+export function getMusicVolume() {
+  return musicVolume;
 }
 
 /**
- * No change-notification here (unlike `setMuted`) — both consumers
- * (`AudioPool.play`, `Game._updateAudioFades`) already read `getVolume()`
- * fresh on every play/frame rather than caching it, so there's nothing to
- * push a value into.
+ * No change-notification here (unlike `setMuted`) — `Game._updateAudioFades`
+ * already reads `getMusicVolume()` fresh every frame rather than caching it,
+ * so there's nothing to push a value into.
  * @param {number} value 0–1, clamped
  */
-export function setVolume(value) {
-  volume = Math.max(0, Math.min(1, value));
-  saveNumber('volume', volume);
+export function setMusicVolume(value) {
+  musicVolume = Math.max(0, Math.min(1, value));
+  saveNumber('musicVolume', musicVolume);
+}
+
+/** @returns {number} 0–1 */
+export function getSfxVolume() {
+  return sfxVolume;
+}
+
+/**
+ * No change-notification here (unlike `setMuted`) — `AudioPool.play`
+ * already reads `getSfxVolume()` fresh on every play rather than caching
+ * it, so there's nothing to push a value into.
+ * @param {number} value 0–1, clamped
+ */
+export function setSfxVolume(value) {
+  sfxVolume = Math.max(0, Math.min(1, value));
+  saveNumber('sfxVolume', sfxVolume);
 }

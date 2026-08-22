@@ -364,6 +364,41 @@ export class Renderer {
   }
 
   /**
+   * Batched sibling of `strokeCircle` — every circle shares one `ctx.arc`
+   * sub-path built into a single compound path, then stroked ONCE, so a
+   * same-style swarm (e.g. one Drifter-family projectile color) costs one
+   * shadow-blur GPU pass total instead of one per circle. Use whenever many
+   * same-style circles are drawn in the same frame; use `strokeCircle` for a
+   * single one-off circle.
+   * @param {Array<[number, number]>} centers  `[x, y]` pairs; only the
+   *   leading `count` entries are read, so a pre-allocated pool can be
+   *   passed directly with zero per-frame allocation.
+   * @param {number} radius  shared by every circle in this batch
+   * @param {{color:string, lineWidth:number, glowBlur?:number, glowColor?:string, alpha?:number}} style
+   * @param {number} [count]  defaults to `centers.length`
+   */
+  strokeCircles(centers, radius, { color, lineWidth, glowBlur = 0, glowColor, alpha = 1 }, count = centers.length) {
+    if (radius <= 0 || count === 0) return;
+    const { ctx } = this;
+    ctx.save();
+    if (alpha < 1) ctx.globalAlpha = alpha;
+    ctx.strokeStyle = color;
+    ctx.lineWidth   = lineWidth;
+    if (glowBlur > 0) {
+      ctx.shadowColor = glowColor ?? color;
+      ctx.shadowBlur  = this._glow(glowBlur);
+    }
+    ctx.beginPath();
+    for (let i = 0; i < count; i++) {
+      const c = centers[i];
+      ctx.moveTo(c[0] + radius, c[1]);
+      ctx.arc(c[0], c[1], radius, 0, Math.PI * 2);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /**
    * Draw a gradient engine-exhaust flame triangle with additive (`lighter`)
    * compositing. The flame base sits at `(localBaseX, localBaseY)` in the
    * ship's local space and extends `length` virtual px in the local −y

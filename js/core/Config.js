@@ -509,10 +509,9 @@ export const Config = Object.freeze({
 	 * The full 50-level campaign, organized as ten five-level chapters —
 	 * levels 1-4/6-9/11-14/... are real hand-authored content, levels
 	 * 5/10/15/.../50 are boss levels (Config.bossSchedule.mission), so
-	 * WaveManager intercepts those before ever reading this array (see the
-	 * comment on Survival's level-7 entry above for why the boss-index
-	 * slots are still kept as real, playable fallback content rather than
-	 * placeholders). Each chapter ends on one boss, in the roster's
+	 * WaveManager intercepts those before ever reading this array (kept as
+	 * real, playable fallback content rather than placeholders, in case that
+	 * schedule ever changes). Each chapter ends on one boss, in the roster's
 	 * original introduction order. Composition (types × overlap × spawn
 	 * density), not raw stat inflation, is the difficulty lever — HP still
 	 * climbs on its own via each type's `healthPerLevel` (Config.enemy /
@@ -522,25 +521,43 @@ export const Config = Object.freeze({
 	 * Rocketeer rather than getting a dedicated debut level) → Diver (3) →
 	 * Sniper (4) → Drifter (6) → Sweeper (7) → Weaver (8) → Bouncer (11) →
 	 * Splitter (16) → Shielded (18) — the original 11-type roster is complete
-	 * by level 18. Three later retrofits extend it further in: Reflector (17,
+	 * by level 18. Four later retrofits extend it further in: Reflector (17,
 	 * right before Shielded's own debut — see Config.enemy.reflector's own
 	 * doc for why shooting it costs the player HP instead of the usual
-	 * "just needs more hits" calculus), Tetra (21, its own chapter's small
+	 * "just needs more hits" calculus), Amplifier (20, the Bouncer family's
+	 * screen-wide buff-pulse variant), Tetra (21, its own chapter's small
 	 * cousin, foreshadowing that chapter's boss), and Replicator (26, the
 	 * Scout family's self-multiplying finale) — each still introduced at the
 	 * START of its own chapter, then riding along with the rest of the
 	 * roster for every chapter after, the same "one new thing per chapter"
-	 * cadence the original 11 already established. Composition keeps ramping via overlap/density with
-	 * everything introduced so far, the same philosophy Survival Mode's
-	 * own doc comment describes. Levels 1-3 are
-	 * deliberately gentle (small counts, generous spawnIntervals, Scout
-	 * only on level 1) so new players get a real on-ramp before Sniper (4)
-	 * and the campaign's first boss (5). The back half's floor never drops
-	 * far below Survival's own endless-mode ceiling (its level 30, "The
-	 * Reckoning") — this is a one-time finale climb, not a sustained loop,
-	 * so a small spike right at level 49 (the last non-boss level, one step
-	 * before the campaign's final boss) is intentional rather than a
-	 * balance bug.
+	 * cadence the original 11 already established.
+	 *
+	 * Density/variety pass: every level's groups are scaled up from a
+	 * gentle ~15% bump on levels 1-3 to ~65% by the back half (bigger yet,
+	 * ~15% on top of that again, on the step-up level right before each
+	 * chapter boss — level 4, 9, 14, ... 49), and — separately — any type
+	 * that had ALREADY debuted by an earlier level but was simply missing
+	 * from a later one now gets a modest presence there instead, so the
+	 * unlocked roster stays in consistent rotation rather than surfacing
+	 * sporadically (a level's own debut-moment composition, and every
+	 * boss-index fallback entry, still isn't touched beyond that same
+	 * scaling). Ship-family types (Scout/Rocketeer/Sniper/Spitter/
+	 * Replicator, each its own 20-slot render-batch pool) and Bouncer-family
+	 * types (Bouncer/Splitter/Shielded/Amplifier/Tetra/Reflector, rendered
+	 * individually with no pool cap, so scaled more conservatively for
+	 * performance) both grow; Drifter-family formation counts (Drifter/
+	 * Sweeper/Diver/Weaver — a wave-level's `count` for these is the number
+	 * of FORMATIONS spawned, not individual clones, each drawing from a
+	 * shared 40-slot pool per variety) are deliberately left unscaled, since
+	 * Sweeper's own 15-clone formation size already leaves only 2 concurrent
+	 * formations of headroom before that pool overflows.
+	 *
+	 * Levels 1-3 stay deliberately gentle (small counts, generous
+	 * spawnIntervals, Scout only on level 1) so new players get a real
+	 * on-ramp before Sniper (4) and the campaign's first boss (5). A small
+	 * spike right at level 49 (the last non-boss level, one step before the
+	 * campaign's final boss) is intentional rather than a balance bug, same
+	 * as every other step-up level, just the largest of them.
 	 */
 	missionWaves: Object.freeze({
 		simultaneous: true,
@@ -550,8 +567,7 @@ export const Config = Object.freeze({
 		startDelay: 2,
 		levels: Object.freeze([
 			// ---- Chapter 1 — First Contact (boss: Scout Prime, L5) ----
-			// Level 1 — {Scout}. Easy on purpose — three small, escalating
-			// bursts so a first-time player can just aim and shoot.
+			// Level 1 — {Scout}. 7 enemies across 3 groups. Gentle on-ramp. Introduces Scout.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
@@ -571,15 +587,8 @@ export const Config = Object.freeze({
 					}),
 				]),
 			}),
-			// Level 2 — {Scout, Rocketeer, Spitter}. Still gentle — Rocketeer's
-			// homing and Spitter's delayed scatter both arrive lightly,
-			// overlapping just a little with Scout. Spitter debuts paired with
-			// Rocketeer (not a dedicated level of its own) and from here on
-			// rides along with every Rocketeer group at the same count/
-			// spawnInterval throughout the rest of this campaign — see
-			// Config.enemy.spitter's own doc for why it's calibrated equal to
-			// Rocketeer (same hitsToKill, same stationary mobility, same
-			// mandatory-kill status).
+			// Level 2 — {Scout, Rocketeer, Spitter}. 13 enemies across 6 groups. Gentle on-ramp. Introduces
+			// Rocketeer + Spitter.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
@@ -614,8 +623,8 @@ export const Config = Object.freeze({
 					}),
 				]),
 			}),
-			// Level 3 — {Scout, Rocketeer, Diver}. Last of the "easy" on-ramp
-			// — two lone Diver ambushes while Scout/Rocketeer stay light.
+			// Level 3 — {Scout, Rocketeer, Spitter, Diver}. 23 enemies across 8 groups. Gentle on-ramp.
+			// Introduces Diver.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
@@ -660,13 +669,13 @@ export const Config = Object.freeze({
 					}),
 				]),
 			}),
-			// Level 4 — {+Sniper}. The real difficulty step-up: reading a
-			// Sniper telegraph while Scout/Rocketeer/Diver keep pressuring.
+			// Level 4 — {Scout, Sniper, Rocketeer, Spitter, Diver}. 20 enemies across 7 groups. Introduces
+			// Sniper. Step-up before the chapter boss.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
 						type: "scout",
-						count: 3,
+						count: 4,
 						spawnInterval: 2.2,
 					}),
 					Object.freeze({
@@ -676,12 +685,12 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "rocketeer",
-						count: 2,
+						count: 3,
 						spawnInterval: 2.4,
 					}),
 					Object.freeze({
 						type: "spitter",
-						count: 2,
+						count: 3,
 						spawnInterval: 2.4,
 					}),
 					Object.freeze({
@@ -696,34 +705,33 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "scout",
-						count: 2,
-						spawnInterval: 2.0,
+						count: 3,
+						spawnInterval: 2,
 					}),
 				]),
 			}),
-			// Level 5 — BOSS: Scout Prime. Array entry unreachable while
-			// Config.bossSchedule.mission.everyNLevels === 5 (WaveManager
-			// intercepts first) — kept as real fallback content anyway.
+			// Level 5 — {Scout, Sniper, Rocketeer, Spitter, Diver}. 28 enemies across 6 groups. Boss level —
+			// this entry is unreachable fallback content (WaveManager intercepts boss levels first).
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
 						type: "scout",
-						count: 3,
+						count: 4,
 						spawnInterval: 2.1,
 					}),
 					Object.freeze({
 						type: "sniper",
-						count: 2,
+						count: 3,
 						spawnInterval: 3.3,
 					}),
 					Object.freeze({
 						type: "rocketeer",
-						count: 3,
+						count: 4,
 						spawnInterval: 2.3,
 					}),
 					Object.freeze({
 						type: "spitter",
-						count: 3,
+						count: 4,
 						spawnInterval: 2.3,
 					}),
 					Object.freeze({
@@ -733,40 +741,39 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "scout",
-						count: 2,
-						spawnInterval: 2.0,
+						count: 3,
+						spawnInterval: 2,
 					}),
 				]),
 			}),
-
 			// ---- Chapter 2 — Alien Signals (boss: Spiral, L10) ----
-			// Level 6 — {+Drifter}. First alien-family arrival, dropped in
-			// while the ship-family threats are still live.
+			// Level 6 — {Drifter, Scout, Rocketeer, Spitter, Sniper, Diver}. 34 enemies across 7 groups.
+			// Introduces Drifter.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
 						type: "drifter",
 						count: 1,
-						spawnInterval: 5.0,
+						spawnInterval: 5,
 					}),
 					Object.freeze({
 						type: "scout",
-						count: 3,
+						count: 4,
 						spawnInterval: 2.1,
 					}),
 					Object.freeze({
 						type: "rocketeer",
-						count: 2,
+						count: 3,
 						spawnInterval: 2.4,
 					}),
 					Object.freeze({
 						type: "spitter",
-						count: 2,
+						count: 3,
 						spawnInterval: 2.4,
 					}),
 					Object.freeze({
 						type: "sniper",
-						count: 2,
+						count: 3,
 						spawnInterval: 3.2,
 					}),
 					Object.freeze({
@@ -781,32 +788,38 @@ export const Config = Object.freeze({
 					}),
 				]),
 			}),
-			// Level 7 — {+Sweeper}.
+			// Level 7 — {Sweeper, Scout, Rocketeer, Spitter, Diver, Sniper, Drifter}. 56 enemies across 8
+			// groups. Introduces Sweeper.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
 						type: "sweeper",
 						count: 1,
-						spawnInterval: 5.0,
+						spawnInterval: 5,
 					}),
 					Object.freeze({
 						type: "scout",
-						count: 3,
-						spawnInterval: 2.0,
+						count: 4,
+						spawnInterval: 2,
 					}),
 					Object.freeze({
 						type: "rocketeer",
-						count: 2,
+						count: 3,
 						spawnInterval: 2.3,
 					}),
 					Object.freeze({
 						type: "spitter",
-						count: 2,
+						count: 3,
 						spawnInterval: 2.3,
 					}),
 					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 3.2,
+					}),
+					Object.freeze({
 						type: "sniper",
-						count: 2,
+						count: 3,
 						spawnInterval: 3.1,
 					}),
 					Object.freeze({
@@ -821,8 +834,8 @@ export const Config = Object.freeze({
 					}),
 				]),
 			}),
-			// Level 8 — {+Weaver}. The Drifter family's full four-variant set
-			// is now in rotation.
+			// Level 8 — {Weaver, Drifter, Sweeper, Scout, Sniper, Diver, Rocketeer, Spitter}. 53 enemies
+			// across 9 groups. Introduces Weaver.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
@@ -842,22 +855,27 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "scout",
-						count: 3,
+						count: 4,
 						spawnInterval: 1.9,
 					}),
 					Object.freeze({
 						type: "sniper",
-						count: 2,
-						spawnInterval: 3.0,
+						count: 3,
+						spawnInterval: 3,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 3,
 					}),
 					Object.freeze({
 						type: "rocketeer",
-						count: 2,
+						count: 3,
 						spawnInterval: 2.3,
 					}),
 					Object.freeze({
 						type: "spitter",
-						count: 2,
+						count: 3,
 						spawnInterval: 2.3,
 					}),
 					Object.freeze({
@@ -867,8 +885,8 @@ export const Config = Object.freeze({
 					}),
 				]),
 			}),
-			// Level 9 — Alien ramp — all four Drifter-family variants at once
-			// under steady ship-family pressure.
+			// Level 9 — {Drifter, Sweeper, Weaver, Diver, Scout, Sniper, Rocketeer, Spitter}. 54 enemies
+			// across 8 groups. Step-up before the chapter boss.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
@@ -889,31 +907,33 @@ export const Config = Object.freeze({
 					Object.freeze({
 						type: "diver",
 						count: 2,
-						spawnInterval: 3.0,
+						spawnInterval: 3,
 					}),
 					Object.freeze({
 						type: "scout",
-						count: 3,
+						count: 4,
 						spawnInterval: 1.9,
 					}),
 					Object.freeze({
 						type: "sniper",
-						count: 2,
+						count: 3,
 						spawnInterval: 2.9,
 					}),
 					Object.freeze({
 						type: "rocketeer",
-						count: 3,
+						count: 4,
 						spawnInterval: 2.2,
 					}),
 					Object.freeze({
 						type: "spitter",
-						count: 3,
+						count: 4,
 						spawnInterval: 2.2,
 					}),
 				]),
 			}),
-			// Level 10 — BOSS: Spiral. Dead entry (see Level 5's comment).
+			// Level 10 — {Drifter, Sweeper, Weaver, Diver, Scout, Sniper, Rocketeer, Spitter}. 54 enemies
+			// across 8 groups. Boss level — this entry is unreachable fallback content (WaveManager intercepts
+			// boss levels first).
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
@@ -929,7 +949,7 @@ export const Config = Object.freeze({
 					Object.freeze({
 						type: "weaver",
 						count: 1,
-						spawnInterval: 4.0,
+						spawnInterval: 4,
 					}),
 					Object.freeze({
 						type: "diver",
@@ -938,29 +958,29 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "scout",
-						count: 3,
+						count: 4,
 						spawnInterval: 1.8,
 					}),
 					Object.freeze({
 						type: "sniper",
-						count: 2,
+						count: 3,
 						spawnInterval: 2.8,
 					}),
 					Object.freeze({
 						type: "rocketeer",
-						count: 3,
+						count: 4,
 						spawnInterval: 2.1,
 					}),
 					Object.freeze({
 						type: "spitter",
-						count: 3,
+						count: 4,
 						spawnInterval: 2.1,
 					}),
 				]),
 			}),
-
 			// ---- Chapter 3 — Kinetic Threat (boss: Bouncer Primal, L15) ----
-			// Level 11 — {+Bouncer}.
+			// Level 11 — {Bouncer, Scout, Sweeper, Rocketeer, Diver, Spitter, Weaver, Sniper, Drifter}. 51
+			// enemies across 10 groups. Introduces Bouncer.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
@@ -970,23 +990,38 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "scout",
-						count: 3,
+						count: 4,
 						spawnInterval: 1.9,
 					}),
 					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 4.2,
+					}),
+					Object.freeze({
 						type: "rocketeer",
-						count: 2,
+						count: 3,
 						spawnInterval: 2.2,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 2.9,
 					}),
 					Object.freeze({
 						type: "spitter",
-						count: 2,
+						count: 3,
 						spawnInterval: 2.2,
 					}),
 					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 4,
+					}),
+					Object.freeze({
 						type: "sniper",
-						count: 2,
-						spawnInterval: 3.0,
+						count: 3,
+						spawnInterval: 3,
 					}),
 					Object.freeze({
 						type: "bouncer",
@@ -1000,7 +1035,8 @@ export const Config = Object.freeze({
 					}),
 				]),
 			}),
-			// Level 12 — Bouncer + alien mix.
+			// Level 12 — {Bouncer, Sweeper, Rocketeer, Diver, Spitter, Scout, Drifter, Sniper, Weaver}. 54
+			// enemies across 10 groups.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
@@ -1014,63 +1050,89 @@ export const Config = Object.freeze({
 						spawnInterval: 4.2,
 					}),
 					Object.freeze({
+						type: "rocketeer",
+						count: 2,
+						spawnInterval: 2.2,
+					}),
+					Object.freeze({
 						type: "diver",
 						count: 2,
 						spawnInterval: 2.9,
 					}),
 					Object.freeze({
+						type: "spitter",
+						count: 2,
+						spawnInterval: 2.2,
+					}),
+					Object.freeze({
 						type: "scout",
-						count: 3,
+						count: 4,
 						spawnInterval: 1.8,
 					}),
 					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 4.2,
+					}),
+					Object.freeze({
 						type: "sniper",
-						count: 2,
+						count: 3,
 						spawnInterval: 2.9,
 					}),
 					Object.freeze({
 						type: "bouncer",
 						count: 2,
-						spawnInterval: 3.0,
+						spawnInterval: 3,
 					}),
 					Object.freeze({
 						type: "weaver",
 						count: 1,
-						spawnInterval: 4.0,
+						spawnInterval: 4,
 					}),
 				]),
 			}),
-			// Level 13 — Bouncer + full ship-family, heavier overlap.
+			// Level 13 — {Bouncer, Drifter, Scout, Sweeper, Rocketeer, Spitter, Diver, Sniper, Weaver}. 54
+			// enemies across 10 groups.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
 						type: "bouncer",
 						count: 3,
-						spawnInterval: 3.0,
+						spawnInterval: 3,
 					}),
 					Object.freeze({
 						type: "drifter",
 						count: 1,
-						spawnInterval: 4.0,
+						spawnInterval: 4,
 					}),
 					Object.freeze({
 						type: "scout",
-						count: 3,
+						count: 4,
 						spawnInterval: 1.8,
 					}),
 					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 4.2,
+					}),
+					Object.freeze({
 						type: "rocketeer",
-						count: 3,
+						count: 4,
 						spawnInterval: 2.1,
 					}),
 					Object.freeze({
 						type: "spitter",
-						count: 3,
+						count: 4,
 						spawnInterval: 2.1,
 					}),
 					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 2.9,
+					}),
+					Object.freeze({
 						type: "sniper",
-						count: 2,
+						count: 3,
 						spawnInterval: 2.8,
 					}),
 					Object.freeze({
@@ -1085,12 +1147,13 @@ export const Config = Object.freeze({
 					}),
 				]),
 			}),
-			// Level 14 — Heavy Bouncer + full-roster preview.
+			// Level 14 — {Bouncer, Sweeper, Diver, Sniper, Scout, Weaver, Rocketeer, Spitter, Drifter}. 63
+			// enemies across 9 groups. Step-up before the chapter boss.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
 						type: "bouncer",
-						count: 3,
+						count: 4,
 						spawnInterval: 2.9,
 					}),
 					Object.freeze({
@@ -1105,23 +1168,28 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "sniper",
-						count: 3,
+						count: 5,
 						spawnInterval: 2.7,
 					}),
 					Object.freeze({
 						type: "scout",
-						count: 3,
+						count: 5,
 						spawnInterval: 1.7,
 					}),
 					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 3.8,
+					}),
+					Object.freeze({
 						type: "rocketeer",
-						count: 3,
-						spawnInterval: 2.0,
+						count: 5,
+						spawnInterval: 2,
 					}),
 					Object.freeze({
 						type: "spitter",
-						count: 3,
-						spawnInterval: 2.0,
+						count: 5,
+						spawnInterval: 2,
 					}),
 					Object.freeze({
 						type: "drifter",
@@ -1130,7 +1198,9 @@ export const Config = Object.freeze({
 					}),
 				]),
 			}),
-			// Level 15 — BOSS: Bouncer Primal. Dead entry (see Level 5).
+			// Level 15 — {Bouncer, Sweeper, Diver, Drifter, Sniper, Weaver, Scout, Rocketeer, Spitter}. 58
+			// enemies across 9 groups. Boss level — this entry is unreachable fallback content (WaveManager
+			// intercepts boss levels first).
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
@@ -1149,30 +1219,40 @@ export const Config = Object.freeze({
 						spawnInterval: 2.6,
 					}),
 					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 3.8,
+					}),
+					Object.freeze({
 						type: "sniper",
-						count: 3,
+						count: 4,
 						spawnInterval: 2.6,
 					}),
 					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 3.8,
+					}),
+					Object.freeze({
 						type: "scout",
-						count: 3,
+						count: 4,
 						spawnInterval: 1.7,
 					}),
 					Object.freeze({
 						type: "rocketeer",
-						count: 3,
+						count: 4,
 						spawnInterval: 1.9,
 					}),
 					Object.freeze({
 						type: "spitter",
-						count: 3,
+						count: 4,
 						spawnInterval: 1.9,
 					}),
 				]),
 			}),
-
 			// ---- Chapter 4 — Fractures (boss: Snake, L20) ----
-			// Level 16 — {+Splitter}.
+			// Level 16 — {Splitter, Bouncer, Drifter, Sweeper, Scout, Diver, Weaver, Sniper, Rocketeer,
+			// Spitter}. 53 enemies across 11 groups. Introduces Splitter.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
@@ -1186,715 +1266,870 @@ export const Config = Object.freeze({
 						spawnInterval: 2.9,
 					}),
 					Object.freeze({
-						type: "scout",
-						count: 3,
-						spawnInterval: 1.7,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 2,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
-						type: "splitter",
-						count: 1,
-						spawnInterval: 4.2,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 3,
-						spawnInterval: 1.9,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 3,
-						spawnInterval: 1.9,
-					}),
-				]),
-			}),
-			// Level 17 — Splitter + Bouncer mix. {+Reflector} — its debut, same
-			// spot as Survival Mode's own (see Config.waves.levels' level 17):
-			// a handful drop in among the pressure, hittable in passing by a
-			// trigger-happy ship that hasn't yet learned to sidestep instead.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "splitter",
-						count: 2,
-						spawnInterval: 4.0,
-					}),
-					Object.freeze({
-						type: "bouncer",
-						count: 2,
-						spawnInterval: 2.8,
-					}),
-					Object.freeze({
 						type: "drifter",
 						count: 1,
 						spawnInterval: 3.6,
 					}),
 					Object.freeze({
-						type: "scout",
-						count: 3,
-						spawnInterval: 1.6,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 3.0,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 2,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "splitter",
-						count: 1,
-						spawnInterval: 3.8,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 2,
-						spawnInterval: 1.9,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 3.0,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 2,
-						spawnInterval: 1.9,
-					}),
-				]),
-			}),
-			// Level 18 — {+Shielded}. Full 12-type roster is now unlocked.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "shielded",
-						count: 1,
-						spawnInterval: 4.4,
-					}),
-					Object.freeze({
-						type: "splitter",
-						count: 1,
-						spawnInterval: 3.8,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.9,
-					}),
-					Object.freeze({
-						type: "bouncer",
-						count: 2,
-						spawnInterval: 2.7,
-					}),
-					Object.freeze({
 						type: "sweeper",
-						count: 1,
-						spawnInterval: 3.6,
-					}),
-					Object.freeze({
-						type: "scout",
-						count: 3,
-						spawnInterval: 1.6,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.9,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 2,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "shielded",
-						count: 1,
-						spawnInterval: 4.2,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 3,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 3,
-						spawnInterval: 1.8,
-					}),
-				]),
-			}),
-			// Level 19 — Full-roster gauntlet — everything introduced so far,
-			// all at once.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "scout",
-						count: 3,
-						spawnInterval: 1.6,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 2,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 2,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 2,
-						spawnInterval: 2.4,
-					}),
-					Object.freeze({
-						type: "drifter",
-						count: 1,
-						spawnInterval: 3.5,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
-						type: "sweeper",
-						count: 1,
-						spawnInterval: 3.5,
-					}),
-					Object.freeze({
-						type: "diver",
-						count: 2,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "weaver",
-						count: 1,
-						spawnInterval: 3.4,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
-						type: "bouncer",
-						count: 2,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
-						type: "splitter",
-						count: 1,
-						spawnInterval: 3.6,
-					}),
-					Object.freeze({
-						type: "shielded",
-						count: 1,
-						spawnInterval: 4.0,
-					}),
-				]),
-			}),
-			// Level 20 — BOSS: Snake. Dead entry (see Level 5). {+Amplifier} —
-			// its debut, right alongside the boss: the wave itself starts
-			// fighting smarter, not just harder.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "scout",
-						count: 3,
-						spawnInterval: 1.5,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 2,
-						spawnInterval: 1.7,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 2,
-						spawnInterval: 1.7,
-					}),
-					Object.freeze({
-						type: "amplifier",
-						count: 1,
-						spawnInterval: 4.2,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 2,
-						spawnInterval: 2.3,
-					}),
-					Object.freeze({
-						type: "drifter",
-						count: 1,
-						spawnInterval: 3.4,
-					}),
-					Object.freeze({
-						type: "sweeper",
-						count: 1,
-						spawnInterval: 3.4,
-					}),
-					Object.freeze({
-						type: "diver",
-						count: 2,
-						spawnInterval: 2.4,
-					}),
-					Object.freeze({
-						type: "amplifier",
-						count: 1,
-						spawnInterval: 4.0,
-					}),
-					Object.freeze({
-						type: "weaver",
-						count: 1,
-						spawnInterval: 3.3,
-					}),
-					Object.freeze({
-						type: "bouncer",
-						count: 2,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "splitter",
-						count: 1,
-						spawnInterval: 3.5,
-					}),
-					Object.freeze({
-						type: "shielded",
-						count: 1,
-						spawnInterval: 3.9,
-					}),
-				]),
-			}),
-
-			// ---- Chapter 5 — Escalation (boss: Tetra, L25) ----
-			// Level 21 — density ramp, full roster. {+Tetra} — the small cousin
-			// of this chapter's boss starts showing up here, ahead of the fight.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "scout",
-						count: 3,
-						spawnInterval: 1.5,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 2,
-						spawnInterval: 2.3,
-					}),
-					Object.freeze({
-						type: "bouncer",
-						count: 3,
-						spawnInterval: 2.4,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "drifter",
-						count: 1,
-						spawnInterval: 3.3,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 3.6,
-					}),
-					Object.freeze({
-						type: "splitter",
-						count: 1,
-						spawnInterval: 3.3,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 3,
-						spawnInterval: 1.7,
-					}),
-					Object.freeze({
-						type: "amplifier",
-						count: 1,
-						spawnInterval: 4.0,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 3,
-						spawnInterval: 1.7,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "weaver",
-						count: 1,
-						spawnInterval: 3.2,
-					}),
-				]),
-			}),
-			// Level 22 — alien-heavy. {+Tetra}.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "drifter",
-						count: 1,
-						spawnInterval: 3.2,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 3.5,
-					}),
-					Object.freeze({
-						type: "sweeper",
-						count: 1,
-						spawnInterval: 3.2,
-					}),
-					Object.freeze({
-						type: "weaver",
-						count: 1,
-						spawnInterval: 3.2,
-					}),
-					Object.freeze({
-						type: "amplifier",
-						count: 1,
-						spawnInterval: 3.9,
-					}),
-					Object.freeze({
-						type: "diver",
-						count: 2,
-						spawnInterval: 2.3,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.4,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 2,
-						spawnInterval: 2.2,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.4,
-					}),
-					Object.freeze({
-						type: "bouncer",
-						count: 2,
-						spawnInterval: 2.3,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.4,
-					}),
-					Object.freeze({
-						type: "scout",
-						count: 3,
-						spawnInterval: 1.5,
-					}),
-				]),
-			}),
-			// Level 23 — mechanical-heavy (Bouncer/Splitter/Shielded).
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "bouncer",
-						count: 3,
-						spawnInterval: 2.2,
-					}),
-					Object.freeze({
-						type: "splitter",
-						count: 2,
-						spawnInterval: 3.1,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.4,
-					}),
-					Object.freeze({
-						type: "shielded",
-						count: 1,
-						spawnInterval: 3.5,
-					}),
-					Object.freeze({
-						type: "amplifier",
-						count: 1,
-						spawnInterval: 3.9,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.4,
-					}),
-					Object.freeze({
-						type: "scout",
-						count: 3,
-						spawnInterval: 1.4,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 3.4,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 3,
-						spawnInterval: 1.6,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.4,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 3,
-						spawnInterval: 1.6,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 2,
-						spawnInterval: 2.1,
-					}),
-				]),
-			}),
-			// Level 24 — full roster, tight overlap.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "scout",
-						count: 3,
-						spawnInterval: 1.4,
-					}),
-					Object.freeze({
-						type: "amplifier",
-						count: 1,
-						spawnInterval: 3.8,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 3,
-						spawnInterval: 1.6,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 3,
-						spawnInterval: 1.6,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 3.3,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 3,
-						spawnInterval: 2.1,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.2,
-					}),
-					Object.freeze({
-						type: "drifter",
-						count: 1,
-						spawnInterval: 3.1,
-					}),
-					Object.freeze({
-						type: "sweeper",
-						count: 1,
-						spawnInterval: 3.1,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.2,
-					}),
-					Object.freeze({
-						type: "diver",
-						count: 2,
-						spawnInterval: 2.2,
-					}),
-					Object.freeze({
-						type: "weaver",
-						count: 1,
-						spawnInterval: 3.0,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.2,
-					}),
-					Object.freeze({
-						type: "bouncer",
-						count: 3,
-						spawnInterval: 2.1,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.2,
-					}),
-					Object.freeze({
-						type: "splitter",
-						count: 1,
-						spawnInterval: 3.1,
-					}),
-					Object.freeze({
-						type: "shielded",
-						count: 1,
-						spawnInterval: 3.5,
-					}),
-				]),
-			}),
-			// Level 25 — BOSS: Tetra. Dead entry (see Level 5).
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "scout",
-						count: 3,
-						spawnInterval: 1.4,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 3,
-						spawnInterval: 1.5,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 3,
-						spawnInterval: 1.5,
-					}),
-					Object.freeze({
-						type: "amplifier",
 						count: 1,
 						spawnInterval: 3.7,
 					}),
 					Object.freeze({
-						type: "sniper",
-						count: 3,
-						spawnInterval: 2.0,
+						type: "scout",
+						count: 4,
+						spawnInterval: 1.7,
 					}),
 					Object.freeze({
-						type: "bouncer",
+						type: "diver",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 3.8,
+					}),
+					Object.freeze({
+						type: "sniper",
 						count: 3,
-						spawnInterval: 2.0,
+						spawnInterval: 2.6,
 					}),
 					Object.freeze({
 						type: "splitter",
 						count: 1,
-						spawnInterval: 3.0,
+						spawnInterval: 4.2,
 					}),
 					Object.freeze({
-						type: "shielded",
-						count: 1,
-						spawnInterval: 3.4,
+						type: "rocketeer",
+						count: 4,
+						spawnInterval: 1.9,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 4,
+						spawnInterval: 1.9,
+					}),
+				]),
+			}),
+			// Level 17 — {Splitter, Bouncer, Drifter, Sweeper, Scout, Reflector, Diver, Sniper, Weaver,
+			// Rocketeer, Spitter}. 54 enemies across 13 groups. Introduces Reflector.
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "splitter",
+						count: 2,
+						spawnInterval: 4,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 2,
+						spawnInterval: 2.8,
 					}),
 					Object.freeze({
 						type: "drifter",
 						count: 1,
-						spawnInterval: 3.0,
+						spawnInterval: 3.6,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 3.6,
+					}),
+					Object.freeze({
+						type: "scout",
+						count: 4,
+						spawnInterval: 1.6,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 3,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 3,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 3.4,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 1,
+						spawnInterval: 3.8,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 3,
+						spawnInterval: 1.9,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 3,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 3,
+						spawnInterval: 1.9,
 					}),
 				]),
 			}),
-
+			// Level 18 — {Shielded, Splitter, Reflector, Drifter, Bouncer, Sweeper, Diver, Scout, Weaver,
+			// Sniper, Rocketeer, Spitter}. 56 enemies across 14 groups. Introduces Shielded.
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "shielded",
+						count: 1,
+						spawnInterval: 4.4,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 1,
+						spawnInterval: 3.8,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.9,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 3.6,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 2,
+						spawnInterval: 2.7,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 3.6,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "scout",
+						count: 4,
+						spawnInterval: 1.6,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.9,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 3.4,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 3,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 1,
+						spawnInterval: 4.2,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 4,
+						spawnInterval: 1.8,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 4,
+						spawnInterval: 1.8,
+					}),
+				]),
+			}),
+			// Level 19 — {Scout, Rocketeer, Reflector, Spitter, Sniper, Drifter, Sweeper, Diver, Weaver,
+			// Bouncer, Splitter, Shielded}. 61 enemies across 14 groups. Step-up before the chapter boss.
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "scout",
+						count: 5,
+						spawnInterval: 1.6,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 3,
+						spawnInterval: 1.8,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 3,
+						spawnInterval: 1.8,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 3,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 3.5,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 3.5,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 2,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 3.4,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 3,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 1,
+						spawnInterval: 3.6,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 1,
+						spawnInterval: 4,
+					}),
+				]),
+			}),
+			// Level 20 — {Scout, Rocketeer, Spitter, Amplifier, Sniper, Drifter, Sweeper, Reflector, Diver,
+			// Weaver, Bouncer, Splitter, Shielded}. 60 enemies across 14 groups. Introduces Amplifier. Boss
+			// level — this entry is unreachable fallback content (WaveManager intercepts boss levels first).
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "scout",
+						count: 4,
+						spawnInterval: 1.5,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 3,
+						spawnInterval: 1.7,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 3,
+						spawnInterval: 1.7,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 4.2,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 3,
+						spawnInterval: 2.3,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 3.4,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 3.4,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 2,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 4,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 3.3,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 3,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 1,
+						spawnInterval: 3.5,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 1,
+						spawnInterval: 3.9,
+					}),
+				]),
+			}),
+			// ---- Chapter 5 — Escalation (boss: Tetra, L25) ----
+			// Level 21 — {Scout, Reflector, Sniper, Bouncer, Shielded, Drifter, Sweeper, Tetra, Splitter,
+			// Rocketeer, Diver, Amplifier, Spitter, Weaver}. 60 enemies across 16 groups. Introduces Tetra.
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "scout",
+						count: 4,
+						spawnInterval: 1.5,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 3,
+						spawnInterval: 2.3,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 4,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 1,
+						spawnInterval: 3.9,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 3.3,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 3.4,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 3.6,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 1,
+						spawnInterval: 3.3,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 4,
+						spawnInterval: 1.7,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 4,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 4,
+						spawnInterval: 1.7,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 3.2,
+					}),
+				]),
+			}),
+			// Level 22 — {Drifter, Tetra, Sweeper, Rocketeer, Weaver, Spitter, Amplifier, Diver, Splitter,
+			// Reflector, Shielded, Sniper, Bouncer, Scout}. 62 enemies across 16 groups.
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 3.2,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 3.5,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 3.2,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 3,
+						spawnInterval: 1.7,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 3.2,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 3,
+						spawnInterval: 1.7,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.9,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 2,
+						spawnInterval: 2.3,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 1,
+						spawnInterval: 3.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 1,
+						spawnInterval: 3.5,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 3,
+						spawnInterval: 2.2,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 3,
+						spawnInterval: 2.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
+						type: "scout",
+						count: 4,
+						spawnInterval: 1.5,
+					}),
+				]),
+			}),
+			// Level 23 — {Bouncer, Splitter, Reflector, Drifter, Shielded, Sweeper, Amplifier, Diver, Scout,
+			// Weaver, Tetra, Rocketeer, Spitter, Sniper}. 62 enemies across 16 groups.
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "bouncer",
+						count: 4,
+						spawnInterval: 2.2,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 3,
+						spawnInterval: 3.1,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 3.2,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 1,
+						spawnInterval: 3.5,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 3.2,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.9,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 2.3,
+					}),
+					Object.freeze({
+						type: "scout",
+						count: 4,
+						spawnInterval: 1.4,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 3.2,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 3.4,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 4,
+						spawnInterval: 1.6,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.4,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 4,
+						spawnInterval: 1.6,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 3,
+						spawnInterval: 2.1,
+					}),
+				]),
+			}),
+			// Level 24 — {Scout, Amplifier, Rocketeer, Spitter, Tetra, Sniper, Reflector, Drifter, Sweeper,
+			// Diver, Weaver, Bouncer, Splitter, Shielded}. 71 enemies across 17 groups. Step-up before the
+			// chapter boss.
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "scout",
+						count: 5,
+						spawnInterval: 1.4,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.8,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 5,
+						spawnInterval: 1.6,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 5,
+						spawnInterval: 1.6,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 3.3,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 5,
+						spawnInterval: 2.1,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.2,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 3.1,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 3.1,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.2,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 2,
+						spawnInterval: 2.2,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.2,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 4,
+						spawnInterval: 2.1,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.2,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 1,
+						spawnInterval: 3.1,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 1,
+						spawnInterval: 3.5,
+					}),
+				]),
+			}),
+			// Level 25 — {Scout, Rocketeer, Tetra, Reflector, Spitter, Sweeper, Amplifier, Diver, Weaver,
+			// Sniper, Bouncer, Splitter, Shielded, Drifter}. 59 enemies across 14 groups. Boss level — this
+			// entry is unreachable fallback content (WaveManager intercepts boss levels first).
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "scout",
+						count: 4,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 4,
+						spawnInterval: 1.4,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 3.07,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.05,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 4,
+						spawnInterval: 1.4,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 2.88,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.44,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 2.05,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 2.79,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 4,
+						spawnInterval: 1.86,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 4,
+						spawnInterval: 1.86,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 1,
+						spawnInterval: 2.79,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 1,
+						spawnInterval: 3.16,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 3,
+					}),
+				]),
+			}),
 			// ---- Chapter 6 — Overdrive (boss: Nova, L30) ----
-			// Level 26 — {+Replicator}. The Scout family's last member: same
-			// aimed-burst attack as Scout, but tougher and turquoise-cyan, and
-			// left alone too long it splits into two. Two light clones here,
-			// then it rides along with Tetra for the rest of the campaign, at
-			// its own (slower) cadence — a little goes a long way once it
-			// starts multiplying on its own.
+			// Level 26 — {Scout, Amplifier, Rocketeer, Shielded, Tetra, Replicator, Sweeper, Spitter,
+			// Reflector, Sniper, Diver, Bouncer, Weaver, Splitter, Drifter}. 76 enemies across 19 groups.
+			// Introduces Replicator.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
 						type: "scout",
-						count: 4,
-						spawnInterval: 1.4,
+						count: 6,
+						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "amplifier",
 						count: 1,
-						spawnInterval: 3.6,
+						spawnInterval: 3.35,
 					}),
 					Object.freeze({
 						type: "rocketeer",
-						count: 3,
-						spawnInterval: 1.5,
+						count: 4,
+						spawnInterval: 1.4,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 1,
+						spawnInterval: 3.16,
 					}),
 					Object.freeze({
 						type: "tetra",
 						count: 1,
-						spawnInterval: 3.2,
+						spawnInterval: 2.98,
 					}),
 					Object.freeze({
 						type: "replicator",
 						count: 1,
-						spawnInterval: 3.6,
+						spawnInterval: 3.35,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 2.7,
 					}),
 					Object.freeze({
 						type: "spitter",
-						count: 3,
-						spawnInterval: 1.5,
+						count: 4,
+						spawnInterval: 1.4,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 2.1,
+						spawnInterval: 1.95,
 					}),
 					Object.freeze({
 						type: "sniper",
-						count: 3,
-						spawnInterval: 2.0,
+						count: 4,
+						spawnInterval: 1.86,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 1.95,
 					}),
 					Object.freeze({
 						type: "replicator",
 						count: 1,
-						spawnInterval: 3.6,
+						spawnInterval: 3.35,
 					}),
 					Object.freeze({
 						type: "bouncer",
-						count: 3,
-						spawnInterval: 2.0,
+						count: 4,
+						spawnInterval: 1.86,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 2.7,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 2.1,
+						spawnInterval: 1.95,
 					}),
 					Object.freeze({
 						type: "splitter",
-						count: 2,
-						spawnInterval: 3.0,
+						count: 3,
+						spawnInterval: 2.79,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 2.1,
+						spawnInterval: 1.95,
 					}),
 					Object.freeze({
 						type: "drifter",
@@ -1904,11 +2139,12 @@ export const Config = Object.freeze({
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 2.1,
+						spawnInterval: 1.95,
 					}),
 				]),
 			}),
-			// Level 27.
+			// Level 27 — {Drifter, Reflector, Sweeper, Rocketeer, Replicator, Spitter, Weaver, Diver,
+			// Splitter, Tetra, Sniper, Shielded, Bouncer, Amplifier, Scout}. 89 enemies across 19 groups.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
@@ -1919,7 +2155,7 @@ export const Config = Object.freeze({
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 2.0,
+						spawnInterval: 1.86,
 					}),
 					Object.freeze({
 						type: "sweeper",
@@ -1927,14 +2163,24 @@ export const Config = Object.freeze({
 						spawnInterval: 2.9,
 					}),
 					Object.freeze({
+						type: "rocketeer",
+						count: 3,
+						spawnInterval: 1.4,
+					}),
+					Object.freeze({
 						type: "replicator",
 						count: 1,
-						spawnInterval: 3.5,
+						spawnInterval: 3.26,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 2.0,
+						spawnInterval: 1.86,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 3,
+						spawnInterval: 1.4,
 					}),
 					Object.freeze({
 						type: "weaver",
@@ -1944,7 +2190,7 @@ export const Config = Object.freeze({
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 2.0,
+						spawnInterval: 1.86,
 					}),
 					Object.freeze({
 						type: "diver",
@@ -1952,79 +2198,39 @@ export const Config = Object.freeze({
 						spawnInterval: 2.1,
 					}),
 					Object.freeze({
+						type: "splitter",
+						count: 2,
+						spawnInterval: 2.79,
+					}),
+					Object.freeze({
 						type: "tetra",
 						count: 1,
-						spawnInterval: 3.1,
+						spawnInterval: 2.88,
 					}),
 					Object.freeze({
 						type: "sniper",
-						count: 3,
-						spawnInterval: 2.0,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 3.5,
-					}),
-					Object.freeze({
-						type: "bouncer",
-						count: 3,
-						spawnInterval: 1.9,
-					}),
-					Object.freeze({
-						type: "amplifier",
-						count: 1,
-						spawnInterval: 3.5,
-					}),
-					Object.freeze({
-						type: "scout",
-						count: 3,
-						spawnInterval: 1.3,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.0,
-					}),
-				]),
-			}),
-			// Level 28.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "bouncer",
-						count: 3,
-						spawnInterval: 1.9,
-					}),
-					Object.freeze({
-						type: "amplifier",
-						count: 1,
-						spawnInterval: 3.4,
-					}),
-					Object.freeze({
-						type: "splitter",
-						count: 2,
-						spawnInterval: 2.8,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 3.1,
+						count: 4,
+						spawnInterval: 1.86,
 					}),
 					Object.freeze({
 						type: "shielded",
 						count: 2,
-						spawnInterval: 3.2,
+						spawnInterval: 2.98,
 					}),
 					Object.freeze({
 						type: "replicator",
 						count: 1,
-						spawnInterval: 3.5,
+						spawnInterval: 3.26,
 					}),
 					Object.freeze({
-						type: "reflector",
+						type: "bouncer",
+						count: 4,
+						spawnInterval: 1.77,
+					}),
+					Object.freeze({
+						type: "amplifier",
 						count: 1,
-						spawnInterval: 2.0,
+						spawnInterval: 3.26,
 					}),
 					Object.freeze({
 						type: "scout",
@@ -2032,84 +2238,157 @@ export const Config = Object.freeze({
 						spawnInterval: 1.3,
 					}),
 					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 3.5,
-					}),
-					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 2.0,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 3,
-						spawnInterval: 1.5,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.0,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 3,
-						spawnInterval: 1.5,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.0,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 3,
-						spawnInterval: 1.9,
+						spawnInterval: 1.86,
 					}),
 				]),
 			}),
-			// Level 29 — full-roster max density before the chapter's boss.
+			// Level 28 — {Bouncer, Amplifier, Splitter, Drifter, Tetra, Shielded, Sweeper, Replicator,
+			// Reflector, Scout, Diver, Weaver, Rocketeer, Spitter, Sniper}. 70 enemies across 19 groups.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
-						type: "scout",
+						type: "bouncer",
 						count: 4,
-						spawnInterval: 1.3,
+						spawnInterval: 1.77,
 					}),
 					Object.freeze({
-						type: "reflector",
+						type: "amplifier",
 						count: 1,
-						spawnInterval: 1.9,
+						spawnInterval: 3.16,
 					}),
 					Object.freeze({
-						type: "rocketeer",
+						type: "splitter",
 						count: 3,
-						spawnInterval: 1.5,
+						spawnInterval: 2.6,
 					}),
 					Object.freeze({
-						type: "reflector",
+						type: "drifter",
 						count: 1,
-						spawnInterval: 1.9,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 3,
-						spawnInterval: 1.5,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.9,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 3,
-						spawnInterval: 1.9,
+						spawnInterval: 2.7,
 					}),
 					Object.freeze({
 						type: "tetra",
 						count: 1,
-						spawnInterval: 2.8,
+						spawnInterval: 2.88,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 3,
+						spawnInterval: 2.98,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 2.7,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.26,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.86,
+					}),
+					Object.freeze({
+						type: "scout",
+						count: 6,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 1.95,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.26,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.86,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 2.7,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 4,
+						spawnInterval: 1.4,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.86,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 4,
+						spawnInterval: 1.4,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.86,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 4,
+						spawnInterval: 1.77,
+					}),
+				]),
+			}),
+			// Level 29 — {Scout, Reflector, Rocketeer, Spitter, Sniper, Tetra, Drifter, Replicator, Sweeper,
+			// Diver, Amplifier, Weaver, Bouncer, Splitter, Shielded}. 117 enemies across 21 groups. Step-up
+			// before the chapter boss.
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "scout",
+						count: 7,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.77,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 5,
+						spawnInterval: 1.4,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.77,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 5,
+						spawnInterval: 1.4,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.77,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 5,
+						spawnInterval: 1.77,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.6,
 					}),
 					Object.freeze({
 						type: "drifter",
@@ -2118,8 +2397,8 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
-						spawnInterval: 3.2,
+						count: 2,
+						spawnInterval: 2.98,
 					}),
 					Object.freeze({
 						type: "sweeper",
@@ -2129,17 +2408,17 @@ export const Config = Object.freeze({
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.9,
+						spawnInterval: 1.77,
 					}),
 					Object.freeze({
 						type: "diver",
 						count: 3,
-						spawnInterval: 2.0,
+						spawnInterval: 2,
 					}),
 					Object.freeze({
 						type: "amplifier",
 						count: 1,
-						spawnInterval: 3.3,
+						spawnInterval: 3.07,
 					}),
 					Object.freeze({
 						type: "weaver",
@@ -2149,77 +2428,109 @@ export const Config = Object.freeze({
 					Object.freeze({
 						type: "tetra",
 						count: 1,
-						spawnInterval: 2.8,
+						spawnInterval: 2.6,
 					}),
 					Object.freeze({
 						type: "bouncer",
-						count: 3,
-						spawnInterval: 1.9,
+						count: 4,
+						spawnInterval: 1.77,
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
-						spawnInterval: 3.2,
+						count: 2,
+						spawnInterval: 2.98,
 					}),
 					Object.freeze({
 						type: "splitter",
-						count: 2,
-						spawnInterval: 2.8,
+						count: 3,
+						spawnInterval: 2.6,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.9,
+						spawnInterval: 1.77,
 					}),
 					Object.freeze({
 						type: "shielded",
-						count: 2,
-						spawnInterval: 3.1,
+						count: 3,
+						spawnInterval: 2.88,
 					}),
 				]),
 			}),
-			// Level 30 — BOSS: Nova. Dead entry (see Level 5).
+			// Level 30 — {Scout, Replicator, Rocketeer, Tetra, Reflector, Amplifier, Drifter, Sweeper,
+			// Spitter, Diver, Sniper, Bouncer, Splitter, Shielded, Weaver}. 75 enemies across 15 groups. Boss
+			// level — this entry is unreachable fallback content (WaveManager intercepts boss levels first).
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
 						type: "scout",
-						count: 4,
+						count: 6,
 						spawnInterval: 1.3,
 					}),
 					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.98,
+					}),
+					Object.freeze({
 						type: "rocketeer",
-						count: 3,
-						spawnInterval: 1.4,
+						count: 5,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.77,
 					}),
 					Object.freeze({
 						type: "amplifier",
 						count: 1,
-						spawnInterval: 3.2,
+						spawnInterval: 2.98,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 2.51,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 2.51,
 					}),
 					Object.freeze({
 						type: "spitter",
-						count: 3,
-						spawnInterval: 1.4,
+						count: 5,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 1.86,
 					}),
 					Object.freeze({
 						type: "sniper",
-						count: 3,
-						spawnInterval: 1.8,
+						count: 5,
+						spawnInterval: 1.67,
 					}),
 					Object.freeze({
 						type: "bouncer",
-						count: 3,
-						spawnInterval: 1.9,
+						count: 4,
+						spawnInterval: 1.77,
 					}),
 					Object.freeze({
 						type: "splitter",
-						count: 2,
-						spawnInterval: 2.7,
+						count: 3,
+						spawnInterval: 2.51,
 					}),
 					Object.freeze({
 						type: "shielded",
-						count: 2,
-						spawnInterval: 3.0,
+						count: 3,
+						spawnInterval: 2.79,
 					}),
 					Object.freeze({
 						type: "weaver",
@@ -2228,80 +2539,100 @@ export const Config = Object.freeze({
 					}),
 				]),
 			}),
-
 			// ---- Chapter 7 — Storm Front (boss: Pulsor, L35) ----
-			// Level 31.
+			// Level 31 — {Scout, Tetra, Reflector, Shielded, Rocketeer, Replicator, Drifter, Spitter, Sniper,
+			// Sweeper, Amplifier, Bouncer, Diver, Splitter, Weaver}. 80 enemies across 19 groups.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
 						type: "scout",
-						count: 4,
+						count: 6,
 						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "tetra",
 						count: 1,
-						spawnInterval: 3.0,
+						spawnInterval: 2.79,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 2.3,
+						spawnInterval: 2.14,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 2,
+						spawnInterval: 2.79,
 					}),
 					Object.freeze({
 						type: "rocketeer",
-						count: 3,
-						spawnInterval: 1.4,
+						count: 5,
+						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "replicator",
+						count: 2,
+						spawnInterval: 3.16,
+					}),
+					Object.freeze({
+						type: "drifter",
 						count: 1,
-						spawnInterval: 3.4,
+						spawnInterval: 2.42,
 					}),
 					Object.freeze({
 						type: "spitter",
-						count: 3,
-						spawnInterval: 1.4,
+						count: 5,
+						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 2.3,
+						spawnInterval: 2.14,
 					}),
 					Object.freeze({
 						type: "sniper",
-						count: 3,
-						spawnInterval: 1.8,
+						count: 5,
+						spawnInterval: 1.67,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 2.42,
 					}),
 					Object.freeze({
 						type: "amplifier",
 						count: 1,
-						spawnInterval: 3.1,
+						spawnInterval: 2.88,
 					}),
 					Object.freeze({
 						type: "bouncer",
-						count: 3,
-						spawnInterval: 1.8,
+						count: 4,
+						spawnInterval: 1.67,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 1.77,
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
-						spawnInterval: 3.4,
+						count: 2,
+						spawnInterval: 3.16,
 					}),
 					Object.freeze({
 						type: "tetra",
 						count: 1,
-						spawnInterval: 3.0,
+						spawnInterval: 2.79,
 					}),
 					Object.freeze({
 						type: "splitter",
-						count: 2,
-						spawnInterval: 2.6,
+						count: 3,
+						spawnInterval: 2.42,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 2.3,
+						spawnInterval: 2.14,
 					}),
 					Object.freeze({
 						type: "weaver",
@@ -2310,7 +2641,8 @@ export const Config = Object.freeze({
 					}),
 				]),
 			}),
-			// Level 32.
+			// Level 32 — {Drifter, Tetra, Replicator, Rocketeer, Sweeper, Amplifier, Weaver, Spitter,
+			// Reflector, Diver, Splitter, Sniper, Shielded, Bouncer, Scout}. 103 enemies across 20 groups.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
@@ -2321,12 +2653,17 @@ export const Config = Object.freeze({
 					Object.freeze({
 						type: "tetra",
 						count: 1,
-						spawnInterval: 2.9,
+						spawnInterval: 2.7,
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
-						spawnInterval: 3.3,
+						count: 2,
+						spawnInterval: 3.07,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 3,
+						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "sweeper",
@@ -2336,7 +2673,7 @@ export const Config = Object.freeze({
 					Object.freeze({
 						type: "amplifier",
 						count: 1,
-						spawnInterval: 3.0,
+						spawnInterval: 2.79,
 					}),
 					Object.freeze({
 						type: "weaver",
@@ -2344,9 +2681,14 @@ export const Config = Object.freeze({
 						spawnInterval: 2.5,
 					}),
 					Object.freeze({
+						type: "spitter",
+						count: 3,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 2.2,
+						spawnInterval: 2.05,
 					}),
 					Object.freeze({
 						type: "diver",
@@ -2354,149 +2696,9 @@ export const Config = Object.freeze({
 						spawnInterval: 1.9,
 					}),
 					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.9,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 3.3,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 3,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.2,
-					}),
-					Object.freeze({
-						type: "bouncer",
-						count: 3,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.2,
-					}),
-					Object.freeze({
-						type: "scout",
-						count: 4,
-						spawnInterval: 1.2,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.2,
-					}),
-				]),
-			}),
-			// Level 33.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "bouncer",
-						count: 3,
-						spawnInterval: 1.7,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.1,
-					}),
-					Object.freeze({
 						type: "splitter",
 						count: 2,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.8,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.1,
-					}),
-					Object.freeze({
-						type: "shielded",
-						count: 2,
-						spawnInterval: 2.9,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 3.2,
-					}),
-					Object.freeze({
-						type: "scout",
-						count: 4,
-						spawnInterval: 1.2,
-					}),
-					Object.freeze({
-						type: "amplifier",
-						count: 1,
-						spawnInterval: 2.9,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.1,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 3,
-						spawnInterval: 1.4,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.8,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 3,
-						spawnInterval: 1.4,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.1,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 3.2,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 3,
-						spawnInterval: 1.7,
-					}),
-				]),
-			}),
-			// Level 34.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "scout",
-						count: 4,
-						spawnInterval: 1.2,
-					}),
-					Object.freeze({
-						type: "amplifier",
-						count: 1,
-						spawnInterval: 2.8,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 3,
-						spawnInterval: 1.3,
+						spawnInterval: 2.42,
 					}),
 					Object.freeze({
 						type: "tetra",
@@ -2504,24 +2706,197 @@ export const Config = Object.freeze({
 						spawnInterval: 2.7,
 					}),
 					Object.freeze({
-						type: "spitter",
-						count: 3,
-						spawnInterval: 1.3,
-					}),
-					Object.freeze({
 						type: "replicator",
-						count: 1,
-						spawnInterval: 3.1,
+						count: 2,
+						spawnInterval: 3.07,
 					}),
 					Object.freeze({
 						type: "sniper",
-						count: 4,
-						spawnInterval: 1.7,
+						count: 5,
+						spawnInterval: 1.67,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 2,
+						spawnInterval: 2.7,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.8,
+						spawnInterval: 2.05,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 4,
+						spawnInterval: 1.67,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.05,
+					}),
+					Object.freeze({
+						type: "scout",
+						count: 6,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.05,
+					}),
+				]),
+			}),
+			// Level 33 — {Bouncer, Reflector, Splitter, Drifter, Tetra, Shielded, Sweeper, Replicator, Scout,
+			// Diver, Amplifier, Rocketeer, Weaver, Spitter, Sniper}. 76 enemies across 20 groups.
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "bouncer",
+						count: 4,
+						spawnInterval: 1.58,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.95,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 3,
+						spawnInterval: 2.33,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 2.42,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.95,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 3,
+						spawnInterval: 2.7,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 2.42,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.98,
+					}),
+					Object.freeze({
+						type: "scout",
+						count: 6,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 1.77,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 2.7,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.95,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 5,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 2.33,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 5,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.95,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.98,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 5,
+						spawnInterval: 1.58,
+					}),
+				]),
+			}),
+			// Level 34 — {Scout, Amplifier, Rocketeer, Tetra, Spitter, Replicator, Sniper, Reflector, Drifter,
+			// Sweeper, Diver, Weaver, Bouncer, Splitter, Shielded}. 119 enemies across 21 groups. Step-up
+			// before the chapter boss.
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "scout",
+						count: 7,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 5,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.51,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 5,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.88,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 7,
+						spawnInterval: 1.58,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.67,
 					}),
 					Object.freeze({
 						type: "drifter",
@@ -2531,7 +2906,7 @@ export const Config = Object.freeze({
 					Object.freeze({
 						type: "tetra",
 						count: 1,
-						spawnInterval: 2.7,
+						spawnInterval: 2.51,
 					}),
 					Object.freeze({
 						type: "sweeper",
@@ -2540,8 +2915,8 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
-						spawnInterval: 3.1,
+						count: 2,
+						spawnInterval: 2.88,
 					}),
 					Object.freeze({
 						type: "diver",
@@ -2551,7 +2926,7 @@ export const Config = Object.freeze({
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.8,
+						spawnInterval: 1.67,
 					}),
 					Object.freeze({
 						type: "weaver",
@@ -2561,77 +2936,109 @@ export const Config = Object.freeze({
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.8,
+						spawnInterval: 1.67,
 					}),
 					Object.freeze({
 						type: "bouncer",
-						count: 3,
-						spawnInterval: 1.7,
+						count: 4,
+						spawnInterval: 1.58,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.8,
+						spawnInterval: 1.67,
 					}),
 					Object.freeze({
 						type: "splitter",
-						count: 2,
-						spawnInterval: 2.5,
+						count: 3,
+						spawnInterval: 2.33,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.8,
+						spawnInterval: 1.67,
 					}),
 					Object.freeze({
 						type: "shielded",
-						count: 2,
-						spawnInterval: 2.9,
+						count: 3,
+						spawnInterval: 2.7,
 					}),
 				]),
 			}),
-			// Level 35 — BOSS: Pulsor. Dead entry (see Level 5).
+			// Level 35 — {Scout, Replicator, Rocketeer, Tetra, Reflector, Spitter, Sweeper, Diver, Sniper,
+			// Weaver, Bouncer, Splitter, Amplifier, Shielded, Drifter}. 77 enemies across 15 groups. Boss
+			// level — this entry is unreachable fallback content (WaveManager intercepts boss levels first).
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
 						type: "scout",
-						count: 4,
-						spawnInterval: 1.2,
+						count: 6,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.88,
 					}),
 					Object.freeze({
 						type: "rocketeer",
-						count: 3,
+						count: 5,
 						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.51,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.67,
 					}),
 					Object.freeze({
 						type: "spitter",
-						count: 3,
+						count: 5,
 						spawnInterval: 1.3,
 					}),
 					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 2.33,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 1.67,
+					}),
+					Object.freeze({
 						type: "sniper",
-						count: 3,
-						spawnInterval: 1.7,
+						count: 5,
+						spawnInterval: 1.58,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 2.23,
 					}),
 					Object.freeze({
 						type: "bouncer",
-						count: 3,
-						spawnInterval: 1.7,
+						count: 4,
+						spawnInterval: 1.58,
 					}),
 					Object.freeze({
 						type: "splitter",
-						count: 2,
-						spawnInterval: 2.5,
+						count: 3,
+						spawnInterval: 2.33,
 					}),
 					Object.freeze({
 						type: "amplifier",
 						count: 1,
-						spawnInterval: 2.7,
+						spawnInterval: 2.51,
 					}),
 					Object.freeze({
 						type: "shielded",
-						count: 2,
-						spawnInterval: 2.8,
+						count: 3,
+						spawnInterval: 2.6,
 					}),
 					Object.freeze({
 						type: "drifter",
@@ -2640,80 +3047,100 @@ export const Config = Object.freeze({
 					}),
 				]),
 			}),
-
 			// ---- Chapter 8 — Gauntlet (boss: Zigzag, L40) ----
-			// Level 36.
+			// Level 36 — {Amplifier, Scout, Tetra, Shielded, Rocketeer, Replicator, Spitter, Drifter,
+			// Reflector, Sweeper, Sniper, Bouncer, Diver, Splitter, Weaver}. 85 enemies across 20 groups.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
 						type: "amplifier",
 						count: 1,
-						spawnInterval: 2.6,
+						spawnInterval: 2.42,
 					}),
 					Object.freeze({
 						type: "scout",
-						count: 4,
-						spawnInterval: 1.2,
+						count: 6,
+						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "tetra",
 						count: 1,
+						spawnInterval: 2.42,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 2,
 						spawnInterval: 2.6,
 					}),
 					Object.freeze({
 						type: "rocketeer",
-						count: 4,
+						count: 6,
 						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
-						spawnInterval: 3.0,
+						count: 2,
+						spawnInterval: 2.79,
 					}),
 					Object.freeze({
 						type: "spitter",
-						count: 4,
+						count: 6,
 						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 2.23,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 2.0,
+						spawnInterval: 1.86,
 					}),
 					Object.freeze({
 						type: "tetra",
 						count: 1,
-						spawnInterval: 2.6,
+						spawnInterval: 2.42,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 2.23,
 					}),
 					Object.freeze({
 						type: "sniper",
-						count: 4,
-						spawnInterval: 1.7,
+						count: 6,
+						spawnInterval: 1.58,
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
-						spawnInterval: 3.0,
+						count: 2,
+						spawnInterval: 2.79,
 					}),
 					Object.freeze({
 						type: "bouncer",
-						count: 4,
-						spawnInterval: 1.7,
+						count: 5,
+						spawnInterval: 1.58,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 1.58,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 2.0,
+						spawnInterval: 1.86,
 					}),
 					Object.freeze({
 						type: "splitter",
-						count: 2,
-						spawnInterval: 2.4,
+						count: 3,
+						spawnInterval: 2.23,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 2.0,
+						spawnInterval: 1.86,
 					}),
 					Object.freeze({
 						type: "weaver",
@@ -2723,11 +3150,12 @@ export const Config = Object.freeze({
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 2.0,
+						spawnInterval: 1.86,
 					}),
 				]),
 			}),
-			// Level 37.
+			// Level 37 — {Drifter, Reflector, Sweeper, Rocketeer, Weaver, Spitter, Replicator, Tetra, Diver,
+			// Splitter, Sniper, Shielded, Bouncer, Amplifier, Scout}. 113 enemies across 21 groups.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
@@ -2738,7 +3166,7 @@ export const Config = Object.freeze({
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.9,
+						spawnInterval: 1.77,
 					}),
 					Object.freeze({
 						type: "sweeper",
@@ -2748,7 +3176,12 @@ export const Config = Object.freeze({
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.9,
+						spawnInterval: 1.77,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 4,
+						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "weaver",
@@ -2758,17 +3191,22 @@ export const Config = Object.freeze({
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.9,
+						spawnInterval: 1.77,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 4,
+						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
-						spawnInterval: 2.9,
+						count: 2,
+						spawnInterval: 2.7,
 					}),
 					Object.freeze({
 						type: "tetra",
 						count: 1,
-						spawnInterval: 2.5,
+						spawnInterval: 2.33,
 					}),
 					Object.freeze({
 						type: "diver",
@@ -2776,184 +3214,217 @@ export const Config = Object.freeze({
 						spawnInterval: 1.7,
 					}),
 					Object.freeze({
+						type: "splitter",
+						count: 2,
+						spawnInterval: 2.23,
+					}),
+					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.9,
+						spawnInterval: 1.77,
 					}),
 					Object.freeze({
 						type: "sniper",
-						count: 4,
-						spawnInterval: 1.6,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 2.9,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "bouncer",
-						count: 3,
-						spawnInterval: 1.6,
-					}),
-					Object.freeze({
-						type: "amplifier",
-						count: 1,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
-						type: "scout",
-						count: 4,
-						spawnInterval: 1.1,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.9,
-					}),
-				]),
-			}),
-			// Level 38.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "bouncer",
-						count: 4,
-						spawnInterval: 1.6,
-					}),
-					Object.freeze({
-						type: "amplifier",
-						count: 1,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "splitter",
-						count: 3,
-						spawnInterval: 2.3,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 2.9,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.8,
+						count: 6,
+						spawnInterval: 1.49,
 					}),
 					Object.freeze({
 						type: "shielded",
+						count: 2,
+						spawnInterval: 2.51,
+					}),
+					Object.freeze({
+						type: "replicator",
 						count: 2,
 						spawnInterval: 2.7,
 					}),
 					Object.freeze({
 						type: "tetra",
 						count: 1,
-						spawnInterval: 2.5,
+						spawnInterval: 2.33,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 4,
+						spawnInterval: 1.49,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 2.42,
 					}),
 					Object.freeze({
 						type: "scout",
-						count: 4,
-						spawnInterval: 1.1,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 2.9,
+						count: 6,
+						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.8,
+						spawnInterval: 1.77,
+					}),
+				]),
+			}),
+			// Level 38 — {Bouncer, Amplifier, Tetra, Splitter, Drifter, Replicator, Reflector, Shielded,
+			// Sweeper, Scout, Diver, Rocketeer, Weaver, Spitter, Sniper}. 83 enemies across 22 groups.
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "bouncer",
+						count: 5,
+						spawnInterval: 1.49,
 					}),
 					Object.freeze({
-						type: "rocketeer",
-						count: 4,
-						spawnInterval: 1.2,
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 2.33,
 					}),
 					Object.freeze({
 						type: "tetra",
 						count: 1,
-						spawnInterval: 2.5,
+						spawnInterval: 2.33,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 4,
+						spawnInterval: 2.14,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 2.23,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.7,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.8,
+						spawnInterval: 1.67,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 3,
+						spawnInterval: 2.51,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 2.23,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.33,
+					}),
+					Object.freeze({
+						type: "scout",
+						count: 6,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 1.58,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.7,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.67,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 6,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 2.14,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.33,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.67,
 					}),
 					Object.freeze({
 						type: "spitter",
-						count: 4,
-						spawnInterval: 1.2,
+						count: 6,
+						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.8,
+						spawnInterval: 1.67,
 					}),
 					Object.freeze({
 						type: "sniper",
-						count: 4,
-						spawnInterval: 1.6,
+						count: 6,
+						spawnInterval: 1.49,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.8,
+						spawnInterval: 1.67,
 					}),
 				]),
 			}),
-			// Level 39.
+			// Level 39 — {Scout, Reflector, Rocketeer, Spitter, Sniper, Tetra, Drifter, Sweeper, Replicator,
+			// Diver, Amplifier, Weaver, Bouncer, Splitter, Shielded}. 127 enemies across 23 groups. Step-up
+			// before the chapter boss.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
 						type: "scout",
-						count: 4,
-						spawnInterval: 1.1,
+						count: 7,
+						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.7,
+						spawnInterval: 1.58,
 					}),
 					Object.freeze({
 						type: "rocketeer",
-						count: 4,
-						spawnInterval: 1.2,
+						count: 7,
+						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.7,
+						spawnInterval: 1.58,
 					}),
 					Object.freeze({
 						type: "spitter",
-						count: 4,
-						spawnInterval: 1.2,
+						count: 7,
+						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.7,
+						spawnInterval: 1.58,
 					}),
 					Object.freeze({
 						type: "sniper",
-						count: 4,
-						spawnInterval: 1.6,
+						count: 7,
+						spawnInterval: 1.49,
 					}),
 					Object.freeze({
 						type: "tetra",
 						count: 1,
-						spawnInterval: 2.4,
+						spawnInterval: 2.23,
 					}),
 					Object.freeze({
 						type: "drifter",
@@ -2963,12 +3434,12 @@ export const Config = Object.freeze({
 					Object.freeze({
 						type: "tetra",
 						count: 1,
-						spawnInterval: 2.4,
+						spawnInterval: 2.23,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.7,
+						spawnInterval: 1.58,
 					}),
 					Object.freeze({
 						type: "sweeper",
@@ -2977,8 +3448,8 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
-						spawnInterval: 2.8,
+						count: 2,
+						spawnInterval: 2.6,
 					}),
 					Object.freeze({
 						type: "diver",
@@ -2988,12 +3459,12 @@ export const Config = Object.freeze({
 					Object.freeze({
 						type: "amplifier",
 						count: 1,
-						spawnInterval: 2.5,
+						spawnInterval: 2.33,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.7,
+						spawnInterval: 1.58,
 					}),
 					Object.freeze({
 						type: "weaver",
@@ -3003,77 +3474,109 @@ export const Config = Object.freeze({
 					Object.freeze({
 						type: "tetra",
 						count: 1,
-						spawnInterval: 2.4,
+						spawnInterval: 2.23,
 					}),
 					Object.freeze({
 						type: "bouncer",
-						count: 4,
-						spawnInterval: 1.6,
+						count: 6,
+						spawnInterval: 1.49,
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
-						spawnInterval: 2.8,
+						count: 2,
+						spawnInterval: 2.6,
 					}),
 					Object.freeze({
 						type: "splitter",
-						count: 2,
-						spawnInterval: 2.3,
+						count: 3,
+						spawnInterval: 2.14,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.7,
+						spawnInterval: 1.58,
 					}),
 					Object.freeze({
 						type: "shielded",
-						count: 2,
-						spawnInterval: 2.7,
+						count: 3,
+						spawnInterval: 2.51,
 					}),
 				]),
 			}),
-			// Level 40 — BOSS: Zigzag. Dead entry (see Level 5).
+			// Level 40 — {Scout, Replicator, Rocketeer, Tetra, Reflector, Spitter, Drifter, Sweeper, Sniper,
+			// Diver, Bouncer, Amplifier, Splitter, Shielded, Weaver}. 83 enemies across 15 groups. Boss level
+			// — this entry is unreachable fallback content (WaveManager intercepts boss levels first).
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
 						type: "scout",
-						count: 4,
-						spawnInterval: 1.1,
+						count: 7,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.44,
 					}),
 					Object.freeze({
 						type: "rocketeer",
-						count: 4,
-						spawnInterval: 1.2,
+						count: 7,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.09,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.48,
 					}),
 					Object.freeze({
 						type: "spitter",
-						count: 4,
-						spawnInterval: 1.2,
+						count: 7,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 2,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 2,
 					}),
 					Object.freeze({
 						type: "sniper",
-						count: 4,
-						spawnInterval: 1.5,
+						count: 7,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 1.39,
 					}),
 					Object.freeze({
 						type: "bouncer",
-						count: 4,
-						spawnInterval: 1.5,
+						count: 5,
+						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "amplifier",
 						count: 1,
-						spawnInterval: 2.4,
+						spawnInterval: 2.09,
 					}),
 					Object.freeze({
 						type: "splitter",
-						count: 2,
-						spawnInterval: 2.3,
+						count: 3,
+						spawnInterval: 2,
 					}),
 					Object.freeze({
 						type: "shielded",
-						count: 2,
-						spawnInterval: 2.6,
+						count: 3,
+						spawnInterval: 2.26,
 					}),
 					Object.freeze({
 						type: "weaver",
@@ -3082,90 +3585,110 @@ export const Config = Object.freeze({
 					}),
 				]),
 			}),
-
 			// ---- Chapter 9 — Endgame (boss: Phoenix, L45) ----
-			// Level 41.
+			// Level 41 — {Scout, Tetra, Reflector, Rocketeer, Shielded, Drifter, Spitter, Replicator, Sniper,
+			// Sweeper, Amplifier, Diver, Bouncer, Splitter, Weaver}. 92 enemies across 21 groups.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
 						type: "scout",
-						count: 5,
-						spawnInterval: 1.1,
+						count: 8,
+						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "tetra",
 						count: 1,
-						spawnInterval: 2.4,
+						spawnInterval: 2.09,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.9,
+						spawnInterval: 1.65,
 					}),
 					Object.freeze({
 						type: "rocketeer",
-						count: 4,
-						spawnInterval: 1.2,
+						count: 7,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 2,
+						spawnInterval: 2.26,
 					}),
 					Object.freeze({
 						type: "tetra",
 						count: 1,
-						spawnInterval: 2.4,
+						spawnInterval: 2.09,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.9,
+						spawnInterval: 1.65,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 1.91,
 					}),
 					Object.freeze({
 						type: "spitter",
-						count: 4,
-						spawnInterval: 1.2,
+						count: 7,
+						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
-						spawnInterval: 2.8,
+						count: 2,
+						spawnInterval: 2.44,
 					}),
 					Object.freeze({
 						type: "sniper",
-						count: 4,
-						spawnInterval: 1.5,
+						count: 7,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 1.91,
 					}),
 					Object.freeze({
 						type: "amplifier",
 						count: 1,
-						spawnInterval: 2.4,
+						spawnInterval: 2.09,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.9,
+						spawnInterval: 1.65,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 1.39,
 					}),
 					Object.freeze({
 						type: "bouncer",
-						count: 4,
-						spawnInterval: 1.5,
+						count: 5,
+						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "tetra",
 						count: 1,
-						spawnInterval: 2.4,
+						spawnInterval: 2.09,
 					}),
 					Object.freeze({
 						type: "splitter",
-						count: 3,
-						spawnInterval: 2.2,
+						count: 4,
+						spawnInterval: 1.91,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.9,
+						spawnInterval: 1.65,
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
-						spawnInterval: 2.8,
+						count: 2,
+						spawnInterval: 2.44,
 					}),
 					Object.freeze({
 						type: "weaver",
@@ -3174,13 +3697,14 @@ export const Config = Object.freeze({
 					}),
 				]),
 			}),
-			// Level 42.
+			// Level 42 — {Tetra, Drifter, Replicator, Sweeper, Rocketeer, Amplifier, Reflector, Weaver,
+			// Spitter, Splitter, Diver, Sniper, Shielded, Bouncer, Scout}. 122 enemies across 22 groups.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
 						type: "tetra",
 						count: 1,
-						spawnInterval: 2.3,
+						spawnInterval: 2,
 					}),
 					Object.freeze({
 						type: "drifter",
@@ -3189,8 +3713,8 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
-						spawnInterval: 2.7,
+						count: 2,
+						spawnInterval: 2.35,
 					}),
 					Object.freeze({
 						type: "sweeper",
@@ -3198,14 +3722,19 @@ export const Config = Object.freeze({
 						spawnInterval: 2.2,
 					}),
 					Object.freeze({
+						type: "rocketeer",
+						count: 5,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
 						type: "amplifier",
 						count: 1,
-						spawnInterval: 2.4,
+						spawnInterval: 2.09,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.8,
+						spawnInterval: 1.57,
 					}),
 					Object.freeze({
 						type: "weaver",
@@ -3213,14 +3742,24 @@ export const Config = Object.freeze({
 						spawnInterval: 2.1,
 					}),
 					Object.freeze({
+						type: "spitter",
+						count: 5,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
 						type: "tetra",
 						count: 1,
-						spawnInterval: 2.3,
+						spawnInterval: 2,
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
-						spawnInterval: 2.7,
+						count: 2,
+						spawnInterval: 2.35,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 3,
+						spawnInterval: 1.91,
 					}),
 					Object.freeze({
 						type: "diver",
@@ -3230,187 +3769,215 @@ export const Config = Object.freeze({
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.8,
+						spawnInterval: 1.57,
 					}),
 					Object.freeze({
 						type: "sniper",
-						count: 4,
-						spawnInterval: 1.5,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.3,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "bouncer",
-						count: 4,
-						spawnInterval: 1.5,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "scout",
-						count: 5,
-						spawnInterval: 1.1,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.8,
-					}),
-				]),
-			}),
-			// Level 43.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.7,
-					}),
-					Object.freeze({
-						type: "bouncer",
-						count: 4,
-						spawnInterval: 1.5,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.7,
-					}),
-					Object.freeze({
-						type: "splitter",
-						count: 3,
-						spawnInterval: 2.1,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.7,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.3,
+						count: 7,
+						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "shielded",
 						count: 3,
-						spawnInterval: 2.5,
+						spawnInterval: 2.17,
 					}),
 					Object.freeze({
 						type: "tetra",
 						count: 1,
-						spawnInterval: 2.3,
-					}),
-					Object.freeze({
-						type: "scout",
-						count: 5,
-						spawnInterval: 1.1,
+						spawnInterval: 2,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.7,
+						spawnInterval: 1.57,
 					}),
 					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 2.7,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 4,
+						type: "bouncer",
+						count: 5,
 						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.57,
+					}),
+					Object.freeze({
+						type: "scout",
+						count: 8,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.57,
+					}),
+				]),
+			}),
+			// Level 43 — {Reflector, Bouncer, Splitter, Drifter, Tetra, Shielded, Sweeper, Scout, Diver,
+			// Replicator, Rocketeer, Weaver, Amplifier, Spitter, Sniper}. 89 enemies across 22 groups.
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.48,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 5,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.48,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 4,
+						spawnInterval: 1.83,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 1.91,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.48,
 					}),
 					Object.freeze({
 						type: "tetra",
 						count: 1,
-						spawnInterval: 2.3,
+						spawnInterval: 2,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 4,
+						spawnInterval: 2.17,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 1.91,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2,
+					}),
+					Object.freeze({
+						type: "scout",
+						count: 8,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 1.39,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.48,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.35,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 7,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 1.83,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2,
 					}),
 					Object.freeze({
 						type: "amplifier",
 						count: 1,
-						spawnInterval: 2.3,
+						spawnInterval: 2,
 					}),
 					Object.freeze({
 						type: "spitter",
-						count: 4,
+						count: 7,
 						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
-						spawnInterval: 2.7,
+						count: 2,
+						spawnInterval: 2.35,
 					}),
 					Object.freeze({
 						type: "sniper",
-						count: 4,
-						spawnInterval: 1.5,
+						count: 7,
+						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.7,
+						spawnInterval: 1.48,
 					}),
 				]),
 			}),
-			// Level 44.
+			// Level 44 — {Scout, Amplifier, Rocketeer, Tetra, Spitter, Replicator, Reflector, Sniper, Drifter,
+			// Sweeper, Diver, Weaver, Bouncer, Splitter, Shielded}. 133 enemies across 23 groups. Step-up
+			// before the chapter boss.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
 						type: "scout",
-						count: 5,
-						spawnInterval: 1.1,
+						count: 9,
+						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "amplifier",
 						count: 1,
-						spawnInterval: 2.3,
+						spawnInterval: 2,
 					}),
 					Object.freeze({
 						type: "rocketeer",
-						count: 4,
+						count: 8,
 						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "tetra",
 						count: 1,
-						spawnInterval: 2.2,
+						spawnInterval: 1.91,
 					}),
 					Object.freeze({
 						type: "spitter",
-						count: 4,
+						count: 8,
 						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
-						spawnInterval: 2.6,
+						count: 2,
+						spawnInterval: 2.26,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.6,
+						spawnInterval: 1.39,
 					}),
 					Object.freeze({
 						type: "sniper",
-						count: 4,
-						spawnInterval: 1.5,
+						count: 8,
+						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "tetra",
 						count: 1,
-						spawnInterval: 2.2,
+						spawnInterval: 1.91,
 					}),
 					Object.freeze({
 						type: "drifter",
@@ -3419,8 +3986,8 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
-						spawnInterval: 2.6,
+						count: 2,
+						spawnInterval: 2.26,
 					}),
 					Object.freeze({
 						type: "sweeper",
@@ -3430,7 +3997,7 @@ export const Config = Object.freeze({
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.6,
+						spawnInterval: 1.39,
 					}),
 					Object.freeze({
 						type: "diver",
@@ -3440,254 +4007,317 @@ export const Config = Object.freeze({
 					Object.freeze({
 						type: "tetra",
 						count: 1,
-						spawnInterval: 2.2,
+						spawnInterval: 1.91,
 					}),
 					Object.freeze({
 						type: "weaver",
 						count: 2,
-						spawnInterval: 2.0,
+						spawnInterval: 2,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.6,
+						spawnInterval: 1.39,
 					}),
 					Object.freeze({
 						type: "bouncer",
-						count: 4,
-						spawnInterval: 1.5,
+						count: 6,
+						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.6,
+						spawnInterval: 1.39,
 					}),
 					Object.freeze({
 						type: "splitter",
-						count: 3,
-						spawnInterval: 2.1,
+						count: 4,
+						spawnInterval: 1.83,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.6,
+						spawnInterval: 1.39,
 					}),
 					Object.freeze({
 						type: "shielded",
-						count: 2,
-						spawnInterval: 2.4,
+						count: 3,
+						spawnInterval: 2.09,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.6,
+						spawnInterval: 1.39,
 					}),
 				]),
 			}),
-			// Level 45 — BOSS: Phoenix. Dead entry (see Level 5).
+			// Level 45 — {Scout, Replicator, Rocketeer, Tetra, Reflector, Spitter, Sweeper, Diver, Sniper,
+			// Weaver, Bouncer, Amplifier, Splitter, Shielded, Drifter}. 88 enemies across 15 groups. Boss
+			// level — this entry is unreachable fallback content (WaveManager intercepts boss levels first).
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
 						type: "scout",
-						count: 5,
-						spawnInterval: 1.1,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 4,
+						count: 8,
 						spawnInterval: 1.3,
 					}),
 					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.26,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 7,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 1.91,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.39,
+					}),
+					Object.freeze({
 						type: "spitter",
-						count: 4,
+						count: 7,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 1.83,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
 						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "sniper",
-						count: 4,
-						spawnInterval: 1.5,
+						count: 7,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 1.74,
 					}),
 					Object.freeze({
 						type: "bouncer",
-						count: 4,
-						spawnInterval: 1.5,
+						count: 5,
+						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "amplifier",
 						count: 1,
-						spawnInterval: 2.3,
+						spawnInterval: 2,
 					}),
 					Object.freeze({
 						type: "splitter",
-						count: 3,
-						spawnInterval: 2.1,
+						count: 4,
+						spawnInterval: 1.83,
 					}),
 					Object.freeze({
 						type: "shielded",
-						count: 3,
-						spawnInterval: 2.4,
+						count: 4,
+						spawnInterval: 2.09,
 					}),
 					Object.freeze({
 						type: "drifter",
 						count: 2,
-						spawnInterval: 2.0,
+						spawnInterval: 2,
 					}),
 				]),
 			}),
-
 			// ---- Chapter 10 — Final Stand (boss: Electron, L50) ----
-			// Level 46.
+			// Level 46 — {Scout, Amplifier, Tetra, Rocketeer, Shielded, Replicator, Reflector, Drifter,
+			// Spitter, Sniper, Sweeper, Bouncer, Diver, Splitter, Weaver}. 96 enemies across 23 groups.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
 						type: "scout",
-						count: 5,
-						spawnInterval: 1.1,
+						count: 8,
+						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "amplifier",
 						count: 1,
-						spawnInterval: 2.2,
+						spawnInterval: 1.91,
 					}),
 					Object.freeze({
 						type: "tetra",
 						count: 1,
-						spawnInterval: 2.2,
+						spawnInterval: 1.91,
 					}),
 					Object.freeze({
 						type: "rocketeer",
-						count: 4,
+						count: 7,
 						spawnInterval: 1.3,
 					}),
 					Object.freeze({
+						type: "shielded",
+						count: 3,
+						spawnInterval: 2.09,
+					}),
+					Object.freeze({
 						type: "replicator",
-						count: 1,
-						spawnInterval: 2.6,
+						count: 2,
+						spawnInterval: 2.26,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.7,
+						spawnInterval: 1.48,
 					}),
 					Object.freeze({
 						type: "tetra",
 						count: 1,
-						spawnInterval: 2.2,
+						spawnInterval: 1.91,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 1.74,
 					}),
 					Object.freeze({
 						type: "spitter",
-						count: 4,
+						count: 7,
 						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
-						spawnInterval: 2.6,
+						count: 2,
+						spawnInterval: 2.26,
 					}),
 					Object.freeze({
 						type: "sniper",
-						count: 4,
-						spawnInterval: 1.5,
+						count: 7,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 1.74,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.7,
+						spawnInterval: 1.48,
 					}),
 					Object.freeze({
 						type: "tetra",
 						count: 1,
-						spawnInterval: 2.2,
+						spawnInterval: 1.91,
 					}),
 					Object.freeze({
 						type: "bouncer",
-						count: 4,
-						spawnInterval: 1.5,
+						count: 5,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
-						spawnInterval: 2.6,
+						count: 2,
+						spawnInterval: 2.26,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.7,
+						spawnInterval: 1.48,
 					}),
 					Object.freeze({
 						type: "splitter",
-						count: 3,
-						spawnInterval: 2.1,
+						count: 4,
+						spawnInterval: 1.83,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.7,
+						spawnInterval: 1.48,
 					}),
 					Object.freeze({
 						type: "weaver",
 						count: 2,
-						spawnInterval: 2.0,
+						spawnInterval: 2,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.7,
+						spawnInterval: 1.48,
 					}),
 				]),
 			}),
-			// Level 47.
+			// Level 47 — {Drifter, Reflector, Sweeper, Rocketeer, Replicator, Tetra, Spitter, Weaver, Diver,
+			// Splitter, Sniper, Shielded, Bouncer, Amplifier, Scout}. 125 enemies across 24 groups.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
 						type: "drifter",
 						count: 2,
-						spawnInterval: 2.0,
+						spawnInterval: 2,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.6,
+						spawnInterval: 1.39,
 					}),
 					Object.freeze({
 						type: "sweeper",
 						count: 2,
-						spawnInterval: 2.0,
+						spawnInterval: 2,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.6,
+						spawnInterval: 1.39,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 5,
+						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
-						spawnInterval: 2.5,
+						count: 2,
+						spawnInterval: 2.17,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.6,
+						spawnInterval: 1.39,
 					}),
 					Object.freeze({
 						type: "tetra",
 						count: 1,
-						spawnInterval: 2.1,
+						spawnInterval: 1.83,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 5,
+						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "weaver",
 						count: 2,
-						spawnInterval: 2.0,
+						spawnInterval: 2,
 					}),
 					Object.freeze({
 						type: "tetra",
 						count: 1,
-						spawnInterval: 2.1,
+						spawnInterval: 1.83,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.6,
+						spawnInterval: 1.39,
 					}),
 					Object.freeze({
 						type: "diver",
@@ -3695,230 +4325,262 @@ export const Config = Object.freeze({
 						spawnInterval: 1.5,
 					}),
 					Object.freeze({
+						type: "splitter",
+						count: 3,
+						spawnInterval: 1.83,
+					}),
+					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.6,
+						spawnInterval: 1.39,
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
-						spawnInterval: 2.5,
+						count: 2,
+						spawnInterval: 2.17,
 					}),
 					Object.freeze({
 						type: "sniper",
-						count: 4,
-						spawnInterval: 1.5,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.1,
-					}),
-					Object.freeze({
-						type: "bouncer",
-						count: 4,
-						spawnInterval: 1.5,
-					}),
-					Object.freeze({
-						type: "amplifier",
-						count: 1,
-						spawnInterval: 2.2,
-					}),
-					Object.freeze({
-						type: "scout",
-						count: 5,
-						spawnInterval: 1.1,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.6,
-					}),
-				]),
-			}),
-			// Level 48.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "amplifier",
-						count: 1,
-						spawnInterval: 2.2,
-					}),
-					Object.freeze({
-						type: "bouncer",
-						count: 4,
-						spawnInterval: 1.5,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.1,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "splitter",
-						count: 3,
-						spawnInterval: 2.1,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.6,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.1,
+						count: 7,
+						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "shielded",
 						count: 3,
-						spawnInterval: 2.4,
+						spawnInterval: 2.09,
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.6,
-					}),
-					Object.freeze({
-						type: "scout",
-						count: 6,
-						spawnInterval: 1.1,
+						count: 2,
+						spawnInterval: 2.17,
 					}),
 					Object.freeze({
 						type: "tetra",
 						count: 1,
-						spawnInterval: 2.1,
+						spawnInterval: 1.83,
 					}),
 					Object.freeze({
-						type: "rocketeer",
-						count: 4,
+						type: "bouncer",
+						count: 5,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 1.91,
+					}),
+					Object.freeze({
+						type: "scout",
+						count: 8,
 						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.6,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.6,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 4,
-						spawnInterval: 1.3,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.6,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 4,
-						spawnInterval: 1.5,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.6,
+						spawnInterval: 1.39,
 					}),
 				]),
 			}),
-			// Level 49 — the campaign's final non-boss gauntlet: the entire
-			// 15-type roster, at its highest density, one step before Electron.
+			// Level 48 — {Amplifier, Bouncer, Tetra, Replicator, Drifter, Splitter, Reflector, Sweeper,
+			// Shielded, Scout, Diver, Rocketeer, Weaver, Spitter, Sniper}. 94 enemies across 24 groups.
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 1.91,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 5,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 1.83,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.17,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 1.74,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 4,
+						spawnInterval: 1.83,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.39,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 1.83,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 1.74,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 4,
+						spawnInterval: 2.09,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.17,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.39,
+					}),
+					Object.freeze({
+						type: "scout",
+						count: 10,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 1.83,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 7,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.39,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 1.74,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.17,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.39,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 7,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.39,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 7,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.39,
+					}),
+				]),
+			}),
+			// Level 49 — {Scout, Reflector, Rocketeer, Spitter, Sniper, Replicator, Tetra, Drifter, Sweeper,
+			// Diver, Weaver, Amplifier, Bouncer, Splitter, Shielded}. 140 enemies across 25 groups. Step-up
+			// before the chapter boss.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
 						type: "scout",
-						count: 6,
-						spawnInterval: 1.1,
+						count: 11,
+						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.5,
+						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "rocketeer",
-						count: 4,
+						count: 8,
 						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.5,
+						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "spitter",
-						count: 4,
+						count: 8,
 						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.5,
+						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "sniper",
-						count: 5,
-						spawnInterval: 1.5,
+						count: 9,
+						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.5,
+						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
-						spawnInterval: 2.4,
+						count: 2,
+						spawnInterval: 2.09,
 					}),
 					Object.freeze({
 						type: "tetra",
 						count: 1,
-						spawnInterval: 2.0,
+						spawnInterval: 1.74,
 					}),
 					Object.freeze({
 						type: "drifter",
 						count: 2,
-						spawnInterval: 2.0,
+						spawnInterval: 2,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.5,
+						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "sweeper",
 						count: 2,
-						spawnInterval: 2.0,
+						spawnInterval: 2,
 					}),
 					Object.freeze({
 						type: "tetra",
 						count: 1,
-						spawnInterval: 2.0,
+						spawnInterval: 1.74,
 					}),
 					Object.freeze({
 						type: "diver",
@@ -3927,110 +4589,135 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
-						spawnInterval: 2.4,
+						count: 2,
+						spawnInterval: 2.09,
 					}),
 					Object.freeze({
 						type: "weaver",
 						count: 2,
-						spawnInterval: 2.0,
+						spawnInterval: 2,
 					}),
 					Object.freeze({
 						type: "amplifier",
 						count: 1,
-						spawnInterval: 2.2,
+						spawnInterval: 1.91,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.5,
+						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "bouncer",
-						count: 4,
-						spawnInterval: 1.5,
+						count: 6,
+						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "tetra",
 						count: 1,
-						spawnInterval: 2.0,
+						spawnInterval: 1.74,
 					}),
 					Object.freeze({
 						type: "splitter",
-						count: 3,
-						spawnInterval: 2.1,
+						count: 4,
+						spawnInterval: 1.83,
 					}),
 					Object.freeze({
 						type: "replicator",
-						count: 1,
-						spawnInterval: 2.4,
+						count: 2,
+						spawnInterval: 2.09,
 					}),
 					Object.freeze({
 						type: "shielded",
-						count: 3,
-						spawnInterval: 2.4,
+						count: 4,
+						spawnInterval: 2.09,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.5,
+						spawnInterval: 1.3,
 					}),
 				]),
 			}),
-			// Level 50 — BOSS: Electron, the campaign's final boss. Dead
-			// entry (see Level 5) — the true finale content lives in
-			// Config.boss.electron, not here.
+			// Level 50 — {Scout, Rocketeer, Replicator, Spitter, Tetra, Sniper, Reflector, Sweeper, Bouncer,
+			// Diver, Amplifier, Splitter, Shielded, Drifter, Weaver}. 97 enemies across 15 groups. Boss level
+			// — this entry is unreachable fallback content (WaveManager intercepts boss levels first).
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
 						type: "scout",
-						count: 6,
-						spawnInterval: 1.1,
+						count: 10,
+						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "rocketeer",
-						count: 4,
+						count: 7,
 						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.09,
 					}),
 					Object.freeze({
 						type: "spitter",
-						count: 4,
+						count: 7,
 						spawnInterval: 1.3,
 					}),
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 1.74,
+					}),
+					Object.freeze({
 						type: "sniper",
-						count: 5,
-						spawnInterval: 1.5,
+						count: 8,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 1.74,
 					}),
 					Object.freeze({
 						type: "bouncer",
-						count: 4,
-						spawnInterval: 1.5,
+						count: 5,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "amplifier",
 						count: 1,
-						spawnInterval: 2.2,
+						spawnInterval: 1.91,
 					}),
 					Object.freeze({
 						type: "splitter",
-						count: 3,
-						spawnInterval: 2.1,
+						count: 4,
+						spawnInterval: 1.83,
 					}),
 					Object.freeze({
 						type: "shielded",
-						count: 3,
-						spawnInterval: 2.4,
+						count: 4,
+						spawnInterval: 2.09,
 					}),
 					Object.freeze({
 						type: "drifter",
 						count: 2,
-						spawnInterval: 2.0,
+						spawnInterval: 2,
 					}),
 					Object.freeze({
 						type: "weaver",
 						count: 2,
-						spawnInterval: 2.0,
+						spawnInterval: 2,
 					}),
 				]),
 			}),
@@ -4079,13 +4766,25 @@ export const Config = Object.freeze({
 		titleColor: "#4DEFFF",
 		titleY: 70,
 
-		backLabel: "◀ BACK",
-		backFont: '400 14px "Audiowide", "Courier New", monospace',
-		backColor: "#aab4d4",
-		backX: 20,
-		backY: 34,
-		backHitWidth: 100, // generous tap target, same "wider than the text itself" philosophy used throughout the game's tap targets
-		backHitHeight: 48, // bumped from 40 toward a real CSS-px touch-target size, not just virtual px — see Config.playbackControls' own comment for the scale math
+		// Circular chevron-icon back button — same strokeCircle + glyph chrome
+		// as every other dismiss/toggle button in the game (Codex/Achievements/
+		// Settings/Shop's own close button), replacing the old plain "◀ BACK"
+		// text link so the visual language for "leave this screen" is
+		// consistent everywhere rather than this one screen being the odd one
+		// out. `color` stays the same muted slate the old text link used
+		// (rather than the louder cyan every primary toggle button uses) —
+		// back navigation is deliberately lower-emphasis than "open a panel".
+		backButton: Object.freeze({
+			x: 38,
+			y: 34,
+			radius: 25,
+			// Padded tap target, same reasoning as Config.settings.button.hitRadius.
+			hitRadius: 32,
+			color: "#aab4d4",
+			lineWidth: 2,
+			glowBlur: 7,
+			iconSize: 8,
+		}),
 
 		// Node centers: y increases per level (top to bottom), x alternates
 		// between vW/2 - nodeXOffset and vW/2 + nodeXOffset (zigzag). This is
@@ -4095,7 +4794,7 @@ export const Config = Object.freeze({
 		nodeSpacingY: 150,
 		nodeXOffset: 110,
 		nodeRadius: 42,
-		nodeHitRadius: 56, // generous tap target beyond the drawn ring, same philosophy as backHitWidth
+		nodeHitRadius: 56, // generous tap target beyond the drawn ring, same philosophy as backButton.hitRadius
 		nodeLineWidth: 2.5,
 		nodeGlowBlur: 6,
 		nodeNumberFont: '400 28px "Audiowide", "Courier New", monospace',
@@ -4138,7 +4837,12 @@ export const Config = Object.freeze({
 
 		unlockedColor: "#4DEFFF", // ready to play — same cyan as everything else interactive
 		completedColor: "#4DFF8A", // same soft green as Config.powerUps.health / Shop's OWNED color
-		lockedColor: "#6b7899", // dim — same "disabled" read as Shop's unaffordable color
+		// Brightened from the plain #6b7899 "disabled" color used elsewhere in
+		// this file — #6b7899 only clears ~4.6:1 against void, too close to
+		// WCAG AA's 4.5:1 floor for real UI text; #8894b8 (~6.7:1) is the same
+		// fix already applied to achievements' pip.lockedColor/settings'
+		// toggle.offColor/dailyReward's streakStrip.futureColor.
+		lockedColor: "#8894b8",
 
 		// Boss-node styling — layered on top of the normal locked/unlocked/
 		// completed color above, not a replacement for it (a locked boss
@@ -4272,7 +4976,14 @@ export const Config = Object.freeze({
 			font: '400 17px "Audiowide", "Courier New", monospace',
 			costFont: '400 14px "Audiowide", "Courier New", monospace',
 			affordableColor: "#4DFF8A", // soft green — same "yes, go" read as Config.powerUps.health / Shop's OWNED color
-			unaffordableColor: "#6b7899", // dim — reads as disabled, same as Shop's own unaffordable color
+			// Brightened from the plain #6b7899 "disabled" color (~4.6:1,
+			// under WCAG AA's 4.5:1 floor) to the same #8894b8 (~6.7:1) fix
+			// already applied elsewhere in this file — see missionSelect.
+			// lockedColor's own doc. GameplayScene's revive-pip renderer also
+			// no longer applies an extra alpha dim on top of this color (see
+			// that call site's own note) — the old combination composited to
+			// ~2.3:1, under even the 3:1 floor for graphical UI components.
+			unaffordableColor: "#8894b8",
 			pulseSpeed: 3.2, // rad/sec — same gentle "alive" breathing pulse DailyRewardPanel's CLAIM button already uses
 			pulseDepth: 0.3,
 		}),
@@ -6743,6 +7454,21 @@ export const Config = Object.freeze({
 	 * "New Game+" multiplier needed — the escalation was already eternal by
 	 * design, this just stops freezing the CONTENT once it runs out.
 	 *
+	 * Density/variety pass: every level's groups are scaled up from a
+	 * gentle ~15% bump on levels 1-3 to ~65% by the back half (bigger yet,
+	 * ~15% on top of that again, on the step-up level right before each
+	 * 5th-level boss), and any type that had already debuted by an earlier
+	 * level but was simply missing from a later one now gets a modest
+	 * presence there instead, so the unlocked roster stays in consistent
+	 * rotation across a loop rather than surfacing sporadically (a level's
+	 * own debut-moment composition, and every boss-index fallback entry,
+	 * isn't touched beyond that same scaling). Ship-family types (their own
+	 * 20-slot render-batch pool each) and Bouncer-family types (rendered
+	 * individually with no pool cap, so scaled more conservatively) both
+	 * grow; Drifter-family formation counts are deliberately left unscaled
+	 * — see `Config.missionWaves`'s own doc for the full reasoning, shared
+	 * identically by both modes.
+	 *
 	 * Each level's group sequence is governed by `simultaneous`:
 	 *   true  — groups can overlap; the next group starts spawning on its
 	 *           own timer regardless of what's still on screen.
@@ -6776,14 +7502,213 @@ export const Config = Object.freeze({
 		// each enemy's healthPerLevel), so this arc's difficulty is driven by
 		// composition/overlap/density on top of that, not stat inflation alone.
 		levels: Object.freeze([
-			// Level 1 — {Scout}. Nothing to learn but "aim and shoot" — three
-			// escalating bursts instead of two flat ones, so even a one-enemy
-			// level has some rhythm to it.
+			// Level 1 — {Scout}. 11 enemies across 3 groups. Gentle on-ramp. Introduces Scout.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
 						type: "scout",
 						count: 3,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "scout",
+						count: 5,
+						spawnInterval: 2.2,
+					}),
+					Object.freeze({
+						type: "scout",
+						count: 3,
+						spawnInterval: 2,
+					}),
+				]),
+			}),
+			// Level 2 — {Scout, Rocketeer, Spitter}. 16 enemies across 6 groups. Gentle on-ramp. Introduces
+			// Rocketeer + Spitter.
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "scout",
+						count: 3,
+						spawnInterval: 2.3,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 2,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 2,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "scout",
+						count: 3,
+						spawnInterval: 2,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 3,
+						spawnInterval: 2.3,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 3,
+						spawnInterval: 2.3,
+					}),
+				]),
+			}),
+			// Level 3 — {Scout, Rocketeer, Spitter, Diver}. 23 enemies across 8 groups. Gentle on-ramp.
+			// Introduces Diver.
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "scout",
+						count: 3,
+						spawnInterval: 2.3,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 2,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 2,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 3.5,
+					}),
+					Object.freeze({
+						type: "scout",
+						count: 2,
+						spawnInterval: 2,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 3.5,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 2,
+						spawnInterval: 2.3,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 2,
+						spawnInterval: 2.3,
+					}),
+				]),
+			}),
+			// Level 4 — {Scout, Sniper, Rocketeer, Spitter, Diver}. 24 enemies across 7 groups. Introduces
+			// Sniper. Step-up before the chapter boss.
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "scout",
+						count: 4,
+						spawnInterval: 2.3,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 3,
+						spawnInterval: 3.5,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 3,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 3,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 3.5,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 3,
+						spawnInterval: 3.2,
+					}),
+					Object.freeze({
+						type: "scout",
+						count: 3,
+						spawnInterval: 2,
+					}),
+				]),
+			}),
+			// Level 5 — {Drifter, Sniper, Scout, Rocketeer, Spitter, Diver}. 34 enemies across 7 groups.
+			// Introduces Drifter. Boss level — this entry is unreachable fallback content (WaveManager
+			// intercepts boss levels first).
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 5,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 3,
+						spawnInterval: 3.5,
+					}),
+					Object.freeze({
+						type: "scout",
+						count: 4,
+						spawnInterval: 2.2,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 3,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 3,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 5,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 3.5,
+					}),
+				]),
+			}),
+			// Level 6 — {Sweeper, Diver, Rocketeer, Spitter, Scout, Sniper, Drifter}. 58 enemies across 8
+			// groups. Introduces Sweeper.
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 5,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 3.5,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 4,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 4,
 						spawnInterval: 2.5,
 					}),
 					Object.freeze({
@@ -6792,227 +7717,8 @@ export const Config = Object.freeze({
 						spawnInterval: 2.2,
 					}),
 					Object.freeze({
-						type: "scout",
-						count: 3,
-						spawnInterval: 2.0,
-					}),
-				]),
-			}),
-			// Level 2 — {Scout, Rocketeer, Spitter}. Overlapping from the start
-			// — the rocket group's timer starts while Scouts may still be on
-			// screen, so the two threats genuinely cross paths instead of
-			// alternating politely. Spitter debuts paired with Rocketeer here
-			// (not a dedicated level of its own) and from here on rides along
-			// with every Rocketeer group at the same count/spawnInterval
-			// throughout the rest of this campaign — see Config.enemy.
-			// spitter's own doc for why it's calibrated equal to Rocketeer.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "scout",
-						count: 3,
-						spawnInterval: 2.3,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 2,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 2,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
-						type: "scout",
-						count: 3,
-						spawnInterval: 2.0,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 3,
-						spawnInterval: 2.3,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 3,
-						spawnInterval: 2.3,
-					}),
-				]),
-			}),
-			// Level 3 — {Scout, Rocketeer, Diver}. Two Diver drops ambush the
-			// player mid-level, while Scout/Rocketeer pressure is still live.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "scout",
-						count: 3,
-						spawnInterval: 2.3,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 2,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 2,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
-						type: "diver",
-						count: 1,
-						spawnInterval: 3.5,
-					}),
-					Object.freeze({
-						type: "scout",
-						count: 2,
-						spawnInterval: 2.0,
-					}),
-					Object.freeze({
-						type: "diver",
-						count: 1,
-						spawnInterval: 3.5,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 2,
-						spawnInterval: 2.3,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 2,
-						spawnInterval: 2.3,
-					}),
-				]),
-			}),
-			// Level 4 — {Scout, Rocketeer, Diver, Sniper}. The real "interaction"
-			// debut: holding position to read Sniper's telegraph while
-			// Scout/Rocketeer/Diver are still actively forcing you to move.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "scout",
-						count: 3,
-						spawnInterval: 2.3,
-					}),
-					Object.freeze({
 						type: "sniper",
-						count: 2,
-						spawnInterval: 3.5,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 2,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 2,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
-						type: "diver",
-						count: 1,
-						spawnInterval: 3.5,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 2,
-						spawnInterval: 3.2,
-					}),
-					Object.freeze({
-						type: "scout",
-						count: 2,
-						spawnInterval: 2.0,
-					}),
-				]),
-			}),
-			// Level 5 — {Scout, Rocketeer, Diver, Sniper, Drifter}. Every 5th
-			// level is a boss level (see Config.bossSchedule.survival.everyNLevels,
-			// changed from 7 to 5 once the campaign was extended to 50 levels to
-			// match Mission Mode's own cadence) — WaveManager checks that BEFORE
-			// ever reading this array, so this entry (and every other multiple
-			// of 5 below: 10, 15, 20, 25, 30, 35, 40, 45, 50) never actually
-			// plays while that stays true. Kept as a real, playable config
-			// anyway rather than a placeholder — everyNLevels has already
-			// changed more than once during development, and a stale/broken
-			// entry would only turn into a problem the next time it does. (This
-			// used to be the live "first alien formation arrival" level, back
-			// when the boss cadence was every 7th — that beat now effectively
-			// lands at level 6/7 instead.)
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "drifter",
-						count: 1,
-						spawnInterval: 5,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 2,
-						spawnInterval: 3.5,
-					}),
-					Object.freeze({
-						type: "scout",
 						count: 3,
-						spawnInterval: 2.2,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 2,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 2,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
-						type: "drifter",
-						count: 1,
-						spawnInterval: 5,
-					}),
-					Object.freeze({
-						type: "diver",
-						count: 1,
-						spawnInterval: 3.5,
-					}),
-				]),
-			}),
-			// Level 6 — {Scout, Rocketeer, Sniper, Drifter, Sweeper, Diver}. The
-			// first big-formation spectacle — two full 15-clone Sweeper rows —
-			// landing on top of everything else already active. Six types at once.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "sweeper",
-						count: 1,
-						spawnInterval: 5,
-					}),
-					Object.freeze({
-						type: "diver",
-						count: 1,
-						spawnInterval: 3.5,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 3,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 3,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "scout",
-						count: 3,
-						spawnInterval: 2.2,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 2,
 						spawnInterval: 3.5,
 					}),
 					Object.freeze({
@@ -7027,31 +7733,39 @@ export const Config = Object.freeze({
 					}),
 				]),
 			}),
-			// Level 7 — {+Bouncer}. Bouncer's real debut now lands here (one
-			// level earlier than before) since level 5, not 7, is the boss
-			// level under the new every-5th cadence — see level 5's own
-			// comment. This entry used to be the dead every-7th boss slot.
+			// Level 7 — {Scout, Sniper, Drifter, Rocketeer, Spitter, Sweeper, Diver, Bouncer}. 45 enemies
+			// across 8 groups. Introduces Bouncer.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
 						type: "scout",
-						count: 3,
-						spawnInterval: 2.0,
+						count: 4,
+						spawnInterval: 2,
 					}),
 					Object.freeze({
 						type: "sniper",
-						count: 2,
+						count: 3,
 						spawnInterval: 3.3,
 					}),
 					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 5,
+					}),
+					Object.freeze({
 						type: "rocketeer",
-						count: 3,
+						count: 4,
 						spawnInterval: 2.4,
 					}),
 					Object.freeze({
 						type: "spitter",
-						count: 3,
+						count: 4,
 						spawnInterval: 2.4,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 5,
 					}),
 					Object.freeze({
 						type: "diver",
@@ -7065,10 +7779,8 @@ export const Config = Object.freeze({
 					}),
 				]),
 			}),
-			// Level 8 — {Scout, Rocketeer, Sniper, Drifter, Bouncer}. Bouncer
-			// pressure continues from level 7, layered under active ship-family
-			// fire — juggling "hunt the Bouncer down" against "keep dodging
-			// everything else."
+			// Level 8 — {Bouncer, Scout, Sniper, Sweeper, Rocketeer, Diver, Spitter, Drifter}. 49 enemies
+			// across 9 groups.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
@@ -7078,22 +7790,32 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "scout",
-						count: 3,
+						count: 4,
 						spawnInterval: 1.9,
 					}),
 					Object.freeze({
 						type: "sniper",
-						count: 2,
+						count: 3,
 						spawnInterval: 3.1,
 					}),
 					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 5,
+					}),
+					Object.freeze({
 						type: "rocketeer",
-						count: 3,
+						count: 4,
 						spawnInterval: 2.2,
 					}),
 					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 3.5,
+					}),
+					Object.freeze({
 						type: "spitter",
-						count: 3,
+						count: 4,
 						spawnInterval: 2.2,
 					}),
 					Object.freeze({
@@ -7108,11 +7830,9 @@ export const Config = Object.freeze({
 					}),
 				]),
 			}),
-			// Level 9 — {Splitter, Weaver, Sniper, Bouncer, Scout, Rocketeer,
-			// Drifter}. A real "boss-lite" beat — Splitter enters with a full
-			// supporting cast still active, so popping it (and dealing with the
-			// 3 fragments it throws) happens in the middle of everything else,
-			// not a quiet arena.
+			// Level 9 — {Splitter, Weaver, Sniper, Sweeper, Bouncer, Scout, Rocketeer, Diver, Spitter,
+			// Drifter}. 59 enemies across 11 groups. Introduces Splitter + Weaver. Step-up before the chapter
+			// boss.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
@@ -7127,27 +7847,37 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "sniper",
-						count: 2,
+						count: 3,
 						spawnInterval: 2.8,
 					}),
 					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 4.4,
+					}),
+					Object.freeze({
 						type: "bouncer",
-						count: 2,
+						count: 3,
 						spawnInterval: 2.8,
 					}),
 					Object.freeze({
 						type: "scout",
-						count: 2,
+						count: 3,
 						spawnInterval: 1.8,
 					}),
 					Object.freeze({
 						type: "rocketeer",
-						count: 2,
+						count: 3,
 						spawnInterval: 2.2,
 					}),
 					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 3.1,
+					}),
+					Object.freeze({
 						type: "spitter",
-						count: 2,
+						count: 3,
 						spawnInterval: 2.2,
 					}),
 					Object.freeze({
@@ -7162,10 +7892,9 @@ export const Config = Object.freeze({
 					}),
 				]),
 			}),
-			// Level 10 — BOSS: Spiral. Dead entry (see level 5's comment) — this
-			// used to be the live "Last Stand" full-11-type-roster spectacle,
-			// back when the boss cadence was every 7th; level 19's "Full Roster
-			// Redux" now carries that beat instead.
+			// Level 10 — {Shielded, Sweeper, Scout, Sniper, Splitter, Rocketeer, Spitter, Bouncer, Weaver,
+			// Diver, Drifter}. 61 enemies across 12 groups. Introduces Shielded. Boss level — this entry is
+			// unreachable fallback content (WaveManager intercepts boss levels first).
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
@@ -7175,6 +7904,143 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "sweeper",
+						count: 1,
+						spawnInterval: 4.4,
+					}),
+					Object.freeze({
+						type: "scout",
+						count: 5,
+						spawnInterval: 1.8,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 3,
+						spawnInterval: 2.8,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 2,
+						spawnInterval: 3.5,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 3,
+						spawnInterval: 2.2,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 3,
+						spawnInterval: 2.2,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 2,
+						spawnInterval: 2.8,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 2,
+						spawnInterval: 4.4,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 3.1,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 4.4,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 1,
+						spawnInterval: 3.1,
+					}),
+				]),
+			}),
+			// Level 11 — {Weaver, Drifter, Sweeper, Bouncer, Scout, Splitter, Diver, Sniper, Shielded,
+			// Rocketeer, Spitter}. 69 enemies across 12 groups.
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "weaver",
+						count: 3,
+						spawnInterval: 4.4,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 4.4,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 4.4,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 2,
+						spawnInterval: 2.8,
+					}),
+					Object.freeze({
+						type: "scout",
+						count: 3,
+						spawnInterval: 1.8,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 2,
+						spawnInterval: 3.5,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 3.1,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 3,
+						spawnInterval: 3.1,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 1,
+						spawnInterval: 3.1,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 4.4,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 3,
+						spawnInterval: 2.2,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 3,
+						spawnInterval: 2.2,
+					}),
+				]),
+			}),
+			// Level 12 — {Splitter, Shielded, Drifter, Scout, Sweeper, Diver, Weaver, Rocketeer, Spitter,
+			// Sniper, Bouncer}. 57 enemies across 11 groups.
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "splitter",
+						count: 5,
+						spawnInterval: 3.3,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 3,
+						spawnInterval: 2.9,
+					}),
+					Object.freeze({
+						type: "drifter",
 						count: 1,
 						spawnInterval: 4.4,
 					}),
@@ -7184,33 +8050,8 @@ export const Config = Object.freeze({
 						spawnInterval: 1.8,
 					}),
 					Object.freeze({
-						type: "sniper",
-						count: 2,
-						spawnInterval: 2.8,
-					}),
-					Object.freeze({
-						type: "splitter",
-						count: 2,
-						spawnInterval: 3.5,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 2,
-						spawnInterval: 2.2,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 2,
-						spawnInterval: 2.2,
-					}),
-					Object.freeze({
-						type: "bouncer",
-						count: 2,
-						spawnInterval: 2.8,
-					}),
-					Object.freeze({
-						type: "weaver",
-						count: 2,
+						type: "sweeper",
+						count: 1,
 						spawnInterval: 4.4,
 					}),
 					Object.freeze({
@@ -7219,36 +8060,50 @@ export const Config = Object.freeze({
 						spawnInterval: 3.1,
 					}),
 					Object.freeze({
-						type: "drifter",
+						type: "weaver",
 						count: 1,
 						spawnInterval: 4.4,
 					}),
 					Object.freeze({
-						type: "shielded",
-						count: 1,
-						spawnInterval: 3.1,
+						type: "rocketeer",
+						count: 3,
+						spawnInterval: 2.1,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 3,
+						spawnInterval: 2.1,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 3,
+						spawnInterval: 2.8,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 2,
+						spawnInterval: 2.6,
 					}),
 				]),
 			}),
-			// Level 11 — "Alien Invasion" — {Weaver, Drifter, Sweeper, Diver,
-			// Scout, Sniper, Rocketeer}. The only level in the game where all
-			// four Drifter-family variants (same creature, four path/palette
-			// reskins) are on screen together — the family's completion, played
-			// as one deliberate spectacle rather than a rule to avoid. Originally
-			// level 7, moved here once every 7th level became a boss level (see
-			// Config.bossSchedule.survival.everyNLevels) — this is the first
-			// level of "act two", right after the player's first boss kill.
+			// Level 13 — {Shielded, Bouncer, Splitter, Sweeper, Diver, Weaver, Drifter, Sniper, Scout,
+			// Rocketeer, Spitter}. 57 enemies across 11 groups.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
-						type: "weaver",
-						count: 3,
-						spawnInterval: 4.4,
+						type: "shielded",
+						count: 5,
+						spawnInterval: 2.9,
 					}),
 					Object.freeze({
-						type: "drifter",
-						count: 1,
-						spawnInterval: 4.4,
+						type: "bouncer",
+						count: 2,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 3,
+						spawnInterval: 3.3,
 					}),
 					Object.freeze({
 						type: "sweeper",
@@ -7256,18 +8111,8 @@ export const Config = Object.freeze({
 						spawnInterval: 4.4,
 					}),
 					Object.freeze({
-						type: "scout",
-						count: 2,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
 						type: "diver",
 						count: 1,
-						spawnInterval: 3.1,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 2,
 						spawnInterval: 3.1,
 					}),
 					Object.freeze({
@@ -7276,151 +8121,64 @@ export const Config = Object.freeze({
 						spawnInterval: 4.4,
 					}),
 					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 4.4,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 4,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "scout",
+						count: 3,
+						spawnInterval: 1.7,
+					}),
+					Object.freeze({
 						type: "rocketeer",
-						count: 2,
-						spawnInterval: 2.2,
+						count: 3,
+						spawnInterval: 2,
 					}),
 					Object.freeze({
 						type: "spitter",
-						count: 2,
-						spawnInterval: 2.2,
+						count: 3,
+						spawnInterval: 2,
 					}),
 				]),
 			}),
-			// Level 12 — "Splitter Squad" — three Splitters (and the fragment
-			// swarm each leaves behind) under steady ship-family pressure.
+			// Level 14 — {Scout, Splitter, Shielded, Sweeper, Diver, Weaver, Drifter, Sniper, Rocketeer,
+			// Spitter, Bouncer}. 60 enemies across 11 groups. Step-up before the chapter boss.
 			Object.freeze({
 				enemies: Object.freeze([
+					Object.freeze({
+						type: "scout",
+						count: 6,
+						spawnInterval: 1.7,
+					}),
 					Object.freeze({
 						type: "splitter",
 						count: 4,
 						spawnInterval: 3.3,
 					}),
 					Object.freeze({
-						type: "scout",
-						count: 3,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 2,
-						spawnInterval: 2.1,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 2,
-						spawnInterval: 2.1,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 2,
-						spawnInterval: 2.8,
-					}),
-					Object.freeze({
-						type: "bouncer",
-						count: 2,
-						spawnInterval: 2.6,
-					}),
-				]),
-			}),
-			// Level 13 — "Shielded Wall" — Shielded Bouncers debut in force,
-			// each one soaking hits while Sniper telegraphs demand you hold position.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
 						type: "shielded",
 						count: 4,
 						spawnInterval: 2.9,
 					}),
 					Object.freeze({
-						type: "sniper",
-						count: 3,
-						spawnInterval: 2.6,
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 4,
 					}),
-					Object.freeze({
-						type: "scout",
-						count: 2,
-						spawnInterval: 1.7,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 2,
-						spawnInterval: 2,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 2,
-						spawnInterval: 2,
-					}),
-				]),
-			}),
-			// Level 14 — {Scout, Sniper, Rocketeer, Bouncer}. A steady ship-
-			// family/Bouncer mix between the "Shielded Wall" and "Diver Storm"
-			// spikes on either side. This entry used to be the dead every-7th
-			// boss slot — see level 5's own comment.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "scout",
-						count: 4,
-						spawnInterval: 1.7,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 2,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 2,
-						spawnInterval: 2,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 2,
-						spawnInterval: 2,
-					}),
-					Object.freeze({
-						type: "bouncer",
-						count: 2,
-						spawnInterval: 2.6,
-					}),
-				]),
-			}),
-			// Level 15 — BOSS: Bouncer Primal. Dead entry (see level 5's
-			// comment) — this used to be the live "Diver Storm" level, back
-			// when the boss cadence was every 7th.
-			Object.freeze({
-				enemies: Object.freeze([
 					Object.freeze({
 						type: "diver",
-						count: 2,
+						count: 1,
 						spawnInterval: 2.6,
 					}),
 					Object.freeze({
 						type: "weaver",
-						count: 4,
-						spawnInterval: 4,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 2,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
-						type: "scout",
-						count: 2,
-						spawnInterval: 1.7,
-					}),
-				]),
-			}),
-			// Level 16 — "Sweeper Tide" — two full Sweeper rows layered with a
-			// Drifter loop, a dense wall of tentacle-creatures on screen at once.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "sweeper",
-						count: 3,
+						count: 1,
 						spawnInterval: 4,
 					}),
 					Object.freeze({
@@ -7429,9 +8187,66 @@ export const Config = Object.freeze({
 						spawnInterval: 4,
 					}),
 					Object.freeze({
-						type: "scout",
+						type: "sniper",
+						count: 3,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 3,
+						spawnInterval: 2,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 3,
+						spawnInterval: 2,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 3,
+						spawnInterval: 2.6,
+					}),
+				]),
+			}),
+			// Level 15 — {Diver, Spitter, Bouncer, Shielded, Sweeper, Drifter, Splitter, Rocketeer, Weaver,
+			// Sniper, Scout}. 75 enemies across 11 groups. Boss level — this entry is unreachable fallback
+			// content (WaveManager intercepts boss levels first).
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "diver",
 						count: 2,
-						spawnInterval: 1.7,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 2,
+						spawnInterval: 2,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 2,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 3,
+						spawnInterval: 2.9,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 4,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 4,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 3,
+						spawnInterval: 3.3,
 					}),
 					Object.freeze({
 						type: "rocketeer",
@@ -7439,8 +8254,74 @@ export const Config = Object.freeze({
 						spawnInterval: 2,
 					}),
 					Object.freeze({
-						type: "spitter",
+						type: "weaver",
+						count: 4,
+						spawnInterval: 4,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 3,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "scout",
+						count: 3,
+						spawnInterval: 1.7,
+					}),
+				]),
+			}),
+			// Level 16 — {Sweeper, Sniper, Bouncer, Drifter, Splitter, Shielded, Weaver, Scout, Rocketeer,
+			// Spitter, Diver}. 69 enemies across 11 groups.
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "sweeper",
 						count: 2,
+						spawnInterval: 4,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 2,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 2,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 4,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 4,
+						spawnInterval: 3.1,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 3,
+						spawnInterval: 2.9,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 4,
+					}),
+					Object.freeze({
+						type: "scout",
+						count: 3,
+						spawnInterval: 1.7,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 3,
+						spawnInterval: 2,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 3,
 						spawnInterval: 2,
 					}),
 					Object.freeze({
@@ -7450,41 +8331,69 @@ export const Config = Object.freeze({
 					}),
 				]),
 			}),
-			// Level 17 — "Gauntlet" — pure ship-family pressure, tightened
-			// intervals across the board. {+Reflector} — its debut: a handful
-			// drop in among the pressure, each one hittable in passing by a
-			// trigger-happy ship that hasn't yet learned to sidestep instead.
+			// Level 17 — {Scout, Splitter, Shielded, Drifter, Rocketeer, Sweeper, Diver, Weaver, Reflector,
+			// Spitter, Sniper, Bouncer}. 63 enemies across 13 groups. Introduces Reflector.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
 						type: "scout",
-						count: 5,
+						count: 7,
 						spawnInterval: 1.6,
 					}),
 					Object.freeze({
+						type: "splitter",
+						count: 4,
+						spawnInterval: 3.1,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 2,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 4,
+					}),
+					Object.freeze({
 						type: "rocketeer",
-						count: 3,
+						count: 4,
 						spawnInterval: 1.9,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 4,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 4,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 3.0,
+						spawnInterval: 3,
 					}),
 					Object.freeze({
 						type: "spitter",
-						count: 3,
+						count: 4,
 						spawnInterval: 1.9,
 					}),
 					Object.freeze({
 						type: "sniper",
-						count: 3,
+						count: 4,
 						spawnInterval: 2.5,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 3.0,
+						spawnInterval: 3,
 					}),
 					Object.freeze({
 						type: "bouncer",
@@ -7493,19 +8402,49 @@ export const Config = Object.freeze({
 					}),
 				]),
 			}),
-			// Level 18 — "Splitter Swarm" — four Splitters (and their fragments)
-			// on top of a Weaver descent.
+			// Level 18 — {Splitter, Sniper, Bouncer, Shielded, Reflector, Drifter, Sweeper, Diver, Weaver,
+			// Scout, Rocketeer, Spitter}. 64 enemies across 13 groups.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
 						type: "splitter",
-						count: 5,
+						count: 6,
 						spawnInterval: 3.1,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 3,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 2,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 2,
+						spawnInterval: 2.6,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
 						spawnInterval: 2.9,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 4,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 4,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 2.6,
 					}),
 					Object.freeze({
 						type: "weaver",
@@ -7514,7 +8453,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "scout",
-						count: 2,
+						count: 3,
 						spawnInterval: 1.6,
 					}),
 					Object.freeze({
@@ -7524,29 +8463,28 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "rocketeer",
-						count: 2,
+						count: 3,
 						spawnInterval: 1.9,
 					}),
 					Object.freeze({
 						type: "spitter",
-						count: 2,
+						count: 3,
 						spawnInterval: 1.9,
 					}),
 				]),
 			}),
-			// Level 19 — "Full Roster Redux" — every type from level 10's "Last
-			// Stand" again, denser this time — the finale you already beat,
-			// escalated.
+			// Level 19 — {Shielded, Splitter, Reflector, Sweeper, Scout, Sniper, Rocketeer, Spitter, Bouncer,
+			// Weaver, Diver, Drifter}. 73 enemies across 14 groups. Step-up before the chapter boss.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
 						type: "shielded",
-						count: 2,
+						count: 3,
 						spawnInterval: 2.6,
 					}),
 					Object.freeze({
 						type: "splitter",
-						count: 2,
+						count: 3,
 						spawnInterval: 3.1,
 					}),
 					Object.freeze({
@@ -7561,12 +8499,12 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "scout",
-						count: 4,
+						count: 6,
 						spawnInterval: 1.6,
 					}),
 					Object.freeze({
 						type: "sniper",
-						count: 3,
+						count: 5,
 						spawnInterval: 2.5,
 					}),
 					Object.freeze({
@@ -7576,17 +8514,17 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "rocketeer",
-						count: 3,
+						count: 5,
 						spawnInterval: 1.9,
 					}),
 					Object.freeze({
 						type: "spitter",
-						count: 3,
+						count: 5,
 						spawnInterval: 1.9,
 					}),
 					Object.freeze({
 						type: "bouncer",
-						count: 2,
+						count: 3,
 						spawnInterval: 2.5,
 					}),
 					Object.freeze({
@@ -7611,21 +8549,54 @@ export const Config = Object.freeze({
 					}),
 				]),
 			}),
-			// Level 20 — BOSS: Snake. Dead entry (see level 5's comment) — this
-			// used to be the live "Iron Wall" level, back when the boss cadence
-			// was every 7th. {+Amplifier} — its debut, same spot as Survival
-			// Mode's own (see Config.waves.levels' level 20): right alongside
-			// this boss, the wave itself starts fighting smarter.
+			// Level 20 — {Shielded, Rocketeer, Spitter, Reflector, Drifter, Sweeper, Diver, Weaver, Bouncer,
+			// Amplifier, Splitter, Sniper, Scout}. 61 enemies across 14 groups. Introduces Amplifier. Boss
+			// level — this entry is unreachable fallback content (WaveManager intercepts boss levels first).
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
 						type: "shielded",
-						count: 4,
+						count: 5,
 						spawnInterval: 2.6,
 					}),
 					Object.freeze({
-						type: "bouncer",
+						type: "rocketeer",
 						count: 3,
+						spawnInterval: 1.9,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 3,
+						spawnInterval: 1.9,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 4,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 4,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 4,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 4,
 						spawnInterval: 2.5,
 					}),
 					Object.freeze({
@@ -7635,34 +8606,33 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "splitter",
-						count: 2,
+						count: 3,
 						spawnInterval: 3.1,
 					}),
 					Object.freeze({
 						type: "amplifier",
 						count: 1,
-						spawnInterval: 4.0,
+						spawnInterval: 4,
 					}),
 					Object.freeze({
 						type: "sniper",
-						count: 2,
+						count: 3,
 						spawnInterval: 2.5,
 					}),
 					Object.freeze({
 						type: "scout",
-						count: 2,
+						count: 3,
 						spawnInterval: 1.6,
 					}),
 				]),
 			}),
-			// Level 21 — {Scout, Sniper, Rocketeer, Splitter}. {+Tetra} — the
-			// small cousin of level 25's boss starts showing up here. This
-			// entry used to be the dead every-7th boss slot — see level 5's own comment.
+			// Level 21 — {Scout, Reflector, Bouncer, Shielded, Sniper, Drifter, Sweeper, Diver, Weaver,
+			// Rocketeer, Tetra, Spitter, Amplifier, Splitter}. 62 enemies across 16 groups. Introduces Tetra.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
 						type: "scout",
-						count: 4,
+						count: 6,
 						spawnInterval: 1.6,
 					}),
 					Object.freeze({
@@ -7671,9 +8641,29 @@ export const Config = Object.freeze({
 						spawnInterval: 2.5,
 					}),
 					Object.freeze({
-						type: "sniper",
-						count: 2,
+						type: "bouncer",
+						count: 3,
 						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 4,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 3,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 4,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 4,
 					}),
 					Object.freeze({
 						type: "reflector",
@@ -7681,8 +8671,18 @@ export const Config = Object.freeze({
 						spawnInterval: 2.5,
 					}),
 					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 4,
+					}),
+					Object.freeze({
 						type: "rocketeer",
-						count: 2,
+						count: 3,
 						spawnInterval: 1.9,
 					}),
 					Object.freeze({
@@ -7692,7 +8692,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "spitter",
-						count: 2,
+						count: 3,
 						spawnInterval: 1.9,
 					}),
 					Object.freeze({
@@ -7703,7 +8703,7 @@ export const Config = Object.freeze({
 					Object.freeze({
 						type: "amplifier",
 						count: 1,
-						spawnInterval: 4.0,
+						spawnInterval: 4,
 					}),
 					Object.freeze({
 						type: "splitter",
@@ -7712,14 +8712,13 @@ export const Config = Object.freeze({
 					}),
 				]),
 			}),
-			// Level 22 — "Crossfire" — Snipers and Rocketeers at their fastest
-			// reload yet, forcing constant movement between two aimed threats.
-			// {+Tetra}.
+			// Level 22 — {Sniper, Tetra, Splitter, Shielded, Rocketeer, Drifter, Sweeper, Amplifier, Diver,
+			// Weaver, Spitter, Reflector, Scout, Bouncer}. 70 enemies across 16 groups.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
 						type: "sniper",
-						count: 5,
+						count: 7,
 						spawnInterval: 2.2,
 					}),
 					Object.freeze({
@@ -7728,9 +8727,29 @@ export const Config = Object.freeze({
 						spawnInterval: 3.4,
 					}),
 					Object.freeze({
-						type: "rocketeer",
+						type: "splitter",
+						count: 1,
+						spawnInterval: 3.1,
+					}),
+					Object.freeze({
+						type: "shielded",
 						count: 4,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 6,
 						spawnInterval: 1.8,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 4,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 3.7,
 					}),
 					Object.freeze({
 						type: "amplifier",
@@ -7738,8 +8757,18 @@ export const Config = Object.freeze({
 						spawnInterval: 3.9,
 					}),
 					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 3.7,
+					}),
+					Object.freeze({
 						type: "spitter",
-						count: 4,
+						count: 6,
 						spawnInterval: 1.8,
 					}),
 					Object.freeze({
@@ -7749,7 +8778,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "scout",
-						count: 3,
+						count: 4,
 						spawnInterval: 1.5,
 					}),
 					Object.freeze({
@@ -7759,7 +8788,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "bouncer",
-						count: 2,
+						count: 3,
 						spawnInterval: 2.3,
 					}),
 					Object.freeze({
@@ -7769,8 +8798,8 @@ export const Config = Object.freeze({
 					}),
 				]),
 			}),
-			// Level 23 — "Storm Front" — Weaver, Diver, and Sweeper formations
-			// layered on top of steady ship-family fire.
+			// Level 23 — {Weaver, Reflector, Rocketeer, Spitter, Diver, Bouncer, Splitter, Tetra, Shielded,
+			// Drifter, Sweeper, Amplifier, Sniper, Scout}. 102 enemies across 16 groups.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
@@ -7784,14 +8813,44 @@ export const Config = Object.freeze({
 						spawnInterval: 2.4,
 					}),
 					Object.freeze({
+						type: "rocketeer",
+						count: 4,
+						spawnInterval: 1.8,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 4,
+						spawnInterval: 1.8,
+					}),
+					Object.freeze({
 						type: "diver",
 						count: 2,
 						spawnInterval: 2.5,
 					}),
 					Object.freeze({
+						type: "bouncer",
+						count: 2,
+						spawnInterval: 2.3,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 3,
+						spawnInterval: 2.8,
+					}),
+					Object.freeze({
 						type: "tetra",
 						count: 1,
 						spawnInterval: 3.5,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 4,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 3.7,
 					}),
 					Object.freeze({
 						type: "reflector",
@@ -7810,7 +8869,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "sniper",
-						count: 3,
+						count: 4,
 						spawnInterval: 2.3,
 					}),
 					Object.freeze({
@@ -7820,18 +8879,19 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "scout",
-						count: 3,
+						count: 4,
 						spawnInterval: 1.5,
 					}),
 				]),
 			}),
-			// Level 24 — "Chaos Engine" — Shielded, Splitter, ship-family, and
-			// Bouncer all overlapping at once — no single threat to focus on.
+			// Level 24 — {Shielded, Amplifier, Splitter, Drifter, Tetra, Sniper, Sweeper, Reflector, Diver,
+			// Rocketeer, Weaver, Spitter, Scout, Bouncer}. 74 enemies across 17 groups. Step-up before the
+			// chapter boss.
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
 						type: "shielded",
-						count: 4,
+						count: 6,
 						spawnInterval: 2.5,
 					}),
 					Object.freeze({
@@ -7841,8 +8901,13 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "splitter",
-						count: 3,
+						count: 4,
 						spawnInterval: 2.8,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 3.7,
 					}),
 					Object.freeze({
 						type: "tetra",
@@ -7851,8 +8916,13 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "sniper",
-						count: 3,
+						count: 5,
 						spawnInterval: 2.3,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 3.7,
 					}),
 					Object.freeze({
 						type: "reflector",
@@ -7860,8 +8930,13 @@ export const Config = Object.freeze({
 						spawnInterval: 2.2,
 					}),
 					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 2.5,
+					}),
+					Object.freeze({
 						type: "rocketeer",
-						count: 3,
+						count: 5,
 						spawnInterval: 1.8,
 					}),
 					Object.freeze({
@@ -7870,8 +8945,13 @@ export const Config = Object.freeze({
 						spawnInterval: 2.2,
 					}),
 					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 3.7,
+					}),
+					Object.freeze({
 						type: "spitter",
-						count: 3,
+						count: 5,
 						spawnInterval: 1.8,
 					}),
 					Object.freeze({
@@ -7881,7 +8961,7 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "scout",
-						count: 3,
+						count: 5,
 						spawnInterval: 1.5,
 					}),
 					Object.freeze({
@@ -7891,36 +8971,45 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "bouncer",
-						count: 3,
+						count: 4,
 						spawnInterval: 2.3,
 					}),
 				]),
 			}),
-			// Level 25 — BOSS: Tetra. Dead entry (see level 5's comment) — this
-			// used to be the live "Endurance" level, back when the boss cadence
-			// was every 7th. Fittingly, the small Tetra enemies that have been
-			// showing up since level 21 were foreshadowing exactly this fight.
+			// Level 25 — {Scout, Rocketeer, Spitter, Shielded, Sniper, Amplifier, Drifter, Weaver, Tetra,
+			// Diver, Reflector, Bouncer, Sweeper, Splitter}. 83 enemies across 16 groups. Boss level — this
+			// entry is unreachable fallback content (WaveManager intercepts boss levels first).
 			Object.freeze({
 				enemies: Object.freeze([
 					Object.freeze({
 						type: "scout",
-						count: 4,
-						spawnInterval: 1.5,
+						count: 6,
+						spawnInterval: 1.4,
 					}),
 					Object.freeze({
 						type: "rocketeer",
-						count: 3,
-						spawnInterval: 1.8,
+						count: 4,
+						spawnInterval: 1.67,
 					}),
 					Object.freeze({
 						type: "spitter",
-						count: 3,
-						spawnInterval: 1.8,
+						count: 4,
+						spawnInterval: 1.67,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 4,
+						spawnInterval: 2.33,
 					}),
 					Object.freeze({
 						type: "sniper",
-						count: 3,
-						spawnInterval: 2.3,
+						count: 4,
+						spawnInterval: 2.14,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.53,
 					}),
 					Object.freeze({
 						type: "drifter",
@@ -7933,14 +9022,24 @@ export const Config = Object.freeze({
 						spawnInterval: 3.7,
 					}),
 					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 3.07,
+					}),
+					Object.freeze({
 						type: "diver",
 						count: 2,
 						spawnInterval: 2.5,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.05,
+					}),
+					Object.freeze({
 						type: "bouncer",
-						count: 2,
-						spawnInterval: 2.3,
+						count: 3,
+						spawnInterval: 2.14,
 					}),
 					Object.freeze({
 						type: "sweeper",
@@ -7949,377 +9048,110 @@ export const Config = Object.freeze({
 					}),
 					Object.freeze({
 						type: "splitter",
-						count: 2,
-						spawnInterval: 2.8,
-					}),
-					Object.freeze({
-						type: "scout",
-						count: 3,
-						spawnInterval: 1.5,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 2,
-						spawnInterval: 2.3,
-					}),
-				]),
-			}),
-			// Level 26 — "Overwhelm" — the highest single-type counts yet across
-			// Shielded, Splitter, Sniper, Rocketeer, and Scout at once.
-			// {+Replicator} — the Scout family's last member debuts here too:
-			// same aimed-burst attack as Scout, but tougher and turquoise-cyan,
-			// and left alone too long it splits into two. Two light clones for
-			// now, then it rides along with Tetra for the rest of the campaign
-			// at its own (slower) cadence.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "shielded",
-						count: 5,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 3.0,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 3.6,
-					}),
-					Object.freeze({
-						type: "splitter",
-						count: 3,
-						spawnInterval: 2.8,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.1,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 4,
-						spawnInterval: 2.2,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 3.6,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 4,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.1,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 4,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.1,
-					}),
-					Object.freeze({
-						type: "scout",
-						count: 4,
-						spawnInterval: 1.4,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.1,
-					}),
-				]),
-			}),
-			// Level 27 — "Last Stretch" — dense ship-family and Bouncer-family
-			// pressure with a Weaver descent on top.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "scout",
-						count: 5,
-						spawnInterval: 1.4,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.0,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 4,
-						spawnInterval: 1.7,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.9,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.0,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 4,
-						spawnInterval: 1.7,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 3.5,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 4,
-						spawnInterval: 2.1,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.0,
-					}),
-					Object.freeze({
-						type: "bouncer",
-						count: 3,
-						spawnInterval: 2.2,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.9,
-					}),
-					Object.freeze({
-						type: "splitter",
-						count: 2,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 3.5,
-					}),
-					Object.freeze({
-						type: "weaver",
-						count: 2,
-						spawnInterval: 3.5,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.0,
-					}),
-				]),
-			}),
-			// Level 28 — {Scout, Sniper, Rocketeer, Shielded}. {+Tetra}. This
-			// entry used to be the dead every-7th boss slot — see level 5's own comment.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "scout",
-						count: 4,
-						spawnInterval: 1.5,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.8,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 3.5,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 3,
-						spawnInterval: 2.2,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.0,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.8,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 3,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 3.5,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.0,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 3,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.0,
-					}),
-					Object.freeze({
-						type: "shielded",
-						count: 2,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.0,
-					}),
-				]),
-			}),
-			// Level 29 — "Final Wave" — every family at once, the last live
-			// level before the campaign's second half begins.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "shielded",
-						count: 3,
-						spawnInterval: 2.4,
-					}),
-					Object.freeze({
-						type: "splitter",
 						count: 3,
 						spawnInterval: 2.6,
 					}),
 					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.9,
-					}),
-					Object.freeze({
-						type: "sweeper",
-						count: 2,
-						spawnInterval: 3.5,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.9,
-					}),
-					Object.freeze({
-						type: "weaver",
-						count: 2,
-						spawnInterval: 3.5,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.9,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.8,
-					}),
-					Object.freeze({
-						type: "diver",
-						count: 2,
-						spawnInterval: 2.3,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 3.2,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 5,
-						spawnInterval: 2.1,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.9,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 4,
-						spawnInterval: 1.7,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.8,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 4,
-						spawnInterval: 1.7,
-					}),
-					Object.freeze({
 						type: "scout",
 						count: 4,
 						spawnInterval: 1.4,
 					}),
 					Object.freeze({
-						type: "replicator",
+						type: "sniper",
+						count: 3,
+						spawnInterval: 2.14,
+					}),
+				]),
+			}),
+			// Level 26 — {Shielded, Tetra, Bouncer, Replicator, Amplifier, Splitter, Drifter, Reflector,
+			// Sweeper, Sniper, Diver, Weaver, Rocketeer, Spitter, Scout}. 78 enemies across 19 groups.
+			// Introduces Replicator.
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "shielded",
+						count: 6,
+						spawnInterval: 2.33,
+					}),
+					Object.freeze({
+						type: "tetra",
 						count: 1,
-						spawnInterval: 3.2,
+						spawnInterval: 2.79,
 					}),
 					Object.freeze({
 						type: "bouncer",
-						count: 3,
-						spawnInterval: 2.2,
+						count: 2,
+						spawnInterval: 2.14,
 					}),
 					Object.freeze({
-						type: "reflector",
+						type: "replicator",
 						count: 1,
-						spawnInterval: 1.9,
+						spawnInterval: 3.35,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.53,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 4,
+						spawnInterval: 2.6,
 					}),
 					Object.freeze({
 						type: "drifter",
 						count: 1,
-						spawnInterval: 3.5,
+						spawnInterval: 3.44,
 					}),
-				]),
-			}),
-			// Level 30 — BOSS: Nova. Dead entry (see level 5's comment) — this
-			// used to be "The Reckoning," the live full-roster finale that
-			// capped endless mode before the campaign was extended to 50
-			// levels; level 49 now carries that "everything at once, right
-			// before the wrap-around" beat instead (see the doc comment above
-			// `levels` for how the full 50-level cycle repeats).
-			Object.freeze({
-				enemies: Object.freeze([
 					Object.freeze({
-						type: "shielded",
-						count: 4,
-						spawnInterval: 2.3,
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.95,
 					}),
 					Object.freeze({
 						type: "sweeper",
-						count: 2,
-						spawnInterval: 3.5,
+						count: 1,
+						spawnInterval: 3.44,
 					}),
 					Object.freeze({
-						type: "tetra",
+						type: "sniper",
+						count: 6,
+						spawnInterval: 2.05,
+					}),
+					Object.freeze({
+						type: "diver",
 						count: 1,
-						spawnInterval: 2.6,
+						spawnInterval: 2.33,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.35,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 3.44,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 6,
+						spawnInterval: 1.67,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.95,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 6,
+						spawnInterval: 1.67,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.95,
 					}),
 					Object.freeze({
 						type: "scout",
@@ -8327,1637 +9159,2648 @@ export const Config = Object.freeze({
 						spawnInterval: 1.3,
 					}),
 					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.95,
+					}),
+				]),
+			}),
+			// Level 27 — {Scout, Reflector, Rocketeer, Shielded, Tetra, Amplifier, Spitter, Drifter,
+			// Replicator, Sniper, Sweeper, Diver, Bouncer, Splitter, Weaver}. 85 enemies across 20 groups.
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "scout",
+						count: 7,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.86,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 6,
+						spawnInterval: 1.58,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 4,
+						spawnInterval: 2.33,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.7,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.53,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.86,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 6,
+						spawnInterval: 1.58,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 3.44,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.26,
+					}),
+					Object.freeze({
 						type: "sniper",
+						count: 6,
+						spawnInterval: 1.95,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 3.44,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.86,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 2.33,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 4,
+						spawnInterval: 2.05,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.7,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 3,
+						spawnInterval: 2.42,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.26,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 2,
+						spawnInterval: 3.5,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.86,
+					}),
+				]),
+			}),
+			// Level 28 — {Scout, Tetra, Bouncer, Replicator, Splitter, Amplifier, Sniper, Drifter, Reflector,
+			// Sweeper, Diver, Weaver, Rocketeer, Spitter, Shielded}. 69 enemies across 20 groups.
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "scout",
+						count: 6,
+						spawnInterval: 1.4,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 3,
+						spawnInterval: 2.05,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.26,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 2,
+						spawnInterval: 2.42,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.53,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 4,
+						spawnInterval: 2.05,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 3.26,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.86,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 3.26,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 2.14,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 3.26,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 4,
+						spawnInterval: 1.67,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 3.26,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.86,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 4,
+						spawnInterval: 1.67,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.86,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 3,
+						spawnInterval: 2.33,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.86,
+					}),
+				]),
+			}),
+			// Level 29 — {Shielded, Splitter, Reflector, Sweeper, Weaver, Tetra, Diver, Replicator, Sniper,
+			// Amplifier, Rocketeer, Spitter, Scout, Bouncer, Drifter}. 113 enemies across 21 groups. Step-up
+			// before the chapter boss.
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "shielded",
+						count: 4,
+						spawnInterval: 2.23,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 4,
+						spawnInterval: 2.42,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.77,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 2,
+						spawnInterval: 3.5,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.77,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 2,
+						spawnInterval: 3.5,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.77,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 2,
+						spawnInterval: 2.3,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.98,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 8,
+						spawnInterval: 1.95,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.53,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.77,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 7,
+						spawnInterval: 1.58,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 7,
+						spawnInterval: 1.58,
+					}),
+					Object.freeze({
+						type: "scout",
+						count: 7,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.98,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 4,
+						spawnInterval: 2.05,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.77,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 3.5,
+					}),
+				]),
+			}),
+			// Level 30 — {Shielded, Sweeper, Tetra, Scout, Replicator, Sniper, Splitter, Rocketeer, Amplifier,
+			// Spitter, Reflector, Bouncer, Weaver, Diver, Drifter}. 122 enemies across 17 groups. Boss level —
+			// this entry is unreachable fallback content (WaveManager intercepts boss levels first).
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "shielded",
+						count: 5,
+						spawnInterval: 2.14,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 2,
+						spawnInterval: 3.5,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.42,
+					}),
+					Object.freeze({
+						type: "scout",
+						count: 9,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.98,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 6,
+						spawnInterval: 1.86,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 4,
+						spawnInterval: 2.42,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 6,
+						spawnInterval: 1.49,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.53,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 6,
+						spawnInterval: 1.49,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.42,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.77,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 4,
+						spawnInterval: 1.95,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 3,
+						spawnInterval: 3.3,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 2,
+						spawnInterval: 2.2,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 2,
+						spawnInterval: 3.5,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 3,
+						spawnInterval: 2.14,
+					}),
+				]),
+			}),
+			// Level 31 — {Bouncer, Tetra, Sniper, Reflector, Amplifier, Splitter, Drifter, Replicator,
+			// Sweeper, Shielded, Diver, Weaver, Scout, Rocketeer, Spitter}. 74 enemies across 19 groups.
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "bouncer",
+						count: 4,
+						spawnInterval: 1.86,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.7,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 4,
+						spawnInterval: 1.86,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.14,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.53,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 3,
+						spawnInterval: 2.51,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 3.26,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 3.16,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 3.26,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 3,
+						spawnInterval: 2.79,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 2.05,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.14,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 3.07,
+					}),
+					Object.freeze({
+						type: "scout",
+						count: 6,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.7,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 5,
+						spawnInterval: 1.49,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.14,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 3.16,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 5,
+						spawnInterval: 1.49,
+					}),
+				]),
+			}),
+			// Level 32 — {Drifter, Tetra, Rocketeer, Replicator, Spitter, Sweeper, Bouncer, Reflector, Diver,
+			// Splitter, Shielded, Amplifier, Weaver, Sniper, Scout}. 108 enemies across 20 groups.
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "drifter",
+						count: 2,
+						spawnInterval: 3.4,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 3,
+						spawnInterval: 1.49,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 3.07,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 3,
+						spawnInterval: 1.49,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 2,
+						spawnInterval: 3.4,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 3,
+						spawnInterval: 1.86,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.05,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 3,
+						spawnInterval: 2.1,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 2,
+						spawnInterval: 2.51,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.6,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 2,
+						spawnInterval: 2.79,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 3.07,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.53,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 2,
+						spawnInterval: 3.4,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.05,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 5,
+						spawnInterval: 1.95,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.05,
+					}),
+					Object.freeze({
+						type: "scout",
+						count: 6,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 2.05,
+					}),
+				]),
+			}),
+			// Level 33 — {Scout, Reflector, Splitter, Rocketeer, Shielded, Amplifier, Drifter, Replicator,
+			// Sweeper, Tetra, Diver, Weaver, Spitter, Sniper, Bouncer}. 79 enemies across 20 groups.
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "scout",
+						count: 8,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.95,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 2,
+						spawnInterval: 2.42,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 6,
+						spawnInterval: 1.4,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 2,
+						spawnInterval: 2.79,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.53,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.95,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 3.16,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.98,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 3.16,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.51,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 1.95,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 3.16,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 6,
+						spawnInterval: 1.4,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.95,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 6,
+						spawnInterval: 1.86,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.98,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.51,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 4,
+						spawnInterval: 1.77,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.95,
+					}),
+				]),
+			}),
+			// Level 34 — {Scout, Tetra, Rocketeer, Replicator, Spitter, Reflector, Sniper, Drifter, Sweeper,
+			// Amplifier, Diver, Weaver, Bouncer, Splitter, Shielded}. 84 enemies across 22 groups. Step-up
+			// before the chapter boss.
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "scout",
+						count: 7,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.42,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 5,
+						spawnInterval: 1.4,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.88,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 5,
+						spawnInterval: 1.4,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.67,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 5,
+						spawnInterval: 1.77,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.42,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 3.3,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.88,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 3.3,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.53,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.67,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 2,
+						spawnInterval: 2,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.42,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 3.2,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.67,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 4,
+						spawnInterval: 1.77,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.67,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 3,
+						spawnInterval: 2.42,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.67,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 3,
+						spawnInterval: 2.79,
+					}),
+				]),
+			}),
+			// Level 35 — {Scout, Replicator, Shielded, Amplifier, Reflector, Drifter, Diver, Weaver, Sweeper,
+			// Splitter, Sniper, Tetra, Rocketeer, Spitter, Bouncer}. 68 enemies across 16 groups. Boss level —
+			// this entry is unreachable fallback content (WaveManager intercepts boss levels first).
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "scout",
+						count: 6,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.88,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 2,
+						spawnInterval: 2.79,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.53,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.67,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 3.07,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 1.86,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 2.98,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 3.07,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 2,
+						spawnInterval: 2.42,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 5,
+						spawnInterval: 1.77,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.42,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 5,
+						spawnInterval: 1.4,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.42,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 5,
+						spawnInterval: 1.4,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 4,
+						spawnInterval: 1.77,
+					}),
+				]),
+			}),
+			// Level 36 — {Tetra, Bouncer, Rocketeer, Replicator, Spitter, Amplifier, Splitter, Drifter,
+			// Reflector, Sweeper, Diver, Weaver, Shielded, Scout, Sniper}. 73 enemies across 20 groups.
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.51,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 5,
+						spawnInterval: 1.77,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 3,
+						spawnInterval: 1.4,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.79,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 3,
+						spawnInterval: 1.4,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.53,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 3,
+						spawnInterval: 2.42,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 3.07,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.86,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 2.98,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.51,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 1.86,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 2.98,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 3,
+						spawnInterval: 2.7,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.79,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.86,
+					}),
+					Object.freeze({
+						type: "scout",
+						count: 6,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.86,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 5,
+						spawnInterval: 1.67,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.86,
+					}),
+				]),
+			}),
+			// Level 37 — {Reflector, Diver, Scout, Tetra, Sniper, Bouncer, Weaver, Splitter, Shielded,
+			// Amplifier, Sweeper, Drifter, Replicator, Rocketeer, Spitter}. 111 enemies across 22 groups.
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.77,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 3,
+						spawnInterval: 2,
+					}),
+					Object.freeze({
+						type: "scout",
+						count: 4,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.42,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 3,
+						spawnInterval: 1.67,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.77,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 4,
+						spawnInterval: 1.77,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 3,
+						spawnInterval: 3.2,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 2,
+						spawnInterval: 2.42,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.42,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 2,
+						spawnInterval: 2.7,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.77,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.53,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 2,
+						spawnInterval: 3.2,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 2.88,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.77,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.79,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 6,
+						spawnInterval: 1.4,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.79,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.42,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 6,
+						spawnInterval: 1.4,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.77,
+					}),
+				]),
+			}),
+			// Level 38 — {Tetra, Scout, Bouncer, Splitter, Replicator, Shielded, Reflector, Amplifier,
+			// Drifter, Sweeper, Rocketeer, Diver, Weaver, Spitter, Sniper}. 80 enemies across 22 groups.
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.33,
+					}),
+					Object.freeze({
+						type: "scout",
+						count: 8,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 3,
+						spawnInterval: 1.67,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 2,
+						spawnInterval: 2.33,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.7,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 2,
+						spawnInterval: 2.7,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.67,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.53,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 2.88,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.33,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 2.98,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 6,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 1.86,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 2.98,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.7,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.67,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 6,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.67,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.33,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.67,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 6,
+						spawnInterval: 1.67,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.67,
+					}),
+				]),
+			}),
+			// Level 39 — {Scout, Reflector, Rocketeer, Spitter, Sniper, Tetra, Drifter, Sweeper, Amplifier,
+			// Diver, Replicator, Weaver, Bouncer, Splitter, Shielded}. 99 enemies across 23 groups. Step-up
+			// before the chapter boss.
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "scout",
+						count: 7,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.58,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 5,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.58,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 5,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.58,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 5,
+						spawnInterval: 1.67,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.33,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 2,
+						spawnInterval: 3.1,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.58,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 3.1,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.33,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.53,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 2,
+						spawnInterval: 1.9,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.7,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 2,
+						spawnInterval: 3,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.33,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.58,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 4,
+						spawnInterval: 1.67,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.7,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 3,
+						spawnInterval: 2.33,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.58,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 3,
+						spawnInterval: 2.7,
+					}),
+				]),
+			}),
+			// Level 40 — {Scout, Replicator, Bouncer, Splitter, Amplifier, Drifter, Sweeper, Diver, Weaver,
+			// Reflector, Sniper, Tetra, Rocketeer, Spitter, Shielded}. 70 enemies across 17 groups. Boss level
+			// — this entry is unreachable fallback content (WaveManager intercepts boss levels first).
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "scout",
+						count: 7,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.52,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 3,
+						spawnInterval: 1.57,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 2,
+						spawnInterval: 2.17,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.31,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 2.7,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 2.7,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 1.65,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 2.61,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.48,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 5,
+						spawnInterval: 1.57,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.17,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 5,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.17,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 5,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.17,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 3,
+						spawnInterval: 2.44,
+					}),
+				]),
+			}),
+			// Level 41 — {Bouncer, Tetra, Rocketeer, Sniper, Reflector, Spitter, Amplifier, Drifter, Sweeper,
+			// Diver, Weaver, Splitter, Replicator, Shielded, Scout}. 75 enemies across 21 groups.
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "bouncer",
+						count: 5,
+						spawnInterval: 1.57,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.26,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 3,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 3,
+						spawnInterval: 1.57,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.65,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 3,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.31,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.26,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 2.61,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 2.61,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.65,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 1.57,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 2.61,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 4,
+						spawnInterval: 2.17,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.65,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.44,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 4,
+						spawnInterval: 2.44,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.44,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.26,
+					}),
+					Object.freeze({
+						type: "scout",
+						count: 7,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.65,
+					}),
+				]),
+			}),
+			// Level 42 — {Tetra, Drifter, Scout, Replicator, Rocketeer, Reflector, Spitter, Sweeper, Bouncer,
+			// Splitter, Shielded, Diver, Amplifier, Weaver, Sniper}. 124 enemies across 22 groups.
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.17,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 2,
+						spawnInterval: 3,
+					}),
+					Object.freeze({
+						type: "scout",
+						count: 5,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.44,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 5,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.57,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 5,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 2,
+						spawnInterval: 3,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 4,
+						spawnInterval: 1.57,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.17,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 3,
+						spawnInterval: 2.17,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.44,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 3,
+						spawnInterval: 2.44,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 3,
+						spawnInterval: 1.8,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.31,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.57,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.17,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.57,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 3,
+						spawnInterval: 3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.57,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 7,
+						spawnInterval: 1.48,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.57,
+					}),
+				]),
+			}),
+			// Level 43 — {Reflector, Scout, Bouncer, Splitter, Shielded, Tetra, Amplifier, Drifter, Sweeper,
+			// Rocketeer, Diver, Weaver, Replicator, Spitter, Sniper}. 83 enemies across 22 groups.
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.48,
+					}),
+					Object.freeze({
+						type: "scout",
+						count: 8,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 3,
+						spawnInterval: 1.48,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 2,
+						spawnInterval: 2.09,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.48,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 2,
+						spawnInterval: 2.35,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.09,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.31,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 2.61,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.48,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 2.61,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 7,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 1.57,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 2.61,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.35,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.09,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 7,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.35,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.09,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.48,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 7,
+						spawnInterval: 1.48,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.48,
+					}),
+				]),
+			}),
+			// Level 44 — {Scout, Tetra, Rocketeer, Replicator, Spitter, Reflector, Sniper, Drifter, Sweeper,
+			// Amplifier, Diver, Weaver, Bouncer, Splitter, Shielded}. 119 enemies across 23 groups. Step-up
+			// before the chapter boss.
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "scout",
+						count: 9,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.09,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 6,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.35,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 6,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.39,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 6,
+						spawnInterval: 1.48,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.09,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 2,
+						spawnInterval: 2.9,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.35,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 2,
+						spawnInterval: 2.9,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.39,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.31,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 2,
+						spawnInterval: 1.8,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.09,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 2,
+						spawnInterval: 2.9,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.39,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 4,
+						spawnInterval: 1.48,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.39,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 3,
+						spawnInterval: 2.09,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.39,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 3,
+						spawnInterval: 2.35,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.39,
+					}),
+				]),
+			}),
+			// Level 45 — {Scout, Replicator, Splitter, Shielded, Amplifier, Drifter, Sweeper, Diver, Weaver,
+			// Reflector, Tetra, Sniper, Rocketeer, Spitter, Bouncer}. 70 enemies across 17 groups. Boss level
+			// — this entry is unreachable fallback content (WaveManager intercepts boss levels first).
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "scout",
+						count: 7,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 1,
+						spawnInterval: 2.35,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 2,
+						spawnInterval: 2.09,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 2,
+						spawnInterval: 2.35,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.31,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 2.52,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 2.52,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 1.57,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 2.52,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.39,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.09,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 5,
+						spawnInterval: 1.48,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 5,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.09,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 5,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.09,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 4,
+						spawnInterval: 1.48,
+					}),
+				]),
+			}),
+			// Level 46 — {Tetra, Bouncer, Rocketeer, Replicator, Sniper, Spitter, Reflector, Amplifier,
+			// Drifter, Splitter, Sweeper, Diver, Weaver, Shielded, Scout}. 79 enemies across 23 groups.
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.17,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 5,
+						spawnInterval: 1.48,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 3,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.26,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 3,
+						spawnInterval: 1.48,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 3,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.48,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.31,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.17,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 2.44,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 4,
+						spawnInterval: 2.09,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 2.44,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 1.48,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.26,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 2.44,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.48,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.17,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 4,
+						spawnInterval: 2.35,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.48,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.26,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.48,
+					}),
+					Object.freeze({
+						type: "scout",
+						count: 8,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.48,
+					}),
+				]),
+			}),
+			// Level 47 — {Drifter, Tetra, Scout, Reflector, Sweeper, Rocketeer, Spitter, Replicator, Bouncer,
+			// Splitter, Diver, Shielded, Amplifier, Weaver, Sniper}. 124 enemies across 24 groups.
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "drifter",
+						count: 2,
+						spawnInterval: 2.8,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.09,
+					}),
+					Object.freeze({
+						type: "scout",
+						count: 6,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.39,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 2,
+						spawnInterval: 2.8,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 3,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.39,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 3,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.17,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 4,
+						spawnInterval: 1.48,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.39,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 3,
+						spawnInterval: 2.09,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 3,
+						spawnInterval: 1.7,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.39,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 3,
+						spawnInterval: 2.35,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.17,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.31,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.39,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.09,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 3,
+						spawnInterval: 2.8,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.17,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2.09,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 7,
+						spawnInterval: 1.39,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.39,
+					}),
+				]),
+			}),
+			// Level 48 — {Tetra, Shielded, Rocketeer, Replicator, Sniper, Reflector, Spitter, Amplifier,
+			// Drifter, Sweeper, Splitter, Diver, Weaver, Bouncer, Scout}. 89 enemies across 24 groups.
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2,
+					}),
+					Object.freeze({
+						type: "shielded",
+						count: 7,
+						spawnInterval: 2.09,
+					}),
+					Object.freeze({
+						type: "rocketeer",
+						count: 5,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.09,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 5,
+						spawnInterval: 1.39,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.39,
+					}),
+					Object.freeze({
+						type: "spitter",
+						count: 5,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2,
+					}),
+					Object.freeze({
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.31,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 1,
+						spawnInterval: 2.44,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.09,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 2.44,
+					}),
+					Object.freeze({
+						type: "splitter",
+						count: 5,
+						spawnInterval: 2,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 1.48,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.39,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 2.44,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 2,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.39,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2.09,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.39,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 5,
+						spawnInterval: 1.39,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.39,
+					}),
+					Object.freeze({
+						type: "scout",
+						count: 7,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.39,
+					}),
+				]),
+			}),
+			// Level 49 — {Shielded, Reflector, Sweeper, Scout, Sniper, Tetra, Splitter, Replicator, Rocketeer,
+			// Amplifier, Spitter, Bouncer, Weaver, Diver, Drifter}. 140 enemies across 25 groups. Step-up
+			// before the chapter boss.
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "shielded",
+						count: 6,
+						spawnInterval: 1.91,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 2,
+						spawnInterval: 3.2,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "scout",
+						count: 11,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "sniper",
+						count: 8,
+						spawnInterval: 1.39,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.3,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 1.91,
+					}),
+					Object.freeze({
+						type: "splitter",
 						count: 4,
 						spawnInterval: 2,
 					}),
 					Object.freeze({
-						type: "splitter",
-						count: 3,
-						spawnInterval: 2.6,
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2,
 					}),
 					Object.freeze({
 						type: "rocketeer",
-						count: 4,
-						spawnInterval: 1.6,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 4,
-						spawnInterval: 1.6,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
-						type: "bouncer",
-						count: 3,
-						spawnInterval: 2.1,
-					}),
-					Object.freeze({
-						type: "weaver",
-						count: 3,
-						spawnInterval: 3.3,
-					}),
-					Object.freeze({
-						type: "diver",
-						count: 2,
-						spawnInterval: 2.2,
-					}),
-					Object.freeze({
-						type: "drifter",
-						count: 2,
-						spawnInterval: 3.5,
-					}),
-					Object.freeze({
-						type: "shielded",
-						count: 2,
-						spawnInterval: 2.3,
-					}),
-				]),
-			}),
-
-			// ---- Chapter 7 — Storm Front (boss: Pulsor, L35) ----
-			// Level 31 — density resets after level 30's boss, Bouncer-family
-			// and Tetra carrying the pressure.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "bouncer",
-						count: 3,
-						spawnInterval: 2.0,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.9,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.3,
-					}),
-					Object.freeze({
-						type: "splitter",
-						count: 2,
-						spawnInterval: 2.7,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 3.4,
-					}),
-					Object.freeze({
-						type: "shielded",
-						count: 2,
-						spawnInterval: 3.0,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.3,
-					}),
-					Object.freeze({
-						type: "scout",
-						count: 4,
+						count: 8,
 						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "tetra",
 						count: 1,
-						spawnInterval: 2.9,
+						spawnInterval: 1.91,
 					}),
 					Object.freeze({
-						type: "rocketeer",
-						count: 3,
-						spawnInterval: 1.6,
+						type: "amplifier",
+						count: 1,
+						spawnInterval: 3.31,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 2.3,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 3.4,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 3,
-						spawnInterval: 1.6,
-					}),
-				]),
-			}),
-			// Level 32 — alien-heavy, all four Drifter-family variants again.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "drifter",
-						count: 2,
-						spawnInterval: 3.4,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.8,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 3.3,
-					}),
-					Object.freeze({
-						type: "sweeper",
-						count: 2,
-						spawnInterval: 3.4,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.2,
-					}),
-					Object.freeze({
-						type: "diver",
-						count: 3,
-						spawnInterval: 2.1,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.8,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 3.3,
-					}),
-					Object.freeze({
-						type: "weaver",
-						count: 2,
-						spawnInterval: 3.4,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.2,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 3,
-						spawnInterval: 2.1,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.2,
-					}),
-					Object.freeze({
-						type: "scout",
-						count: 4,
 						spawnInterval: 1.3,
 					}),
 					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.2,
-					}),
-				]),
-			}),
-			// Level 33 — ship-family gauntlet, tightened intervals.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "scout",
-						count: 5,
-						spawnInterval: 1.2,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.1,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 4,
-						spawnInterval: 1.5,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.1,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 3.2,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.7,
-					}),
-					Object.freeze({
 						type: "spitter",
-						count: 4,
-						spawnInterval: 1.5,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.1,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 4,
-						spawnInterval: 2.0,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 3.2,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.7,
-					}),
-					Object.freeze({
-						type: "bouncer",
-						count: 3,
-						spawnInterval: 1.9,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.1,
-					}),
-				]),
-			}),
-			// Level 34 — "Before the Storm" — full roster, max density before
-			// Pulsor.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "scout",
-						count: 4,
-						spawnInterval: 1.2,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 3,
-						spawnInterval: 1.5,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 3.1,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 3,
-						spawnInterval: 1.5,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 3,
-						spawnInterval: 1.9,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
-						type: "drifter",
-						count: 1,
-						spawnInterval: 3.3,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 3.1,
-					}),
-					Object.freeze({
-						type: "sweeper",
-						count: 1,
-						spawnInterval: 3.3,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "diver",
-						count: 2,
-						spawnInterval: 2.0,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
-						type: "weaver",
-						count: 1,
-						spawnInterval: 3.2,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "bouncer",
-						count: 3,
-						spawnInterval: 1.9,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "splitter",
-						count: 2,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "shielded",
-						count: 2,
-						spawnInterval: 3.0,
-					}),
-				]),
-			}),
-			// Level 35 — BOSS: Pulsor. Dead entry (see level 5's comment).
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "scout",
-						count: 4,
-						spawnInterval: 1.2,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 3,
-						spawnInterval: 1.9,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 3,
-						spawnInterval: 1.5,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 3,
-						spawnInterval: 1.5,
-					}),
-					Object.freeze({
-						type: "bouncer",
-						count: 3,
-						spawnInterval: 1.9,
-					}),
-				]),
-			}),
-
-			// ---- Chapter 8 — Breaking Point (boss: Zigzag, L40) ----
-			// Level 36 — density resets again, mechanical (Bouncer-family)
-			// focus with Tetra now a fixture, not a novelty.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.7,
-					}),
-					Object.freeze({
-						type: "bouncer",
-						count: 4,
-						spawnInterval: 1.9,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 3.0,
-					}),
-					Object.freeze({
-						type: "splitter",
-						count: 2,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.0,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.7,
-					}),
-					Object.freeze({
-						type: "shielded",
-						count: 2,
-						spawnInterval: 2.9,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 3.0,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.0,
-					}),
-					Object.freeze({
-						type: "scout",
-						count: 4,
-						spawnInterval: 1.2,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.0,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 3,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 2.0,
-					}),
-				]),
-			}),
-			// Level 37 — alien-heavy, Diver/Weaver leaning on the barrier.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.9,
-					}),
-					Object.freeze({
-						type: "diver",
-						count: 3,
-						spawnInterval: 2.0,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.9,
-					}),
-					Object.freeze({
-						type: "weaver",
-						count: 3,
-						spawnInterval: 3.2,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.9,
-					}),
-					Object.freeze({
-						type: "sweeper",
-						count: 2,
-						spawnInterval: 3.2,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.9,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 3.0,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 4,
-						spawnInterval: 1.5,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 3.0,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 4,
-						spawnInterval: 1.5,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.9,
-					}),
-				]),
-			}),
-			// Level 38 — ship-family and Tetra pressure, tightest intervals yet.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "scout",
-						count: 5,
-						spawnInterval: 1.1,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 2.9,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 4,
-						spawnInterval: 1.4,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 2.9,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 4,
-						spawnInterval: 1.4,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 4,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.8,
-					}),
-				]),
-			}),
-			// Level 39 — full roster, dense, right before Zigzag.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "scout",
-						count: 4,
-						spawnInterval: 1.1,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.7,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 3,
-						spawnInterval: 1.4,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.7,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 3,
-						spawnInterval: 1.4,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.7,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 3,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "drifter",
-						count: 2,
-						spawnInterval: 3.1,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.7,
-					}),
-					Object.freeze({
-						type: "sweeper",
-						count: 1,
-						spawnInterval: 3.1,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "diver",
-						count: 2,
-						spawnInterval: 1.9,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 2.9,
-					}),
-					Object.freeze({
-						type: "weaver",
-						count: 2,
-						spawnInterval: 3.0,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.7,
-					}),
-					Object.freeze({
-						type: "bouncer",
-						count: 3,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 2.9,
-					}),
-					Object.freeze({
-						type: "splitter",
-						count: 2,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.7,
-					}),
-					Object.freeze({
-						type: "shielded",
-						count: 2,
-						spawnInterval: 2.9,
-					}),
-				]),
-			}),
-			// Level 40 — BOSS: Zigzag. Dead entry (see level 5's comment).
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "scout",
-						count: 4,
-						spawnInterval: 1.1,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 3,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 3,
-						spawnInterval: 1.4,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 3,
-						spawnInterval: 1.4,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "shielded",
-						count: 2,
-						spawnInterval: 2.8,
-					}),
-				]),
-			}),
-
-			// ---- Chapter 9 — Point of No Return (boss: Phoenix, L45) ----
-			// Level 41 — density resets, mechanical-heavy again.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "bouncer",
-						count: 4,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.9,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.9,
-					}),
-					Object.freeze({
-						type: "splitter",
-						count: 3,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.9,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 2.8,
-					}),
-					Object.freeze({
-						type: "shielded",
-						count: 3,
-						spawnInterval: 2.8,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 2.8,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
-						type: "scout",
-						count: 4,
-						spawnInterval: 1.1,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.9,
-					}),
-				]),
-			}),
-			// Level 42 — alien-heavy, all four Drifter-family variants at
-			// their densest yet.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "drifter",
-						count: 2,
-						spawnInterval: 3.0,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 2.8,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "sweeper",
-						count: 2,
-						spawnInterval: 3.0,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 2.8,
-					}),
-					Object.freeze({
-						type: "diver",
-						count: 3,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "weaver",
-						count: 3,
-						spawnInterval: 3.0,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 4,
-						spawnInterval: 1.7,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.8,
-					}),
-				]),
-			}),
-			// Level 43 — ship-family/Tetra pressure.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.7,
-					}),
-					Object.freeze({
-						type: "scout",
-						count: 5,
-						spawnInterval: 1.1,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.7,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.4,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.7,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 4,
-						spawnInterval: 1.4,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 2.7,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.4,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 4,
-						spawnInterval: 1.4,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 2.7,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.4,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.7,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 4,
-						spawnInterval: 1.7,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.7,
-					}),
-				]),
-			}),
-			// Level 44 — full roster, dense, right before Phoenix.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "scout",
-						count: 5,
-						spawnInterval: 1.1,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.4,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 3,
-						spawnInterval: 1.4,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 2.7,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 3,
-						spawnInterval: 1.4,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.6,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 3,
-						spawnInterval: 1.7,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.4,
-					}),
-					Object.freeze({
-						type: "drifter",
-						count: 2,
-						spawnInterval: 2.9,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 2.7,
-					}),
-					Object.freeze({
-						type: "sweeper",
-						count: 2,
-						spawnInterval: 2.9,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.6,
-					}),
-					Object.freeze({
-						type: "diver",
-						count: 2,
-						spawnInterval: 1.8,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.4,
-					}),
-					Object.freeze({
-						type: "weaver",
-						count: 2,
-						spawnInterval: 2.9,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.6,
-					}),
-					Object.freeze({
-						type: "bouncer",
-						count: 3,
-						spawnInterval: 1.7,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.6,
-					}),
-					Object.freeze({
-						type: "splitter",
-						count: 2,
-						spawnInterval: 2.4,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.6,
-					}),
-					Object.freeze({
-						type: "shielded",
-						count: 2,
-						spawnInterval: 2.7,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.6,
-					}),
-				]),
-			}),
-			// Level 45 — BOSS: Phoenix. Dead entry (see level 5's comment).
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "scout",
-						count: 4,
-						spawnInterval: 1.1,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.4,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 3,
-						spawnInterval: 1.7,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 3,
-						spawnInterval: 1.4,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.4,
-					}),
-					Object.freeze({
-						type: "spitter",
-						count: 3,
-						spawnInterval: 1.4,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.4,
-					}),
-					Object.freeze({
-						type: "bouncer",
-						count: 3,
-						spawnInterval: 1.7,
-					}),
-				]),
-			}),
-
-			// ---- Chapter 10 — Final Stand (boss: Electron, L50 — the
-			// campaign's final boss, matching Mission Mode's own L50) ----
-			// Level 46 — density resets one last time before the run to the
-			// finale.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "bouncer",
-						count: 4,
-						spawnInterval: 1.7,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.7,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "splitter",
-						count: 3,
-						spawnInterval: 2.4,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.7,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "shielded",
-						count: 3,
-						spawnInterval: 2.7,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.7,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 2.6,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.7,
-					}),
-					Object.freeze({
-						type: "scout",
-						count: 5,
-						spawnInterval: 1.0,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.7,
-					}),
-				]),
-			}),
-			// Level 47 — alien-heavy.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "drifter",
-						count: 2,
-						spawnInterval: 2.8,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.4,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.6,
-					}),
-					Object.freeze({
-						type: "sweeper",
-						count: 2,
-						spawnInterval: 2.8,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.6,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.6,
-					}),
-					Object.freeze({
-						type: "diver",
-						count: 3,
-						spawnInterval: 1.7,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.6,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.6,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.4,
-					}),
-					Object.freeze({
-						type: "weaver",
-						count: 3,
-						spawnInterval: 2.8,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 2.5,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.4,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 4,
-						spawnInterval: 1.6,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.6,
-					}),
-				]),
-			}),
-			// Level 48 — mechanical/Tetra heavy, the tankiest non-boss lineup
-			// in the whole 50-level campaign.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.3,
-					}),
-					Object.freeze({
-						type: "shielded",
-						count: 5,
-						spawnInterval: 2.4,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 2.4,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.6,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.3,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 2.4,
-					}),
-					Object.freeze({
-						type: "splitter",
-						count: 4,
-						spawnInterval: 2.3,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.6,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.3,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.6,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 2.4,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.6,
-					}),
-					Object.freeze({
-						type: "bouncer",
-						count: 4,
-						spawnInterval: 1.6,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.6,
-					}),
-					Object.freeze({
-						type: "scout",
-						count: 4,
-						spawnInterval: 1.0,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.6,
-					}),
-				]),
-			}),
-			// Level 49 — "Full Roster" — the entire roster at the campaign's
-			// highest density, one step short of the finale — the same
-			// "everything at once" beat "The Reckoning" (old level 30) used to
-			// carry.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "shielded",
-						count: 4,
-						spawnInterval: 2.2,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.5,
-					}),
-					Object.freeze({
-						type: "sweeper",
-						count: 2,
-						spawnInterval: 3.2,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.5,
-					}),
-					Object.freeze({
-						type: "scout",
-						count: 6,
-						spawnInterval: 1.0,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.5,
-					}),
-					Object.freeze({
-						type: "sniper",
-						count: 4,
-						spawnInterval: 1.6,
-					}),
-					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.5,
-					}),
-					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.2,
-					}),
-					Object.freeze({
-						type: "splitter",
-						count: 3,
-						spawnInterval: 2.3,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 2.3,
-					}),
-					Object.freeze({
-						type: "rocketeer",
-						count: 4,
+						count: 8,
 						spawnInterval: 1.3,
 					}),
 					Object.freeze({
-						type: "tetra",
-						count: 1,
-						spawnInterval: 2.2,
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2,
+					}),
+					Object.freeze({
+						type: "bouncer",
+						count: 4,
+						spawnInterval: 1.39,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.5,
+						spawnInterval: 1.3,
 					}),
 					Object.freeze({
-						type: "spitter",
-						count: 4,
+						type: "weaver",
+						count: 3,
+						spawnInterval: 3,
+					}),
+					Object.freeze({
+						type: "tetra",
+						count: 1,
+						spawnInterval: 1.91,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 2,
+						spawnInterval: 1.7,
+					}),
+					Object.freeze({
+						type: "replicator",
+						count: 2,
+						spawnInterval: 2,
+					}),
+					Object.freeze({
+						type: "drifter",
+						count: 2,
+						spawnInterval: 3.2,
+					}),
+					Object.freeze({
+						type: "reflector",
+						count: 1,
+						spawnInterval: 1.3,
+					}),
+				]),
+			}),
+			// Level 50 — {Scout, Replicator, Bouncer, Splitter, Amplifier, Drifter, Sweeper, Diver, Weaver,
+			// Reflector, Tetra, Sniper, Rocketeer, Spitter, Shielded}. 71 enemies across 17 groups. Boss level
+			// — this entry is unreachable fallback content (WaveManager intercepts boss levels first).
+			Object.freeze({
+				enemies: Object.freeze([
+					Object.freeze({
+						type: "scout",
+						count: 7,
 						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "replicator",
 						count: 1,
-						spawnInterval: 2.3,
+						spawnInterval: 2,
 					}),
 					Object.freeze({
 						type: "bouncer",
 						count: 3,
-						spawnInterval: 1.6,
+						spawnInterval: 1.39,
 					}),
 					Object.freeze({
-						type: "reflector",
-						count: 1,
-						spawnInterval: 1.5,
-					}),
-					Object.freeze({
-						type: "weaver",
+						type: "splitter",
 						count: 3,
-						spawnInterval: 3.0,
+						spawnInterval: 2,
 					}),
 					Object.freeze({
-						type: "tetra",
+						type: "amplifier",
 						count: 1,
-						spawnInterval: 2.2,
-					}),
-					Object.freeze({
-						type: "diver",
-						count: 2,
-						spawnInterval: 1.7,
-					}),
-					Object.freeze({
-						type: "replicator",
-						count: 1,
-						spawnInterval: 2.3,
+						spawnInterval: 3.31,
 					}),
 					Object.freeze({
 						type: "drifter",
-						count: 2,
-						spawnInterval: 3.2,
+						count: 1,
+						spawnInterval: 2.78,
+					}),
+					Object.freeze({
+						type: "sweeper",
+						count: 1,
+						spawnInterval: 2.78,
+					}),
+					Object.freeze({
+						type: "diver",
+						count: 1,
+						spawnInterval: 1.48,
+					}),
+					Object.freeze({
+						type: "weaver",
+						count: 1,
+						spawnInterval: 2.61,
 					}),
 					Object.freeze({
 						type: "reflector",
 						count: 1,
-						spawnInterval: 1.5,
-					}),
-				]),
-			}),
-			// Level 50 — BOSS: Electron, the campaign's final boss. Dead entry
-			// (see level 5's comment) — level 49 above is the last LIVE level;
-			// once level 50's boss falls, level 51 wraps back around to level
-			// 1's content (see the doc comment above `levels`), continuing to
-			// scale in difficulty via the normal per-level health/damage growth
-			// even as the enemy mix repeats.
-			Object.freeze({
-				enemies: Object.freeze([
-					Object.freeze({
-						type: "scout",
-						count: 4,
-						spawnInterval: 1.0,
+						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "tetra",
 						count: 1,
-						spawnInterval: 2.2,
+						spawnInterval: 1.91,
 					}),
 					Object.freeze({
 						type: "sniper",
-						count: 3,
-						spawnInterval: 1.6,
+						count: 5,
+						spawnInterval: 1.39,
 					}),
 					Object.freeze({
 						type: "rocketeer",
-						count: 3,
+						count: 5,
 						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "tetra",
 						count: 1,
-						spawnInterval: 2.2,
+						spawnInterval: 1.91,
 					}),
 					Object.freeze({
 						type: "spitter",
-						count: 3,
+						count: 5,
 						spawnInterval: 1.3,
 					}),
 					Object.freeze({
 						type: "tetra",
 						count: 1,
-						spawnInterval: 2.2,
+						spawnInterval: 1.91,
 					}),
 					Object.freeze({
 						type: "shielded",
-						count: 2,
-						spawnInterval: 2.2,
+						count: 3,
+						spawnInterval: 1.91,
 					}),
 				]),
 			}),
@@ -10074,8 +11917,8 @@ export const Config = Object.freeze({
 			name: "SCOUT PRIME", // boss health-bar label
 
 			size: 44, // vp — same authored hull proportions as Scout (Enemy.js's SCOUT_HULL_PTS), just 2x Scout's 22 (trimmed down again from 58 — still read as too large at that scale)
-			health: 450,
-			healthPerLevel: 60, // later boss encounters (level 35, 63, ...) scale up like every regular enemy's healthPerLevel
+			health: 530, // scaled ~1.17x — baseline (zero-Shop) fight now runs ~45s instead of ~38s, first of a deliberate escalating duration curve across the 10-boss roster (see healthPerLevel's own doc)
+			healthPerLevel: 70, // later boss encounters (level 35, 63, ...) scale up like every regular enemy's healthPerLevel — preserves this boss's original health:healthPerLevel ratio (~0.133) so the same compensation logic still applies, just scaled to the new target duration
 			color: "#ff3b3b", // same danger-red as Config.player.lowHealth/Config.gameOver — a boss reads as the threat, not another squad member
 			fillColor: "#200808",
 			lineWidth: 3,
@@ -10272,8 +12115,8 @@ export const Config = Object.freeze({
 			size: 55, // vp — outer spike-tip radius of the hull
 			spikeCount: 4, // symmetric points around the hull — matches `fireDirections` below, one spike per spiral arm
 			innerRadiusRatio: 0.45, // core-ring radius as a fraction of `size`
-			health: 400,
-			healthPerLevel: 55,
+			health: 655, // scaled ~1.63x — baseline fight now runs ~50s instead of ~31s, second step of the roster's escalating duration curve (see Boss #1's healthPerLevel doc)
+			healthPerLevel: 90, // ratio preserved (~0.137) from the original 400/55
 			color: "#BF5FFF", // electric violet — same accent Config.enemy.sniper already uses
 			fillColor: "#150826",
 			lineWidth: 3,
@@ -10413,8 +12256,21 @@ export const Config = Object.freeze({
 			name: "BOUNCER PRIMAL",
 			radius: 65, // vp — well above even Splitter's 40; the biggest hull of any Bouncer variant
 			sides: 6, // hexagon — same family silhouette as every Bouncer variant
-			health: 8400, // lowered ~30% from 12000 — fight was running too long
-			healthPerLevel: 1260, // lowered ~30% from 1800, matching the base health cut
+			// Lowered again, much further this time (~0.156x, from 8400 which was
+			// itself already "lowered ~30% from 12000 — fight was running too
+			// long"): at zero Shop upgrades the old value computed to a ~643s
+			// fight (~235s even at max Shop investment) — 20-30x longer than
+			// every other boss in the roster, because this boss bounces around
+			// the WHOLE arena rather than sitting in the player's fixed
+			// straight-up-only fire column like every ship-family boss, so its
+			// real effective hit-rate (and therefore real fight length) is far
+			// below the naive health/DPS math the other 9 bosses were
+			// recalibrated against. New value targets ~100s baseline (~37s at
+			// max Shop) — still deliberately the roster's single longest fight
+			// (this boss's own "giant, bounces everywhere, summons adds"
+			// identity earns that), just ~1.3-2x its neighbors instead of 20-30x.
+			health: 1305,
+			healthPerLevel: 195, // ratio preserved (~0.149) from the prior 8400/1260
 			color: "#FFB020", // same amber as the whole Bouncer/Splitter family — the giant-reskin lineage, same idea as Boss #1 reusing Scout's magenta
 			lineWidth: 3,
 			glowBlur: 10,
@@ -10557,12 +12413,12 @@ export const Config = Object.freeze({
 			fireMaxInterval: 4.0,
 			engageRangeX: 160,
 
-			health: 400, // the front segment's (the actual boss) own health — nudged up from 350 for a bit more toughness
-			healthPerLevel: 50,
+			health: 845, // the front segment's (the actual boss) own health — scaled ~2.11x from 400 (baseline fight now ~55s instead of ~26s, continuing the roster's escalating duration curve — see Boss #1's healthPerLevel doc)
+			healthPerLevel: 105, // ratio preserved (~0.124) from the original 400/50
 
 			segment: Object.freeze({
-				health: 9, // a regular Sweeper's own is 3 (+1/level) — noticeably tankier per "a more tanky one each"; nudged up from 8
-				healthPerLevel: 1.2,
+				health: 19, // a regular Sweeper's own is 3 (+1/level) — noticeably tankier per "a more tanky one each"; scaled by the same ~2.11x as the head's own (Boss #4's `health` above) so the body-clearing phase stays proportionally the same share of the now-longer fight, instead of becoming a comparatively trivial chip-damage phase in front of a much longer head fight
+				healthPerLevel: 2.5,
 				points: 20,
 				gold: 1,
 				sparksPerEmit: 6, // small — many can die in close succession
@@ -10656,8 +12512,8 @@ export const Config = Object.freeze({
 		tetra: Object.freeze({
 			name: "TETRA",
 			size: 34, // vp — half-extent of the square hull (see TETRA_HULL_PTS) — shrunk from this boss's original 50
-			health: 480,
-			healthPerLevel: 62,
+			health: 920, // scaled ~1.92x — baseline fight now runs ~60s instead of ~31s, continuing the roster's escalating duration curve (see Boss #1's healthPerLevel doc)
+			healthPerLevel: 120, // ratio preserved (~0.130) from the original 480/62
 			color: "#3DA5FF", // electric blue — distinct from every other boss (red/violet/amber/green) and from the player's own cyan
 			fillColor: "#081428",
 			lineWidth: 3,
@@ -10838,8 +12694,8 @@ export const Config = Object.freeze({
 		nova: Object.freeze({
 			name: "NOVA",
 			size: 44, // vp — pentagon hull radius
-			health: 500,
-			healthPerLevel: 65,
+			health: 1010, // scaled ~2.02x — baseline fight now runs ~65s instead of ~32s, continuing the roster's escalating duration curve (see Boss #1's healthPerLevel doc)
+			healthPerLevel: 130, // ratio preserved (~0.129) from the original 500/65
 			color: "#FFD23D", // warm gold — distinct from every other boss (red/violet/amber/green/blue) and evocative of a burst of light
 			fillColor: "#241a00",
 			lineWidth: 3,
@@ -11002,8 +12858,8 @@ export const Config = Object.freeze({
 		pulsor: Object.freeze({
 			name: "PULSOR",
 			size: 46, // vp — hull circle radius
-			health: 520,
-			healthPerLevel: 68,
+			health: 1100, // scaled ~2.11x — baseline fight now runs ~70s instead of ~33s, continuing the roster's escalating duration curve (see Boss #1's healthPerLevel doc)
+			healthPerLevel: 145, // ratio preserved (~0.132) from the original 520/68
 			color: "#C6FF3D", // acid chartreuse — the one hue gap (yellow-green) left in the boss roster (red/crimson/orange/amber/gold/green/blue/cyan/violet all taken), and reads as sickly/toxic rather than a warm "energy" color
 			fillColor: "#141f08",
 			lineWidth: 3,
@@ -11164,8 +13020,8 @@ export const Config = Object.freeze({
 			// apothem (center-to-edge-midpoint, used as the fire-origin radius
 			// for the 3-sided volley) from this as size*cos(60°).
 			size: 60,
-			health: 540,
-			healthPerLevel: 70,
+			health: 1200, // scaled ~2.22x — baseline fight now runs ~75s instead of ~34s, continuing the roster's escalating duration curve (see Boss #1's healthPerLevel doc)
+			healthPerLevel: 155, // ratio preserved (~0.129) from the original 540/70
 			color: "#FF2E9C", // electric magenta — the one hue gap (pink) left in the boss roster (red/crimson/orange/amber/gold/chartreuse/green/blue/cyan/violet all taken); redesigned off the old hazard-orange to read as a fresh, more aggressive threat
 			fillColor: "#2a0018",
 			lineWidth: 3,
@@ -11339,8 +13195,8 @@ export const Config = Object.freeze({
 			name: "PHOENIX",
 
 			size: 40, // vp — hull half-reach; wingtips/tail tips extend to ~size, see PHOENIX_HULL_PTS (trimmed down from 52 — read as too large at that scale)
-			health: 560,
-			healthPerLevel: 70,
+			health: 1330, // scaled ~2.37x — baseline fight now runs ~80s instead of ~34s, continuing the roster's escalating duration curve (see Boss #1's healthPerLevel doc)
+			healthPerLevel: 165, // ratio preserved (~0.125) from the original 560/70
 			color: "#E8382F", // crimson/vermillion — distinct two-tone pairing (see engineCoreColor/flameColor below) from every existing flat-hue boss
 			fillColor: "#2a0509",
 			lineWidth: 3,
@@ -11634,8 +13490,8 @@ export const Config = Object.freeze({
 
 			size: 46, // vp — outer spike-tip radius (see ELECTRON_HULL_PTS)
 			innerRadiusRatio: 0.34, // core-ring radius as a fraction of `size` — tighter than Spiral's 0.45 for a sharper spike read
-			health: 600,
-			healthPerLevel: 75,
+			health: 1505, // scaled ~2.51x — baseline fight now runs ~90s instead of ~36s, the roster's final and longest ship-family boss (Bouncer Primal's own 100s "marathon" spike stays the single longest fight overall — see its own healthPerLevel doc)
+			healthPerLevel: 190, // ratio preserved (~0.126) from the original 600/75
 			color: "#22E8FF", // electric cyan — distinct from every other boss color (red/violet/amber/green/blue/gold/coral/orange/crimson) and reads as raw current, not Tetra's cooler "electric blue" laser hue
 			fillColor: "#03181f",
 			lineWidth: 3,
@@ -11977,8 +13833,12 @@ export const Config = Object.freeze({
 		innerInset: 10, // inner echo arc is this many px shallower than the main arc
 		strutCount: 5, // upward structural tick marks along the arc
 		strutDepth: 14, // virtual px — how far each strut extends toward screen center
-		// Permanent health readout rendered inside the dome at the peak
-		healthLabelFont: '400 9px "Audiowide", "Courier New", monospace',
+		// Permanent health readout rendered inside the dome at the peak.
+		// Bumped from 9px (and its 0.5-alpha callers bumped to 0.7 — see
+		// Barrier.js's SHIELD/PWR/LVL labels) to match hud.labelFont's own
+		// prior fix — was the smallest, lowest-contrast text in the game
+		// (~4.1:1 composited, under WCAG AA's 4.5:1 floor for normal text).
+		healthLabelFont: '400 12px "Audiowide", "Courier New", monospace',
 		healthValueFont: '400 14px "Audiowide", "Courier New", monospace',
 		healthColor: "#4DEFFF",
 		healthGlowBlur: 3, // kept low — small radius means cheap shadow pass
@@ -12243,6 +14103,8 @@ export const Config = Object.freeze({
 			x: 500,
 			y: 100,
 			radius: 25, // bumped from 18 to match Config.codex.button's radius — the established accessible-touch-target baseline this game already uses for the mute/codex/pause row
+			// Padded tap target, same reasoning as Config.settings.button.hitRadius.
+			hitRadius: 32,
 			color: "#4DEFFF",
 			lineWidth: 2,
 			glowBlur: 7,
@@ -12293,7 +14155,10 @@ export const Config = Object.freeze({
 		costFont: '400 13px "Audiowide", "Courier New", monospace',
 		costOffsetY: 28, // vp from the card's center
 		buyAffordableColor: "#4DEFFF",
-		buyUnaffordableColor: "#6b7899", // dim — reads as "disabled," same intent as a grayed-out control
+		// Brightened from the plain #6b7899 (~4.6:1, under WCAG AA's 4.5:1
+		// floor) to the same #8894b8 (~6.7:1) fix already applied elsewhere
+		// in this file — see missionSelect.lockedColor's own doc.
+		buyUnaffordableColor: "#8894b8",
 		buyMaxedColor: "#4DFF8A", // same soft green as Config.powerUps.health — "fully upgraded" reads the same as "restored"
 		maxedText: "MAX",
 
@@ -12333,6 +14198,8 @@ export const Config = Object.freeze({
 			x: 270,
 			y: 48,
 			radius: 25, // virtual px — the empty top-center gap between the HUD's score/gold panels
+			// Padded tap target, same reasoning as Config.settings.button.hitRadius.
+			hitRadius: 32,
 			color: "#4DEFFF",
 			lineWidth: 2,
 			glowBlur: 7,
@@ -12626,6 +14493,8 @@ export const Config = Object.freeze({
 			x: 206,
 			y: 48,
 			radius: 25,
+			// Padded tap target, same reasoning as Config.settings.button.hitRadius.
+			hitRadius: 32,
 			color: "#4DEFFF",
 			lineWidth: 2,
 			glowBlur: 7,
@@ -12640,6 +14509,8 @@ export const Config = Object.freeze({
 			x: 334,
 			y: 48,
 			radius: 25,
+			// Padded tap target, same reasoning as Config.settings.button.hitRadius.
+			hitRadius: 32,
 			color: "#4DEFFF",
 			lineWidth: 2,
 			glowBlur: 7,
@@ -12665,14 +14536,15 @@ export const Config = Object.freeze({
 	 * PrologueScene's title beat ONLY (see that scene's class doc for why
 	 * settings deliberately isn't reachable mid-run, unlike mute/pause).
 	 * Same "one button toggles open/closed" shape as `codex` above, same
-	 * "dimmed background is inert" convention as `shop`. Five rows, each
+	 * "dimmed background is inert" convention as `shop`. Six rows, each
 	 * built from `overlay.contentStartY + i * overlay.rowSpacing`:
-	 * VOLUME/SENSITIVITY (sliders — no slider primitive exists on Renderer,
-	 * so each is a `fillStrokePaths` rect track+fill plus a `fillEllipse`
-	 * knob), HAPTICS/COLORBLIND (toggle switches), TEXT SIZE (a 3-way
-	 * segmented control). See core/Settings.js for the persisted values
-	 * these all read/write, and core/AudioSettings.js for volume
-	 * specifically (grouped with mute there, not here).
+	 * MUSIC/SFX/SENSITIVITY (sliders — no slider primitive exists on
+	 * Renderer, so each is a `fillStrokePaths` rect track+fill plus a
+	 * `fillEllipse` knob; MUSIC and SFX are independent levels so one can be
+	 * ducked without the other), HAPTICS/COLORBLIND (toggle switches), TEXT
+	 * SIZE (a 3-way segmented control). See core/Settings.js for the
+	 * persisted values these all read/write, and core/AudioSettings.js for
+	 * the two volume levels specifically (grouped with mute there, not here).
 	 */
 	settings: Object.freeze({
 		button: Object.freeze({

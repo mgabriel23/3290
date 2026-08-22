@@ -52,9 +52,14 @@ export class PlaybackControls {
     this._paused = false;
   }
 
+  /**
+   * Hit-tests against `hitRadius` (bigger than the drawn `radius`) rather
+   * than the visible circle itself — same mobile accessibility reasoning as
+   * SettingsPanel.isInsideButton's own doc.
+   */
   _insideCircle(x, y, cfg) {
     const dx = x - cfg.x, dy = y - cfg.y;
-    return dx * dx + dy * dy <= cfg.radius * cfg.radius;
+    return dx * dx + dy * dy <= cfg.hitRadius * cfg.hitRadius;
   }
 
   render(renderer) {
