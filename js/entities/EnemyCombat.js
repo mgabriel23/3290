@@ -26,6 +26,7 @@ import { Config } from '../core/Config.js';
  */
 export function applyHit(enemy, damage = 1, flashDuration = Config.enemy.hitFlashDuration) {
   if (enemy._dying) return false; // already in death animation — ignore further hits
+  if (enemy._entryInvincible) return false; // still on its entry glide — see initEntryInvincibility
   enemy._hitFlash = flashDuration;
   enemy._health -= damage;
   if (enemy._health <= 0) {
@@ -103,6 +104,33 @@ export function buffMult(enemy, kind) {
 /** Instant heal, capped at the enemy's own `_maxHealth` (set at construction) — used by the 'heal' pulse kind. */
 export function applyHeal(enemy, amount) {
   enemy._health = Math.min(enemy._maxHealth, enemy._health + amount);
+}
+
+/**
+ * Brief spawn-time damage immunity — see Config.enemy.entryInvincibleDuration
+ * and `applyHit`'s own check. Call once in a class's constructor
+ * (Enemy/SniperEnemy/TetraEnemy — the standard-roster types whose auto-fire
+ * exposure this protects against), tick it every `update(dt)` via
+ * `tickEntryInvincibility` (a safety cap in case entry runs long), and clear
+ * it explicitly via `endEntryInvincibility` at whatever state transition
+ * marks "reached its first destination" (entry glide's arrival, or Tetra's
+ * first 'moving' leg).
+ */
+export function initEntryInvincibility(enemy) {
+  enemy._entryInvincible = true;
+  enemy._entryInvincibleTimer = Config.enemy.entryInvincibleDuration;
+}
+
+/** Call once per frame from `update(dt)` — expires the safety-cap timer. */
+export function tickEntryInvincibility(enemy, dt) {
+  if (!enemy._entryInvincible) return;
+  enemy._entryInvincibleTimer -= dt;
+  if (enemy._entryInvincibleTimer <= 0) enemy._entryInvincible = false;
+}
+
+/** Ends entry invincibility immediately, regardless of the timer. */
+export function endEntryInvincibility(enemy) {
+  enemy._entryInvincible = false;
 }
 
 /**

@@ -41,11 +41,14 @@
  *
  * Hit/death-flash rendering reuse the same shared EnemyCombat.js functions
  * every other boss/enemy class uses — see that file's header for why those
- * are plain functions rather than a base class.
+ * are plain functions rather than a base class. Also opts into entry
+ * invincibility (see Enemy.js's own class doc) — undamageable until its
+ * FIRST 'moving' leg arrives at a target and `_beginFiring` runs, same as
+ * every later relocation, just without needing a separate one-time state.
  */
 import { Config } from '../core/Config.js';
 import { easeOutCubic } from '../core/animation.js';
-import { applyHit, tickDeathState, setState } from './EnemyCombat.js';
+import { applyHit, tickDeathState, setState, initEntryInvincibility, tickEntryInvincibility, endEntryInvincibility } from './EnemyCombat.js';
 
 /** Local (unrotated) [x, y] points of the round body — a regular `bodySides`-gon at `radius`, smooth enough at this scale to read as a circle rather than a visible polygon. */
 function buildBodyPts() {
@@ -102,6 +105,7 @@ export class TetraEnemy {
     this._state    = 'moving';
     this._stateAge = 0;
     this._recoverTimer = 0;
+    initEntryInvincibility(this); // see EnemyCombat.js's own doc
 
     // Pre-allocated world-space geometry — body polygon + `cannon.count`
     // barrels, all mutated in place each render and drawn together in ONE
@@ -130,6 +134,7 @@ export class TetraEnemy {
     const cfg = this._cfg;
     this._stateAge += dt;
     if (tickDeathState(this, dt)) return;
+    tickEntryInvincibility(this, dt);
 
     this._angle += cfg.spinSpeed * dt; // continuous tumble — every state, see class doc
 
@@ -158,6 +163,7 @@ export class TetraEnemy {
   _beginFiring(fireSeed) {
     this.x = this._targetX;
     this.y = this._targetY;
+    endEntryInvincibility(this); // reached its first destination — no-op on every later arrival, already cleared by then
     this._fireAllCannons(fireSeed);
     this._recoverTimer = this._cfg.recoverDuration;
     setState(this, 'firing');
@@ -204,6 +210,17 @@ export class TetraEnemy {
       this._transformPath(this._cannonPaths[k], TETRA_ENEMY_CANNON_PTS[k], c, s);
     }
 
+    // Entry invincibility (see EnemyCombat.initEntryInvincibility/Enemy.js's
+    // class doc) blinks the hull instead of rendering it steady, so a
+    // bullet that lands with no effect doesn't read as broken — same
+    // breathing-alpha formula as the batched ship types' own blink
+    // (Config.enemy.entryInvincibleBlink*), just driven by this instance's
+    // own `_stateAge` rather than a shared clock, since Tetra renders
+    // itself individually rather than through WaveManager's hull batching.
+    const alpha = this._entryInvincible
+      ? 1 - Config.enemy.entryInvincibleBlinkDepth * (0.5 + 0.5 * Math.sin(this._stateAge * Config.enemy.entryInvincibleBlinkSpeed))
+      : 1;
+
     renderer.fillStrokePaths(this._hullArr, {
       fillColor:   flash ? '#ffffff' : cfg.fillColor,
       strokeColor: flash ? '#ffffff' : cfg.color,
@@ -211,6 +228,7 @@ export class TetraEnemy {
       glowBlur:    flash ? cfg.hitGlowBlur : cfg.glowBlur,
       glowColor:   flash ? '#ffffff' : cfg.color,
       singleStroke: true,
+      alpha,
     });
 
     this._renderCore(renderer);

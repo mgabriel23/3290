@@ -32,13 +32,15 @@
  * bullet actually starts accelerating, the ship is free to turn again — see
  * update()'s angle-tracking block.
  *
- * Entry-glide, hit/death-flash, and engine flame/core rendering are shared
- * with Enemy.js via EnemyCombat.js — see that file's header for why.
+ * Entry-glide, hit/death-flash, entry-invincibility, and engine flame/core
+ * rendering are shared with Enemy.js via EnemyCombat.js — see that file's
+ * header for why, and Enemy.js's own class doc for what entry invincibility
+ * protects against.
  */
 import { Config } from '../core/Config.js';
 import { rayRectExit } from '../core/vectorMath.js';
 import { SCOUT_HULL_PTS, SCOUT_S } from './Enemy.js';
-import { applyHit, tickDeathState, setState, stepEntryGlide, renderEngineFlame, renderEngineCore, renderHull, initBuffState, tickBuff, buffMult } from './EnemyCombat.js';
+import { applyHit, tickDeathState, setState, stepEntryGlide, renderEngineFlame, renderEngineCore, renderHull, initBuffState, tickBuff, buffMult, initEntryInvincibility, tickEntryInvincibility, endEntryInvincibility } from './EnemyCombat.js';
 
 const S = SCOUT_S; // shared with Scout — both hulls use the same 22vp base size
 
@@ -84,6 +86,7 @@ export class SniperEnemy {
 
     this._state    = 'entering';
     this._stateAge = 0;
+    initEntryInvincibility(this); // see EnemyCombat.js's own doc
 
     // ── Locked target — the player's position at the instant 'charging' ends ──
     this._targetX = 0;
@@ -118,17 +121,22 @@ export class SniperEnemy {
     this._enginePhase += dt * 9;
     if (tickDeathState(this, dt)) return;
     tickBuff(this, dt);
+    tickEntryInvincibility(this, dt);
     // Fire-rate buff: divides the charge/lock/recover duration thresholds
     // below rather than scaling `_stateAge` itself, so a buffed Sniper's
     // whole charge-fire-recover cycle speeds up uniformly.
     const fr = buffMult(this, 'fireRate');
 
     // ── Angle tracking ───────────────────────────────────────────────────────
-    // Charging/entering: nose points away from player (same as Scout).
-    // Locked: angle frozen at whatever it was — no tracking, no sweep. The
-    // bullet fires from the nose toward _targetX/Y directly, so its
-    // direction is independent of the ship's visual orientation. Recovering:
-    // slowly turns back to face away from the player again, so the post-fire
+    // Entering: frozen at the constructor default (0, nose up) — see
+    // `_entryInvincible` check below, same reasoning as Enemy.js's own
+    // angle-tracking guard (swiveling to track the player before it's even
+    // arrived reads as erratic, especially if they're moving fast).
+    // Charging: nose points away from player (same as Scout). Locked: angle
+    // frozen at whatever it was — no tracking, no sweep. The bullet fires
+    // from the nose toward _targetX/Y directly, so its direction is
+    // independent of the ship's visual orientation. Recovering: slowly turns
+    // back to face away from the player again, so the post-fire
     // reorientation reads as a deliberate motion, not an instant snap.
     // While _angleFreezeRemaining is still counting down, the just-fired
     // shot is still crawling at its slow startSpeed, so ALL tracking/turning
@@ -137,6 +145,8 @@ export class SniperEnemy {
     // resumes normally.
     if (this._angleFreezeRemaining > 0) {
       this._angleFreezeRemaining = Math.max(0, this._angleFreezeRemaining - dt);
+    } else if (this._entryInvincible) {
+      // still gliding in — angle stays put, see doc above
     } else if (this._state === 'recovering') {
       const dx          = playerX - this.x;
       const dy          = playerY - this.y;
@@ -162,6 +172,7 @@ export class SniperEnemy {
     // ── State machine ────────────────────────────────────────────────────────
     if (this._state === 'entering') {
       stepEntryGlide(this, cfg, dt, 'charging');
+      if (this._state !== 'entering') endEntryInvincibility(this); // reached its first rest point
 
     } else if (this._state === 'charging') {
       if (this._stateAge >= cfg.chargeWarmup / fr) {
