@@ -32,15 +32,15 @@
  * bullet actually starts accelerating, the ship is free to turn again — see
  * update()'s angle-tracking block.
  *
- * Entry-glide, hit/death-flash, entry-invincibility, and engine flame/core
+ * Entry-glide, hit/death-flash, entry-invulnerability, and engine flame/core
  * rendering are shared with Enemy.js via EnemyCombat.js — see that file's
- * header for why, and Enemy.js's own class doc for what entry invincibility
+ * header for why, and Enemy.js's own class doc for what entry invulnerability
  * protects against.
  */
 import { Config } from '../core/Config.js';
 import { rayRectExit } from '../core/vectorMath.js';
 import { SCOUT_HULL_PTS, SCOUT_S } from './Enemy.js';
-import { applyHit, tickDeathState, setState, stepEntryGlide, renderEngineFlame, renderEngineCore, renderHull, initBuffState, tickBuff, buffMult, initEntryInvincibility, tickEntryInvincibility, endEntryInvincibility } from './EnemyCombat.js';
+import { applyHit, tickDeathState, setState, stepEntryGlide, renderEngineFlame, renderEngineCore, renderHull, initBuffState, tickBuff, buffMult, initEntryInvulnerability, tickEntryInvulnerability, endEntryInvulnerability } from './EnemyCombat.js';
 
 const S = SCOUT_S; // shared with Scout — both hulls use the same 22vp base size
 
@@ -86,7 +86,7 @@ export class SniperEnemy {
 
     this._state    = 'entering';
     this._stateAge = 0;
-    initEntryInvincibility(this); // see EnemyCombat.js's own doc
+    initEntryInvulnerability(this); // see EnemyCombat.js's own doc
 
     // ── Locked target — the player's position at the instant 'charging' ends ──
     this._targetX = 0;
@@ -121,7 +121,7 @@ export class SniperEnemy {
     this._enginePhase += dt * 9;
     if (tickDeathState(this, dt)) return;
     tickBuff(this, dt);
-    tickEntryInvincibility(this, dt);
+    tickEntryInvulnerability(this, dt);
     // Fire-rate buff: divides the charge/lock/recover duration thresholds
     // below rather than scaling `_stateAge` itself, so a buffed Sniper's
     // whole charge-fire-recover cycle speeds up uniformly.
@@ -129,7 +129,7 @@ export class SniperEnemy {
 
     // ── Angle tracking ───────────────────────────────────────────────────────
     // Entering: frozen at the constructor default (0, nose up) — see
-    // `_entryInvincible` check below, same reasoning as Enemy.js's own
+    // `_entryInvulnerable` check below, same reasoning as Enemy.js's own
     // angle-tracking guard (swiveling to track the player before it's even
     // arrived reads as erratic, especially if they're moving fast).
     // Charging: nose points away from player (same as Scout). Locked: angle
@@ -145,7 +145,7 @@ export class SniperEnemy {
     // resumes normally.
     if (this._angleFreezeRemaining > 0) {
       this._angleFreezeRemaining = Math.max(0, this._angleFreezeRemaining - dt);
-    } else if (this._entryInvincible) {
+    } else if (this._entryInvulnerable) {
       // still gliding in — angle stays put, see doc above
     } else if (this._state === 'recovering') {
       const dx          = playerX - this.x;
@@ -172,7 +172,7 @@ export class SniperEnemy {
     // ── State machine ────────────────────────────────────────────────────────
     if (this._state === 'entering') {
       stepEntryGlide(this, cfg, dt, 'charging');
-      if (this._state !== 'entering') endEntryInvincibility(this); // reached its first rest point
+      if (this._state !== 'entering') endEntryInvulnerability(this); // reached its first rest point
 
     } else if (this._state === 'charging') {
       if (this._stateAge >= cfg.chargeWarmup / fr) {

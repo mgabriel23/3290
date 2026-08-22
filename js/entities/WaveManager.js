@@ -3,15 +3,15 @@
  * Orchestrates spawning, separation, and owns all active entities for
  * one level's wave (enemies of any type, their projectiles, explosions).
  *
- * Hull rendering is batched by (type × flash/entry-invincible) into at most
+ * Hull rendering is batched by (type × flash/entry-invulnerable) into at most
  * 11 fillStrokePaths calls per frame — 11 GPU shadow passes regardless of
  * enemy count:
  *   scout-normal | rocketeer-normal | sniper-normal | spitter-normal | replicator-normal | flash (white, shared)
- *   scout-invincible | rocketeer-invincible | sniper-invincible | spitter-invincible | replicator-invincible
- * The invincible variants render a freshly-spawned enemy still on its entry
- * glide (see EnemyCombat.initEntryInvincibility/Config.enemy.
- * entryInvincibleDuration) in its normal per-type color but alpha-blinking
- * (Config.enemy.entryInvincibleBlink*) instead of steady — see
+ *   scout-invulnerable | rocketeer-invulnerable | sniper-invulnerable | spitter-invulnerable | replicator-invulnerable
+ * The invulnerable variants render a freshly-spawned enemy still on its entry
+ * glide (see EnemyCombat.initEntryInvulnerability/Config.enemy.
+ * entryInvulnerableDuration) in its normal per-type color but alpha-blinking
+ * (Config.enemy.entryInvulnerableBlink*) instead of steady — see
  * _drawHullBatches. Mutually exclusive with flash: a hit during that window
  * never sets `_hitFlash` (applyHit returns before reaching it).
  *
@@ -251,17 +251,17 @@ const _sniperNormalHulls     = _mkPool();
 const _spitterNormalHulls    = _mkPool();
 const _replicatorNormalHulls = _mkPool();
 const _flashHulls            = _mkPool();
-// Entry-invincible variants of the five pools above — a freshly-spawned
+// Entry-invulnerable variants of the five pools above — a freshly-spawned
 // enemy still gliding in renders here instead, blinking (see
-// Config.enemy.entryInvincibleBlink*) rather than in its steady normal
+// Config.enemy.entryInvulnerableBlink*) rather than in its steady normal
 // color, so a bullet that lands on it with zero visible effect doesn't read
 // as broken. Mutually exclusive with the flash bucket — see applyHit's own
 // doc for why a hit during this window never sets `_hitFlash`.
-const _scoutInvincibleHulls      = _mkPool();
-const _rocketeerInvincibleHulls  = _mkPool();
-const _sniperInvincibleHulls     = _mkPool();
-const _spitterInvincibleHulls    = _mkPool();
-const _replicatorInvincibleHulls = _mkPool();
+const _scoutInvulnerableHulls      = _mkPool();
+const _rocketeerInvulnerableHulls  = _mkPool();
+const _sniperInvulnerableHulls     = _mkPool();
+const _spitterInvulnerableHulls    = _mkPool();
+const _replicatorInvulnerableHulls = _mkPool();
 
 // Pre-allocated boss-health-bar rectangles (track + fill), mutated in place
 // every frame by renderBossHealthBar instead of building fresh nested arrays
@@ -382,7 +382,7 @@ export class WaveManager {
     // it tests directly (enemy bullets, sniper bullets, bouncer contact).
     this._pendingPlayerDamage = 0;
 
-    this._age = 0; // seconds since this WaveManager was built — drives the entry-invincible hull blink, see _drawHullBatches
+    this._age = 0; // seconds since this WaveManager was built — drives the entry-invulnerable hull blink, see _drawHullBatches
     this._enemies = [];
     this._boss    = null; // set by _spawnNext on a boss level — see renderBossHealthBar
     this._groupWarning = null; // pending tentacle-family formation entry marker — see _buildGroupWarning
@@ -1099,7 +1099,7 @@ export class WaveManager {
   /** Walks live enemies, world-transforms each batchable one's hull into its (type × flash) pool, and returns how many landed in each pool. */
   _assignHullBatches() {
     let scoutNormalCount = 0, rocketeerNormalCount = 0, sniperNormalCount = 0, spitterNormalCount = 0, replicatorNormalCount = 0, flashCount = 0;
-    let scoutInvincibleCount = 0, rocketeerInvincibleCount = 0, sniperInvincibleCount = 0, spitterInvincibleCount = 0, replicatorInvincibleCount = 0;
+    let scoutInvulnerableCount = 0, rocketeerInvulnerableCount = 0, sniperInvulnerableCount = 0, spitterInvulnerableCount = 0, replicatorInvulnerableCount = 0;
     let drifterNormalCount = 0, drifterFlashCount = 0, sweeperNormalCount = 0, sweeperFlashCount = 0,
         diverNormalCount = 0, diverFlashCount = 0, weaverNormalCount = 0, weaverFlashCount = 0;
 
@@ -1136,17 +1136,17 @@ export class WaveManager {
       }
       const isFlash = e._hitFlash > 0;
       let pool, idx;
-      if (e._entryInvincible) {
+      if (e._entryInvulnerable) {
         if (e.type === 'rocketeer') {
-          pool = _rocketeerInvincibleHulls;  idx = rocketeerInvincibleCount++;
+          pool = _rocketeerInvulnerableHulls;  idx = rocketeerInvulnerableCount++;
         } else if (e.type === 'sniper') {
-          pool = _sniperInvincibleHulls;     idx = sniperInvincibleCount++;
+          pool = _sniperInvulnerableHulls;     idx = sniperInvulnerableCount++;
         } else if (e.type === 'spitter') {
-          pool = _spitterInvincibleHulls;    idx = spitterInvincibleCount++;
+          pool = _spitterInvulnerableHulls;    idx = spitterInvulnerableCount++;
         } else if (e.type === 'replicator') {
-          pool = _replicatorInvincibleHulls; idx = replicatorInvincibleCount++;
+          pool = _replicatorInvulnerableHulls; idx = replicatorInvulnerableCount++;
         } else {
-          pool = _scoutInvincibleHulls;      idx = scoutInvincibleCount++;
+          pool = _scoutInvulnerableHulls;      idx = scoutInvulnerableCount++;
         }
       } else if (isFlash) {
         pool = _flashHulls;            idx = flashCount++;
@@ -1181,7 +1181,7 @@ export class WaveManager {
 
     return {
       scoutNormalCount, rocketeerNormalCount, sniperNormalCount, spitterNormalCount, replicatorNormalCount, flashCount,
-      scoutInvincibleCount, rocketeerInvincibleCount, sniperInvincibleCount, spitterInvincibleCount, replicatorInvincibleCount,
+      scoutInvulnerableCount, rocketeerInvulnerableCount, sniperInvulnerableCount, spitterInvulnerableCount, replicatorInvulnerableCount,
       drifterNormalCount, drifterFlashCount, sweeperNormalCount, sweeperFlashCount,
       diverNormalCount, diverFlashCount, weaverNormalCount, weaverFlashCount,
     };
@@ -1191,7 +1191,7 @@ export class WaveManager {
   _drawHullBatches(renderer, counts) {
     const {
       scoutNormalCount, rocketeerNormalCount, sniperNormalCount, spitterNormalCount, replicatorNormalCount, flashCount,
-      scoutInvincibleCount, rocketeerInvincibleCount, sniperInvincibleCount, spitterInvincibleCount, replicatorInvincibleCount,
+      scoutInvulnerableCount, rocketeerInvulnerableCount, sniperInvulnerableCount, spitterInvulnerableCount, replicatorInvulnerableCount,
       drifterNormalCount, drifterFlashCount, sweeperNormalCount, sweeperFlashCount,
       diverNormalCount, diverFlashCount, weaverNormalCount, weaverFlashCount,
     } = counts;
@@ -1232,28 +1232,28 @@ export class WaveManager {
       glowColor: '#ffffff', singleStroke: true,
     }, flashCount);
 
-    // Entry-invincible variants — same per-type look as the normal draws
-    // above, just alpha-blinking (see Config.enemy.entryInvincibleBlink*'s
+    // Entry-invulnerable variants — same per-type look as the normal draws
+    // above, just alpha-blinking (see Config.enemy.entryInvulnerableBlink*'s
     // own doc) so a bullet landing on one with no effect doesn't read as
     // broken. One shared alpha this frame — the batch can't vary alpha
     // per-instance within a single fillStrokePaths call — computed once here
     // rather than per type.
-    const invBlinkAlpha = 1 - Config.enemy.entryInvincibleBlinkDepth
-      * (0.5 + 0.5 * Math.sin(this._age * Config.enemy.entryInvincibleBlinkSpeed));
-    const invincibleGroups = [
-      { cfg: sCfg,  pool: _scoutInvincibleHulls,      count: scoutInvincibleCount },
-      { cfg: rCfg,  pool: _rocketeerInvincibleHulls,  count: rocketeerInvincibleCount },
-      { cfg: snCfg, pool: _sniperInvincibleHulls,     count: sniperInvincibleCount },
-      { cfg: spCfg, pool: _spitterInvincibleHulls,    count: spitterInvincibleCount },
-      { cfg: rpCfg, pool: _replicatorInvincibleHulls, count: replicatorInvincibleCount },
+    const invulnBlinkAlpha = 1 - Config.enemy.entryInvulnerableBlinkDepth
+      * (0.5 + 0.5 * Math.sin(this._age * Config.enemy.entryInvulnerableBlinkSpeed));
+    const invulnerableGroups = [
+      { cfg: sCfg,  pool: _scoutInvulnerableHulls,      count: scoutInvulnerableCount },
+      { cfg: rCfg,  pool: _rocketeerInvulnerableHulls,  count: rocketeerInvulnerableCount },
+      { cfg: snCfg, pool: _sniperInvulnerableHulls,     count: sniperInvulnerableCount },
+      { cfg: spCfg, pool: _spitterInvulnerableHulls,    count: spitterInvulnerableCount },
+      { cfg: rpCfg, pool: _replicatorInvulnerableHulls, count: replicatorInvulnerableCount },
     ];
-    for (const g of invincibleGroups) {
+    for (const g of invulnerableGroups) {
       if (g.count === 0) continue;
       renderer.fillStrokePaths(g.pool, {
         fillColor: g.cfg.fillColor, strokeColor: g.cfg.color,
         lineWidth:  g.cfg.lineWidth, glowBlur:   g.cfg.glowBlur,
         glowColor:  g.cfg.color,    singleStroke: true,
-        alpha: invBlinkAlpha,
+        alpha: invulnBlinkAlpha,
       }, g.count);
     }
 

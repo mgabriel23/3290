@@ -29,11 +29,11 @@
  * doesn't camp forever.
  * The ship continuously rotates to keep its NOSE pointing AWAY from
  * the player (tail toward player) — giving a "looking upward" silhouette
- * even while tracking — EXCEPT while entry-invincible (see below), when
+ * even while tracking — EXCEPT while entry-invulnerable (see below), when
  * `_angle` just holds its constructor default (nose up) instead: swiveling
  * to track the player before the ship has even arrived reads as erratic,
  * especially if they're moving fast. One player bullet kills it (once past
- * its brief entry-invincibility window — see below); a particle burst from
+ * its brief entry-invulnerability window — see below); a particle burst from
  * WaveManager provides the death visual.
  *
  * Separation: WaveManager checks pairwise distances each frame and nudges
@@ -44,11 +44,11 @@
  * alone isn't enough here, since 'repositioning' recomputes x/y from the
  * target every frame and would just erase a push next frame otherwise.
  *
- * Hit/death-flash/entry-glide/entry-invincibility/engine rendering are
+ * Hit/death-flash/entry-glide/entry-invulnerability/engine rendering are
  * shared with SniperEnemy (and, partially, DrifterEnemy/BouncerEnemy) via
  * EnemyCombat.js — see that file's header for why those are plain shared
- * functions rather than a base class. Entry invincibility (`applyHit`'s
- * `_entryInvincible` check, Config.enemy.entryInvincibleDuration) means a
+ * functions rather than a base class. Entry invulnerability (`applyHit`'s
+ * `_entryInvulnerable` check, Config.enemy.entryInvulnerableDuration) means a
  * freshly-spawned instance can't be damaged until it reaches its first rest
  * point — the player's auto-fire is continuous and aimed straight up
  * (Bullets.js), so without this an entering ship could die before ever
@@ -76,7 +76,7 @@
  */
 import { Config } from '../core/Config.js';
 import { easeOutCubic } from '../core/animation.js';
-import { applyHit, tickDeathState, setState, stepEntryGlide, renderEngineFlame, renderEngineCore, renderHull, initBuffState, tickBuff, buffMult, initEntryInvincibility, tickEntryInvincibility, endEntryInvincibility } from './EnemyCombat.js';
+import { applyHit, tickDeathState, setState, stepEntryGlide, renderEngineFlame, renderEngineCore, renderHull, initBuffState, tickBuff, buffMult, initEntryInvulnerability, tickEntryInvulnerability, endEntryInvulnerability } from './EnemyCombat.js';
 
 // Exported so WaveManager can pre-transform hull points to world space for batched rendering.
 export const SCOUT_S = 22;
@@ -123,7 +123,7 @@ export class Enemy {
 
     this._state    = 'entering';
     this._stateAge = 0;
-    initEntryInvincibility(this); // see EnemyCombat.js's own doc
+    initEntryInvulnerability(this); // see EnemyCombat.js's own doc
 
     // Lead-prediction aim: `_playerVX/VY` is a continuously-smoothed estimate
     // of the player's velocity (updated every frame in `update`, in every
@@ -175,7 +175,7 @@ export class Enemy {
     this._enginePhase += dt * 9;
     if (tickDeathState(this, dt)) return;
     tickBuff(this, dt);
-    tickEntryInvincibility(this, dt);
+    tickEntryInvulnerability(this, dt);
     // Fire-rate buff: divides every aim/burst/reload duration threshold
     // below rather than scaling `_stateAge` itself, so it speeds up the
     // whole aim→fire→reload cycle without touching entry-glide/repositioning
@@ -206,12 +206,12 @@ export class Enemy {
     // Formula: atan2(-dx, dy) makes tail face (dx, dy). Verified:
     //   player below (dx=0, dy>0) → angle=0 → nose points UP ✓
     //   player right  (dx>0, dy=0) → angle=-π/2 → tail points right ✓
-    // Skipped while entry-invincible (still gliding in, or a Replicator clone
+    // Skipped while entry-invulnerable (still gliding in, or a Replicator clone
     // fresh out of a split) — swiveling to track the player mid-glide, ESPECIALLY
     // if they're moving fast, read as erratic for a ship that hasn't even
     // arrived yet. `_angle` simply holds its constructor default (0, nose up)
-    // for the whole window, then starts tracking the instant invincibility ends.
-    if (!this._entryInvincible) {
+    // for the whole window, then starts tracking the instant invulnerability ends.
+    if (!this._entryInvulnerable) {
       const dx = playerX - this.x;
       const dy = playerY - this.y;
       this._angle = Math.atan2(-dx, dy);
@@ -225,7 +225,7 @@ export class Enemy {
       // being taken.
     } else if (this._state === 'entering') {
       stepEntryGlide(this, cfg, dt, 'aiming');
-      if (this._state !== 'entering') endEntryInvincibility(this); // reached its first rest point
+      if (this._state !== 'entering') endEntryInvulnerability(this); // reached its first rest point
 
     } else if (this._state === 'aiming') {
       if (this._stateAge >= cfg.aimPause / fr) {

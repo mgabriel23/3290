@@ -5095,24 +5095,24 @@ export const Config = Object.freeze({
 		hitFlashDuration: 0.15,
 
 		// Damage immunity granted to Scout/Rocketeer/Spitter/Replicator/Sniper/
-		// Tetra (the standard-roster types, via EnemyCombat.initEntryInvincibility
+		// Tetra (the standard-roster types, via EnemyCombat.initEntryInvulnerability
 		// — see applyHit's own check) from the moment they spawn until they
 		// reach their first rest point — player auto-fire is continuous and
 		// aimed straight up (Bullets.js), so an enemy gliding into that column
 		// could otherwise die before ever settling in or getting a shot off.
 		// This duration is only a safety cap; ended earlier, the instant entry
 		// actually completes (normally well under a second).
-		entryInvincibleDuration: 3,
+		entryInvulnerableDuration: 3,
 
-		// Alpha-blink telegraph for the entry-invincible window above — a
+		// Alpha-blink telegraph for the entry-invulnerable window above — a
 		// bullet that lands with no visible effect at all reads as broken, so
 		// the hull itself flickers to signal "not hittable yet" instead. Same
 		// breathing-alpha formula as Player._renderInvincibleBubble
 		// (Config.powerUps.invincible), just faster/deeper so it reads as an
 		// obvious blink rather than a gentle pulse: alpha = 1 - blinkDepth *
 		// (0.5 + 0.5*sin(age * blinkSpeed)).
-		entryInvincibleBlinkSpeed: 14, // rad/sec
-		entryInvincibleBlinkDepth: 0.7, // alpha dips to 0.3 at the trough
+		entryInvulnerableBlinkSpeed: 14, // rad/sec
+		entryInvulnerableBlinkDepth: 0.7, // alpha dips to 0.3 at the trough
 
 		// 1/sec exponential-smoothing rate for Scout/Rocketeer's tracked
 		// player-velocity estimate (see Enemy.js) — used to lead shots off the
