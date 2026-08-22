@@ -228,19 +228,47 @@ export class MissionSelectScene {
     });
 
     const labelY = ny + radius + cfg.labelGap;
-    this.renderer.drawText(Config.mission.chapterNames[chapter - 1].toUpperCase(), nx, labelY, {
-      font: cfg.nameFont, color, alpha,
-    });
+    const bossY = labelY + cfg.statusGap;
+    const nameText = Config.mission.chapterNames[chapter - 1].toUpperCase();
+    const nameWidth = this.renderer.measureText(nameText, cfg.nameFont).width;
+    const nameScale = Math.min(1, cfg.labelMaxWidth / nameWidth);
 
     // Boss name + status folded into one line (rather than a separate status
     // line below it) so every node's label stays two lines tall regardless
     // of state — see Config.missionSelect's doc for why that budget matters
-    // at this node spacing.
-    const statusSuffix = !unlocked ? 'LOCKED' : completed ? 'TAP TO REPLAY' : 'TAP TO START';
-    this.renderer.drawText(`BOSS: ${boss.cfg.name} — ${statusSuffix}`, nx, labelY + cfg.statusGap, {
+    // at this node spacing. Status kept to one word (not "TAP TO ...") since
+    // the combined line already competes with the boss name for
+    // cfg.labelMaxWidth — see that field's own doc.
+    const statusSuffix = !unlocked ? 'LOCKED' : completed ? 'REPLAY' : 'START';
+    const bossText = `BOSS: ${boss.cfg.name} — ${statusSuffix}`;
+    const bossWidth = this.renderer.measureText(bossText, cfg.bossLabelFont).width;
+    const bossScale = Math.min(1, cfg.labelMaxWidth / bossWidth);
+
+    // Backdrop plate first — see Config.missionSelect.labelPlatePadX's doc for
+    // why the label needs one (the zigzag connector paths cut diagonally
+    // straight through this exact spot for half the nodes on the map).
+    const plateHalfWidth = Math.max(nameWidth * nameScale, bossWidth * bossScale) / 2 + cfg.labelPlatePadX;
+    this.renderer.fillStrokePaths([{
+      points: [
+        [nx - plateHalfWidth, labelY - cfg.labelPlateTopPad],
+        [nx + plateHalfWidth, labelY - cfg.labelPlateTopPad],
+        [nx + plateHalfWidth, bossY + cfg.labelPlateBottomPad],
+        [nx - plateHalfWidth, bossY + cfg.labelPlateBottomPad],
+      ],
+      closed: true,
+    }], {
+      fillColor: Config.colors.void, strokeColor: Config.colors.void, lineWidth: 1,
+      alpha: alpha * cfg.labelPlateAlpha,
+    });
+
+    this.renderer.drawText(nameText, nx, labelY, {
+      font: cfg.nameFont, color, alpha, scale: nameScale,
+    });
+    this.renderer.drawText(bossText, nx, bossY, {
       font: cfg.bossLabelFont,
       color: unlocked ? bossColor : color,
       alpha: alpha * 0.9,
+      scale: bossScale,
     });
   }
 }

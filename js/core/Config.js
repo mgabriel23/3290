@@ -4103,6 +4103,30 @@ export const Config = Object.freeze({
 		labelGap: 20, // vertical gap from a node's bottom edge to its chapter-name label
 		statusGap: 20, // vertical gap from the name label down to the status label
 
+		// Widest a name/boss-status line is allowed to render before
+		// _renderNode scales it down (see Renderer.drawText's `scale` param) —
+		// keeps every label clear of the screen edge at nodeXOffset's tightest
+		// side (160vp to either edge) with a margin, regardless of how long a
+		// future chapter/boss name turns out to be. Measured via
+		// Renderer.measureText rather than assumed, so this is a hard cap, not
+		// a guess: at today's roster the longest boss line ("BOUNCER PRIMAL —
+		// REPLAY") already sits close to this budget at full size, everything
+		// else renders unscaled.
+		labelMaxWidth: 280,
+
+		// A backdrop plate behind the two-line label — same void color as the
+		// page background, drawn after the connector paths/diamond rings but
+		// before the label text — so a dashed/diagonal connector passing
+		// behind a label (this zigzag layout's paths cut diagonally through
+		// where a node's own label sits, not just around it) reads as "the
+		// void showing through," not a line struck across the text. Sized off
+		// each label's own measured+scaled width in _renderNode, so it hugs
+		// short labels and only ever grows to labelMaxWidth for the longest.
+		labelPlatePadX: 10, // horizontal padding beyond the widest of the two lines
+		labelPlateTopPad: 13, // above the name line's vertical center
+		labelPlateBottomPad: 11, // below the boss/status line's vertical center
+		labelPlateAlpha: 0.88,
+
 		// Connector line between consecutive nodes — lights up (unlockedColor,
 		// glowing, solid) once its source mission is completed, otherwise
 		// dashed in lockedColor to read as "path ahead, not yet open".
@@ -4111,7 +4135,6 @@ export const Config = Object.freeze({
 		pathLockedDash: [10, 8],
 
 		nameFont: '400 20px "Audiowide", "Courier New", monospace',
-		statusFont: '400 13px "Audiowide", "Courier New", monospace',
 
 		unlockedColor: "#4DEFFF", // ready to play — same cyan as everything else interactive
 		completedColor: "#4DFF8A", // same soft green as Config.powerUps.health / Shop's OWNED color
@@ -4135,7 +4158,14 @@ export const Config = Object.freeze({
 		// bottom of Config.virtual (see MissionSelectScene._maxScrollY).
 		// Nothing is canvas-clipped — there's little enough on this screen
 		// that drawing the handful of off-screen nodes too is cheap.
-		scrollBottomPadding: 90, // breathing room below the last node's status label
+		// Breathing room below the last node's status label. Must clear the
+		// node's own radius (52) PLUS everything _renderNode stacks below its
+		// center — labelGap (20) + statusGap (20) + labelPlateBottomPad (11) =
+		// 103vp of label content below the node center — not just the circle
+		// itself; 90 used to leave the last chapter's boss/status line
+		// permanently clipped past the bottom edge with nowhere further to
+		// scroll. 130 clears that 103 with ~25vp of margin to spare.
+		scrollBottomPadding: 130,
 	}),
 
 	/**
@@ -12164,9 +12194,18 @@ export const Config = Object.freeze({
 		// the HUD's dimmed GOLD panel underneath) — this popup must never
 		// rely on tapping "through" or "behind" it to dismiss. Same circle+
 		// glyph shape as Config.codex.button, just smaller.
+		//
+		// y sits level with `titleY` (100), not the mute/codex/pause row's own
+		// y=45-48 — every OTHER overlay (Config.codex/achievements/settings)
+		// pushed its own titleY down to 100 specifically to clear that row
+		// rather than plant new chrome inside it (see e.g. Config.achievements
+		// panel's own titleY comment); this button is the one exception that
+		// used to sit at y=45, right on top of the HUD's GOLD number/"SHOP
+		// n/50" text in that same corner — dimmed, not hidden, so the button
+		// visually clobbered still-legible text instead of merely sitting near it.
 		closeButton: Object.freeze({
 			x: 500,
-			y: 45,
+			y: 100,
 			radius: 25, // bumped from 18 to match Config.codex.button's radius — the established accessible-touch-target baseline this game already uses for the mute/codex/pause row
 			color: "#4DEFFF",
 			lineWidth: 2,
@@ -12447,7 +12486,12 @@ export const Config = Object.freeze({
 			footerFont: '400 11px "Audiowide", "Courier New", monospace',
 			footerColor: "#aab4d4",
 			footerY: 780,
-			footerText: "TAP ARROWS TO BROWSE · TAP 🏆 TO CLOSE",
+			// "TAP X TO CLOSE", not "TAP 🏆 TO CLOSE" — same reasoning as
+			// Config.codex.overlay's own footerText comment: while this overlay
+			// is open, AchievementsPanel._renderButton is already showing the
+			// X-mark icon, not the trophy glyph, so the hint should name what's
+			// actually on screen.
+			footerText: "TAP ARROWS TO BROWSE · TAP X TO CLOSE",
 		}),
 		// The 3-pip tier strip inside each card — see class doc. Colors reuse
 		// the same three semantic states MissionSelect/Shop already use:
@@ -12640,7 +12684,12 @@ export const Config = Object.freeze({
 			footerFont: '400 11px "Audiowide", "Courier New", monospace',
 			footerColor: "#aab4d4",
 			footerY: 860,
-			footerText: "TAP ⚙ TO CLOSE",
+			// "TAP X TO CLOSE", not "TAP ⚙ TO CLOSE" — same reasoning as
+			// Config.codex.overlay's own footerText comment: while this overlay
+			// is open, SettingsPanel._renderButton is already showing the
+			// X-mark icon, not the gear glyph, so the hint should name what's
+			// actually on screen.
+			footerText: "TAP X TO CLOSE",
 		}),
 		slider: Object.freeze({
 			trackWidth: 260,
