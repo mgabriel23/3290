@@ -14,8 +14,8 @@
  *   charging (`chargeWarmup`) — nose orb grows; ship tracks player as normal
  *   locked   (`warningDuration`) — target locked to the player's CURRENT
  *                      position; nose SNAPS to face target and STOPS
- *                      tracking player; ! marker shown on canvas; nose orb
- *                      blinks at full size
+ *                      tracking player; dashed trajectory line shown on
+ *                      canvas; nose orb blinks at full size
  *   → fires the bullet, then → recovering (angle stays frozen — see below)
  *
  * Angle convention: same as Scout — atan2(-dx, dy) makes the NOSE face AWAY
@@ -226,7 +226,7 @@ export class SniperEnemy {
    * every on-screen enemy for performance); this is for contexts that
    * render exactly one enemy at a time, e.g. EnemyCodex's preview cards or
    * PrologueScene's portal creatures (which pass `alpha` to fade in on spawn).
-   * Doesn't include renderExtras (the "!" warning marker) — that's
+   * Doesn't include renderExtras (the dashed trajectory line) — that's
    * attack-telegraph state, not part of the ship's resting look.
    */
   render(renderer, alpha = 1) {
@@ -277,11 +277,11 @@ export class SniperEnemy {
 
   /**
    * Dashed trajectory line spanning the gun muzzle all the way to the
-   * screen edge along the locked firing direction, plus a "!" label at the
-   * locked target — the full line a regular ring/dot marker at just the
-   * target point couldn't show, since the bullet doesn't stop there, it
-   * keeps flying through it until it leaves the screen (or times out).
-   * Optional-chained in WaveManager so Scout/Rocketeer skip it automatically.
+   * screen edge along the locked firing direction — the full line a regular
+   * ring/dot marker at just the target point couldn't show, since the
+   * bullet doesn't stop there, it keeps flying through it until it leaves
+   * the screen (or times out). Optional-chained in WaveManager so Scout/
+   * Rocketeer skip it automatically.
    */
   renderExtras(renderer) {
     if (this._state !== 'locked') return;
@@ -314,15 +314,6 @@ export class SniperEnemy {
       lineDash:  cfg.warningLineDash,
       lineCap:   'round',
       singleStroke: true,
-      alpha:     pulse,
-    });
-
-    // "!" label at the locked target — white, larger
-    renderer.drawText('!', this._targetX, this._targetY - cfg.warningLabelOffset, {
-      font:      cfg.warningLabelFont,
-      color:     '#ffffff',
-      glowBlur:  cfg.warningLabelGlowBlur,
-      glowColor: '#ffffff',
       alpha:     pulse,
     });
   }

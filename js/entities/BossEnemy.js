@@ -481,12 +481,11 @@ export class BossEnemy {
 
   /**
    * Dashed trajectory line spanning the gun muzzle all the way to the
-   * screen edge along the locked firing direction, plus a "!" label at the
-   * locked target — same treatment as a regular SniperEnemy's own
-   * renderExtras (see its doc); this boss's phase 2 is a direct scale-up of
-   * that same behavior. WaveManager's `_renderSniperExtras` already calls
-   * `renderExtras?.()` on every enemy unconditionally each frame, so this
-   * needs no extra wiring.
+   * screen edge along the locked firing direction — same treatment as a
+   * regular SniperEnemy's own renderExtras (see its doc); this boss's phase
+   * 2 is a direct scale-up of that same behavior. WaveManager's
+   * `_renderSniperExtras` already calls `renderExtras?.()` on every enemy
+   * unconditionally each frame, so this needs no extra wiring.
    */
   renderExtras(renderer) {
     if (this._state !== 'combat' || this._phase !== 1 || this._phaseState !== 'locked') return;
@@ -517,10 +516,6 @@ export class BossEnemy {
       lineCap:   'round',
       singleStroke: true,
       alpha:     pulse,
-    });
-
-    renderer.drawText('!', this._targetX, this._targetY - p.warningLabelOffset, {
-      font: p.warningLabelFont, color: '#ffffff', glowBlur: p.warningLabelGlowBlur, glowColor: '#ffffff', alpha: pulse,
     });
   }
 

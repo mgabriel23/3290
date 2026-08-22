@@ -1,7 +1,10 @@
 /**
  * Rockets.js
  * Homing rocket pool — fired by Rocketeer enemies, and (occasionally) by
- * BossEnemy.js's "Scout Prime" rocket pod (see that file's doc).
+ * BossEnemy.js's "Scout Prime" rocket pod through its own separate instance
+ * (`_bossRockets`, tinted to the boss's own hull red — see WaveManager's
+ * `_buildProjectilePools` and this class's own `color`/`bodyFillColor`
+ * constructor params).
  *
  * Each rocket launches toward the player's position at fire time, then
  * continuously steers to track wherever the player moves. Detonation
@@ -27,9 +30,9 @@
  * `fire`'s optional `sizeMult` scales only the rendered body silhouette
  * (proximity/damage/trail are untouched) — this is what lets BossEnemy.js's
  * occasional rocket pod (Config.boss.scout1.rocketPod.rocketSizeMult) fire a
- * visually smaller rocket through this exact same shared pool, without
- * touching Config.rocket itself and shrinking every regular Rocketeer's
- * rocket too. Same pattern as SniperBullets.js's `speedMult`.
+ * visually smaller rocket, without touching Config.rocket itself and
+ * shrinking every regular Rocketeer's rocket too. Same pattern as
+ * SniperBullets.js's `speedMult`.
  *
  * `fire`'s optional `swingAngle`/`homingDelay` are deliberately modeled on
  * PlayerMissiles.js's own launch behavior: rather than homing from frame
@@ -68,13 +71,22 @@ const BODY_LOCAL_PTS = [
 
 export class Rockets {
   /**
-   * @param {{ onDetonate: (x: number, y: number) => void, onPlayerHit: (damageMult: number) => void }} callbacks
+   * @param {{
+   *   onDetonate: (x: number, y: number) => void,
+   *   onPlayerHit: (damageMult: number) => void,
+   *   color?: string, bodyFillColor?: string,
+   * }} callbacks
    *   `onDetonate` fires on every detonation (proximity or timeout) for the
    *   visual explosion; `onPlayerHit` fires only on a proximity detonation
    *   (i.e. it actually reached the player, not just ran out of fuel), with
    *   that rocket's own damage multiplier (1 unless a buffed Rocketeer fired it).
+   *   `color`/`bodyFillColor` override `Config.rocket`'s own defaults — lets
+   *   a second instance (BossEnemy.js's own rocket pod, see WaveManager)
+   *   render tinted to its own hull color while sharing every other tunable
+   *   (speed, size, damage) with the default Rocketeer pool, same idiom as
+   *   EnemyBullets' own optional `color` param.
    */
-  constructor({ onDetonate, onPlayerHit }) {
+  constructor({ onDetonate, onPlayerHit, color, bodyFillColor }) {
     this._onDetonate  = onDetonate;
     this._onPlayerHit = onPlayerHit;
 
@@ -107,11 +119,13 @@ export class Rockets {
       closed: true,
     }));
 
-    const { color, lineWidth, glowBlur, bodyFillColor } = Config.rocket;
+    const { lineWidth, glowBlur } = Config.rocket;
+    const rocketColor = color ?? Config.rocket.color;
+    const fillColor    = bodyFillColor ?? Config.rocket.bodyFillColor;
     // Mutable style objects — alpha is overwritten each render, no per-frame allocation
-    this._style = { color, lineWidth, glowBlur, lineCap: 'round', singleStroke: true, alpha: 1 };
+    this._style = { color: rocketColor, lineWidth, glowBlur, lineCap: 'round', singleStroke: true, alpha: 1 };
     this._bodyStyle = {
-      fillColor: bodyFillColor, strokeColor: color, lineWidth, glowColor: color, glowBlur, singleStroke: true, alpha: 1,
+      fillColor, strokeColor: rocketColor, lineWidth, glowColor: rocketColor, glowBlur, singleStroke: true, alpha: 1,
     };
   }
 

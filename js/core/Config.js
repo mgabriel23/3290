@@ -5286,8 +5286,8 @@ export const Config = Object.freeze({
 			restXMargin: 80,
 			restYMin: 0.08,
 			restYMax: 0.35,
-			chargeWarmup: 0.85, // seconds of nose charge before ! appears — eased back up slightly from 0.7, a touch slower fire rate
-			warningDuration: 0.7, // seconds ! is shown before the shot fires — kept as-is, this is the fairness/reaction window
+			chargeWarmup: 0.85, // seconds of nose charge before the trajectory line appears — eased back up slightly from 0.7, a touch slower fire rate
+			warningDuration: 0.7, // seconds the trajectory line is shown before the shot fires — kept as-is, this is the fairness/reaction window
 			recoverDuration: 0.45, // seconds after firing before the recovery turn-back can start — eased back up slightly from 0.35, a touch slower fire rate; actual tracking resume is also gated on the shot starting to accelerate, see SniperEnemy's _angleFreezeRemaining
 			recoverTurnRate: 4, // rad/sec — slow turn back toward the player during recovery
 			hitRadius: 24,
@@ -5319,11 +5319,6 @@ export const Config = Object.freeze({
 			warningLineWidth: 2,
 			warningLineDash: Object.freeze([10, 8]),
 
-			// "!" label tuning (see SniperEnemy.renderExtras) — still marks the
-			// exact locked firing point, alongside the trajectory line above.
-			warningLabelOffset: 32, // vp above the marker
-			warningLabelFont: '400 28px "Audiowide", "Courier New", monospace',
-			warningLabelGlowBlur: 10,
 			warningFadeInSpeed: 6, // × t — how quickly the marker reaches full pulse strength
 			warningPulseSpeed: 4, // × π rad/sec — pulse rate once faded in
 			audio: Object.freeze({
@@ -10163,8 +10158,9 @@ export const Config = Object.freeze({
 
 			// Phase 2 of 2 — Sniper-style charge/lock/fire, repeated `shots`
 			// times before looping back to phase 1. Same telegraph LANGUAGE as
-			// SniperEnemy (a nose orb that fills, then a locked "!" marker) —
-			// see BossEnemy.js's renderCore/renderExtras — AND now the same
+			// SniperEnemy (a nose orb that fills, then a locked dashed
+			// trajectory line) — see BossEnemy.js's renderCore/renderExtras —
+			// AND now the same
 			// angle-lock/reangle timing: `chargeWarmup`/`recoverDuration`
 			// match Config.enemy.sniper's own values exactly (same fire-rate
 			// interval as a regular SniperEnemy, just at boss scale), and the
@@ -10206,10 +10202,6 @@ export const Config = Object.freeze({
 				lockedOrbGlowBlur: 12,
 				lockedBlinkSpeed: 6,
 
-				warningLabelOffset: 38,
-				warningLabelFont:
-					'400 32px "Audiowide", "Courier New", monospace',
-				warningLabelGlowBlur: 12,
 				warningFadeInSpeed: 6,
 				warningPulseSpeed: 4,
 			}),
@@ -12135,10 +12127,7 @@ export const Config = Object.freeze({
 			labelColor: "#aab4d4",
 			labelGlowBlur: 4, // the most important number on screen had no glow at all before — brought in line with valueGlowBlur's treatment of SCORE/GOLD
 
-			// Small pulsing "!" beside the bar, only while low — same glowing-
-			// glyph language SniperEnemy's own warning marker already uses
-			// (see Config.enemy.sniper.warningLabelFont), reused here rather
-			// than inventing a separate icon shape.
+			// Small pulsing "!" beside the bar, only while low.
 			iconOffsetX: 12, // vp to the left of the bar's left edge
 			iconFont: '400 16px "Audiowide", "Courier New", monospace',
 			iconGlowBlur: 8,

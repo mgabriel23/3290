@@ -23,6 +23,10 @@
  *                bursts read as its own turquoise-cyan attack rather than
  *                Scout's magenta) — see `_buildProjectilePools`
  *   rocketeer  → Rockets (homing, detonates on proximity or timer)
+ *   boss (scout1) → its own `_bossBullets`/`_bossRockets` pool instances
+ *               (same pattern as replicator's own bullet pool above) —
+ *               tinted to the boss's own hull red instead of Scout's magenta/
+ *               Rocketeer's amber — see `_buildProjectilePools`
  *   sniper    → SniperBullets (straight shot, slow-start/fast-finish speed curve)
  *   spitter   → SpitterSeedBullets (round glob, aimed once at launch, no
  *               homing) — bursts into SpitterBullets shrapnel after a delay,
@@ -507,6 +511,10 @@ export class WaveManager {
     // magenta — a separate pool instance rather than a shared one so each
     // can batch-render in a single strokePaths call at its own color.
     this._replicatorBullets = new EnemyBullets(Config.enemy.replicator.bulletColor);
+    // Boss #1 ("Scout Prime")'s own phase-1 aimed bullets — same straight-
+    // aimed capsule as Scout, tinted to the boss's own hull red instead of
+    // Scout's magenta, same reasoning as Replicator's own pool above.
+    this._bossBullets = new EnemyBullets(Config.boss.scout1.color);
     this._sniperBullets = new SniperBullets();
     // Spitter's glob→shrapnel chain — built leaf-first (fragment pool, then
     // the seed pool that fans out into it), same dependency order as every
@@ -634,6 +642,20 @@ export class WaveManager {
       },
       onPlayerHit: (dmgMult = 1) => { this._pendingPlayerDamage += Config.rocket.damage * this._enemyDamageMultiplier * dmgMult; },
     });
+    // Boss #1's own occasional rocket pod (Config.boss.scout1.rocketPod) —
+    // a separate pool instance (like `_bossBullets` above) so its rockets
+    // render tinted to the boss's own hull red instead of Rocketeer's amber,
+    // while sharing every other tunable (speed, homing, damage) with the
+    // regular Rocketeer pool above.
+    this._bossRockets = new Rockets({
+      onDetonate: (x, y) => {
+        this._rocketeerParticles.emit(x, y);
+        this._playExplosionSfx(Config.enemy.rocketeer.audio.volume);
+      },
+      onPlayerHit: (dmgMult = 1) => { this._pendingPlayerDamage += Config.rocket.damage * this._enemyDamageMultiplier * dmgMult; },
+      color: Config.boss.scout1.color,
+      bodyFillColor: Config.boss.scout1.fillColor,
+    });
     this._drifterProjectiles = new DrifterProjectiles({
       onImpact: (x, y, color) => {
         let particles = this._drifterParticles;
@@ -674,21 +696,22 @@ export class WaveManager {
 
   /** Pre-binds every fire callback (zero closures per frame) and bundles the boss-facing subset into `_bossContext`. Reads the projectile pools and barrier callbacks, so must run after both are built. */
   _buildFireCallbacks() {
-    // `damageMult` is only ever passed by a buffed Scout/Replicator's own
-    // onFire call (see Enemy.js) — a regular shot omits it, so
-    // `EnemyBullets.fire`'s own default (1) applies and its damage is
-    // unaffected. Safe to share with `_bossContext.fireBullet` (BossEnemy.js
-    // never passes a 5th arg either) since EnemyBullets.fire declared no
-    // 5th param at all until this was added.
+    // `damageMult` is only ever passed by a buffed Scout's own onFire call
+    // (see Enemy.js) — a regular shot omits it, so `EnemyBullets.fire`'s own
+    // default (1) applies and its damage is unaffected.
     this._fireBullet = (ox, oy, tx, ty, damageMult) => this._enemyBullets.fire(ox, oy, tx, ty, damageMult);
     this._fireReplicatorBullet = (ox, oy, tx, ty, damageMult) => this._replicatorBullets.fire(ox, oy, tx, ty, damageMult);
+    // BossEnemy.js's own phase-1 aimed bullets — fires into `_bossBullets`
+    // (its own red-tinted pool, see `_buildProjectilePools`) rather than the
+    // shared Scout pool above, so its bursts read as the boss's own attack.
+    this._fireBossBullet = (ox, oy, tx, ty, damageMult) => this._bossBullets.fire(ox, oy, tx, ty, damageMult);
     // `sizeMult`/`swingAngle`/`homingDelay` are only ever passed by
     // BossEnemy.js's occasional rocket pod (see Config.boss.scout1.
-    // rocketPod) — a regular Rocketeer's onFire call omits them, so
-    // `Rockets.fire`'s own defaults (1/0/0) apply and its rocket is
-    // unaffected.
+    // rocketPod), which fires into `_bossRockets` (its own red-tinted pool,
+    // see `_buildProjectilePools`) rather than the shared Rocketeer pool
+    // below — a regular Rocketeer's onFire call never reaches this wrapper.
     this._fireRocket = (ox, oy, tx, ty, sizeMult, swingAngle, homingDelay) =>
-      this._rockets.fire(ox, oy, tx, ty, sizeMult, swingAngle, homingDelay);
+      this._bossRockets.fire(ox, oy, tx, ty, sizeMult, swingAngle, homingDelay);
     // A regular Rocketeer's onFire call (see Enemy.js) always passes exactly
     // 5 args (ox, oy, tx, ty, damageMult) — a SEPARATE wrapper from
     // `_fireRocket` above (rather than reusing it) because that shared
@@ -746,7 +769,7 @@ export class WaveManager {
     // same closure a regular Drifter's lash gets — only Snake's head reads
     // it. Every boss receives the full bag regardless.
     this._bossContext = {
-      fireBullet: this._fireBullet,
+      fireBullet: this._fireBossBullet,
       fireRocket: this._fireRocket,
       fireSniperBullet: this._fireSniperBullet,
       fireSpiralBullet: this._fireSpiralBullet,
@@ -829,8 +852,10 @@ export class WaveManager {
     this._snakeSegmentParticles.update(dt);
     this._skillBombParticles.update(dt);
     this._rockets.update(dt, playerX, playerY);
+    this._bossRockets.update(dt, playerX, playerY);
     this._drifterProjectiles.update(dt, playerX, playerY);
     this._enemyBullets.update(dt);
+    this._bossBullets.update(dt);
     this._replicatorBullets.update(dt);
     this._sniperBullets.update(dt);
     this._spitterSeedBullets.update(dt);
@@ -1047,6 +1072,7 @@ export class WaveManager {
   /** Projectile pools — enemy bullets, sniper bullets, homing rockets, drifter orbs. */
   _renderProjectiles(renderer) {
     this._enemyBullets.render(renderer);
+    this._bossBullets.render(renderer);
     this._replicatorBullets.render(renderer);
     this._sniperBullets.render(renderer);
     this._spitterSeedBullets.render(renderer);
@@ -1069,6 +1095,7 @@ export class WaveManager {
     this._electronArcBolts.render(renderer);
     this._electronChains.render(renderer);
     this._rockets.render(renderer);
+    this._bossRockets.render(renderer);
     this._drifterProjectiles.render(renderer);
   }
 
@@ -1741,6 +1768,8 @@ export class WaveManager {
     // Scout/Replicator/Sniper's shot actually hits harder, not just faster.
     const ebHit = this._enemyBullets.checkHit(x, y, hitRadius);
     if (ebHit) damage += Config.enemyBullet.damage * mult * ebHit;
+    const bbHit = this._bossBullets.checkHit(x, y, hitRadius);
+    if (bbHit) damage += Config.enemyBullet.damage * mult * bbHit;
     const rbHit = this._replicatorBullets.checkHit(x, y, hitRadius);
     if (rbHit) damage += Config.enemyBullet.damage * mult * rbHit;
     const sbHit = this._sniperBullets.checkHit(x, y, hitRadius);
@@ -1927,6 +1956,7 @@ export class WaveManager {
    */
   _clearEnemyProjectiles() {
     this._enemyBullets.clear();
+    this._bossBullets.clear();
     this._replicatorBullets.clear();
     this._sniperBullets.clear();
     this._spitterSeedBullets.clear(); // was missing entirely, like phoenixFireballs below — a pre-existing gap, fixed alongside adding this type's own pools
@@ -1949,6 +1979,7 @@ export class WaveManager {
     this._electronArcBolts.clear();
     this._electronChains.clear();
     this._rockets.clear();
+    this._bossRockets.clear();
     this._drifterProjectiles.clear();
   }
 
@@ -2048,8 +2079,10 @@ export class WaveManager {
       && !this._snakeSegmentParticles.active
       && !this._skillBombParticles.active
       && !this._rockets.active
+      && !this._bossRockets.active
       && !this._drifterProjectiles.active
       && !this._enemyBullets.active
+      && !this._bossBullets.active
       && !this._replicatorBullets.active
       && !this._sniperBullets.active
       && !this._spitterSeedBullets.active
