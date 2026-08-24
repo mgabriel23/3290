@@ -1,31 +1,36 @@
-# Space Shooter
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg">
+  <img alt="Space Shooter — Last Defense Protocol. A mobile-first 2D space shooter built with vanilla JavaScript and the HTML5 Canvas API — no frameworks, no build step. Mission Mode: 50 levels, 10 chapters, 10 bosses. Survival Mode: endless, ramping difficulty." src="assets/hero-light.svg" width="880">
+</picture>
 
-A mobile-first 2D space shooter built with vanilla JavaScript and the HTML5 Canvas API — no frameworks, no build step.
+<p>
+<a href="https://3290.itsmebryle.com/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/btn-live-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/btn-live-light.svg">
+    <img alt="Play Now" src="assets/btn-live-light.svg">
+  </picture>
+</a>
+</p>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/privacy-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/privacy-light.svg">
+  <img alt="No sign-up, no login, no server — all progress and gold autosave to your browser's localStorage." src="assets/privacy-light.svg" width="880">
+  <br/>
+</picture>
 
 ## Status
 
 A complete game: an opening cinematic (`PrologueScene`) → a tutorial overlay (`TutorialScene`) → a title/mode-select card, from which a player picks **Mission Mode** (a 50-level, 10-chapter campaign, each chapter ending in one of 10 unique bosses) or **Survival Mode** (an endless loop through the same 50-level content, reading harder every pass as health/damage scaling keeps climbing). Along the way: a persistent gold economy and Shop for ship upgrades, an Enemy Codex reference, an Achievements panel, daily rewards, and a Settings panel.
 
-`IntroScene` (a "swipe up to continue" prompt) is the live entry point for a first-time player; a returning player skips straight to the title card. See [CLAUDE.md](CLAUDE.md) for the full breakdown of the scene flow, the enemy/boss roster, and every architectural convention this codebase follows — that file is the maintained source of truth for how the game is put together; this README is deliberately just a quick-start pointer to it, so there's one place describing the architecture, not two that can drift out of sync.
+## Tech Stack
 
-## Tech stack
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/stack-light.svg">
+  <img alt="Core: Vanilla JavaScript (ES6+), HTML5 Canvas 2D, No build step; Style: CSS — Cascade Layers; Runtime: Static files, XAMPP or any HTTP server" src="assets/stack-light.svg" width="880">
+</picture>
 
-- Vanilla JavaScript (native ES modules, no bundler/transpiler)
-- HTML5 Canvas 2D for rendering
-- Plain CSS, organized in cascade layers (reset → layout → components)
-- Served as static files (this repo lives under XAMPP's `htdocs/`)
-
-## Running locally
-
-This project uses native ES modules (`<script type="module">`), which browsers block from `file://` URLs — it must be served over HTTP:
-
-- **XAMPP** (this repo already lives in `htdocs/`): start Apache and open `http://localhost/space-shooter/`
-- **Or** any static file server, e.g. `npx serve .` from the project root
-
-There is no build step and no test suite — verify changes by loading the page in a browser.
-
-## Further reading
-
-- [CLAUDE.md](CLAUDE.md) — architecture, conventions, and the current enemy/boss roster
-- [docs/enemies.md](docs/enemies.md) — a fuller written reference for each enemy type, the source the in-game Enemy Codex is condensed from
-- `preview.html` — a standalone design sandbox for sketching new enemy/boss hulls before wiring them into real entity classes; **not** part of the game and not reachable from `index.html`
+No frameworks, no bundler, no build step — the repository is the deployable artifact.
