@@ -32,5 +32,3 @@ A complete game: an opening cinematic (`PrologueScene`) → a tutorial overlay (
   <source media="(prefers-color-scheme: light)" srcset="assets/stack-light.svg">
   <img alt="Core: Vanilla JavaScript (ES6+), HTML5 Canvas 2D, No build step; Style: CSS — Cascade Layers; Runtime: Static files, XAMPP or any HTTP server" src="assets/stack-light.svg" width="880">
 </picture>
-
-No frameworks, no bundler, no build step — the repository is the deployable artifact.
