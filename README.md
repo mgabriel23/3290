@@ -23,7 +23,12 @@
 
 ## Status
 
-A complete game: an opening cinematic (`PrologueScene`) → a tutorial overlay (`TutorialScene`) → a title/mode-select card, from which a player picks **Mission Mode** (a 50-level, 10-chapter campaign, each chapter ending in one of 10 unique bosses) or **Survival Mode** (an endless loop through the same 50-level content, reading harder every pass as health/damage scaling keeps climbing). Along the way: a persistent gold economy and Shop for ship upgrades, an Enemy Codex reference, an Achievements panel, daily rewards, and a Settings panel.
+**Complete.** `PrologueScene` → `TutorialScene` → title / mode select, branching into:
+
+- **Mission Mode** — 50 levels across 10 chapters, each capped by one of 10 unique bosses
+- **Survival Mode** — endless loop through the same content, health/damage scaling climbing every pass
+
+**Also included:** a persistent gold economy + Shop, an Enemy Codex, an Achievements panel, daily rewards, and a Settings panel.
 
 ## Tech Stack
 
